@@ -3,7 +3,7 @@ pytest
 twine
 build
 auto-py-to-exe
-Nuitka>=4.3.5
+Nuitka>=4.4.1
 PyOpenGL
 PyOpenGL_accelerate
 numpy

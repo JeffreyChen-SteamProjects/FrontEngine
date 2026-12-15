@@ -34,7 +34,10 @@ class Backend:
 
 
 def flush_jobs(dialog):
-    deadline = time.monotonic() + 5
+    # The import job takes well under a second, but a stalled Windows runner once spent more
+    # than five seconds on it (nightly run 47390445389). The loop returns as soon as the job
+    # reports back, so the long ceiling only matters when the machine is stalling.
+    deadline = time.monotonic() + 60
     while dialog.jobs.pending and time.monotonic() < deadline:
         dialog.jobs.pool.waitForDone(100)
         QCoreApplication.processEvents()
