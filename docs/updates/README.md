@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261215-01 | 2026-12-15 | Windows 執行檔建置把 PyOpenGL 限制在 4 以下 | #incident #ci #deps | [2026-12](2026-12.md) |
 | U-20261205-01 | 2026-12-05 | 夜間 CI：Workshop 預設集匯入測試的等待上限放寬 | #incident #testing #ci | [2026-12](2026-12.md) |
 | U-20261127-01 | 2026-11-27 | 依 11 月全專案程式碼審查修正 F01–F16 與舊案 | #done #review | [2026-11-b](2026-11-b.md) |
 | U-20261126-05 | 2026-11-26 | 全專案審查：桌面寵物與場景檔案讀寫的修正，審查結束 | #done #review | [2026-11-b](2026-11-b.md) |
@@ -494,6 +495,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | File | Period | Entries |
 |---|---|---:|
+| [2026-12.md](2026-12.md) | 2026-12 | 2 |
 | [2026-11-b.md](2026-11-b.md) | 2026-11 | 23 |
 | [2026-11.md](2026-11.md) | 2026-11 | 265 |
 | [2026-10.md](2026-10.md) | 2026-10 | 129 |
