@@ -12,7 +12,7 @@ import sys
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QAbstractItemView, QDialog, QDialogButtonBox, QGridLayout, QLabel, QListWidget,
+    QAbstractItemView, QDialog, QGridLayout, QLabel, QListWidget,
     QListWidgetItem, QPushButton, QSlider, QWidget,
 )
 
@@ -20,7 +20,7 @@ from frontengine.utils.logging.loggin_instance import front_engine_logger
 from frontengine.utils.multi_language.language_wrapper import language_wrapper
 from frontengine.utils.multi_language.retranslate import retranslator, tr
 from frontengine.utils.window_pin import window_pin
-from frontengine.ui.dialog.dialog_kit import button_row, roomy
+from frontengine.ui.dialog.dialog_kit import button_row, close_only, roomy
 
 
 def _t(key: str, fallback: str) -> str:
@@ -70,7 +70,7 @@ class WindowPinDialog(QDialog):
             retranslator.bind_call(self._linux_hint)
             self._linux_hint()
 
-        self.button_box = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        self.button_box = close_only()
         self.button_box.rejected.connect(self.reject)
         self.button_box.accepted.connect(self.accept)
 

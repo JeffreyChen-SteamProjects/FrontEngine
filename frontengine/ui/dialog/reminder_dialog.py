@@ -12,7 +12,7 @@ from typing import Any, Dict, List, Optional
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QAbstractItemView, QComboBox, QDialog, QDialogButtonBox, QMessageBox, QGridLayout, QLabel, QPushButton,
+    QAbstractItemView, QComboBox, QDialog, QMessageBox, QGridLayout, QLabel, QPushButton,
     QTableWidget, QTableWidgetItem, QWidget,
 )
 
@@ -21,7 +21,7 @@ from frontengine.user_setting.user_setting_file import user_setting_dict, write_
 from frontengine.utils.logging.loggin_instance import front_engine_logger
 from frontengine.utils.multi_language.language_wrapper import language_wrapper
 from frontengine.utils.multi_language.retranslate import tr
-from frontengine.ui.dialog.dialog_kit import button_row, roomy, save_or_tell
+from frontengine.ui.dialog.dialog_kit import button_row, ok_cancel, roomy, save_or_tell
 from frontengine.utils.reminder.reminder_service import (
     DEFAULT_EVERY_MINUTES, KIND_AT, KIND_EVERY, normalize_reminder, normalize_reminders,
     parse_time_of_day,
@@ -67,8 +67,7 @@ class ReminderDialog(QDialog):
             "24-hour time such as 14:30.")
         self.hint_label.setWordWrap(True)
 
-        self.button_box = QDialogButtonBox(
-            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        self.button_box = ok_cancel()
         self.button_box.accepted.connect(self.accept)
         self.button_box.rejected.connect(self.reject)
 

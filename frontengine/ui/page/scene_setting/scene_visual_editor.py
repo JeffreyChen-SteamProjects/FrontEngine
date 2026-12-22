@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
 
 from frontengine.ui.page.layout_kit import SettingPage
 from frontengine.ui.page.action_menu import ActionMenu
+from frontengine.ui.style.panels import colors_of
 from frontengine.user_setting.scene_setting import write_scene_file
 from frontengine.utils.multi_language.retranslate import tr, translate, retranslator
 from frontengine.utils.scene_format.scene_editor_document import SceneEditorDocument
@@ -79,8 +80,8 @@ class SceneLayerItem(QGraphicsObject):
         return QRectF(0, 0, self.width, self.height)
 
     def paint(self, painter, option, widget=None) -> None:
-        rect = self.boundingRect()
-        painter.fillRect(rect, QColor(45, 48, 54))
+        rect, colors = self.boundingRect(), colors_of(self.editor)
+        painter.fillRect(rect, QColor(colors["bezel"]))
         image = self.movie.currentImage() if self.movie else self.image
         preview = getattr(self.editor, 'media_preview', None)
         if preview is not None and self.entry.get('type') in ('VIDEO', 'WEB', 'PUPPET', 'SOUND'):
@@ -88,7 +89,7 @@ class SceneLayerItem(QGraphicsObject):
         if image is not None and not image.isNull():
             painter.drawImage(rect, image)
         else:
-            painter.setPen(QColor("#eeeeee"))
+            painter.setPen(QColor(colors["stage_line"]))
             try:
                 font_size = max(6, min(200, int(self.entry.get("font_size", 32))))
             except (TypeError, ValueError, OverflowError):
@@ -97,9 +98,10 @@ class SceneLayerItem(QGraphicsObject):
             text = self.entry.get("text", "") if self.entry.get("type") == "TEXT" else self.entry.get("type", "?")
             painter.drawText(rect.adjusted(8, 8, -8, -8), Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap, str(text))
         if self.isSelected():
-            painter.setPen(QPen(QColor("#FFD740"), 2))
-            painter.drawRect(rect.adjusted(1, 1, -1, -1))
-            painter.fillRect(QRectF(self.width - 12, self.height - 12, 12, 12), QColor("#FFD740"))
+            for ink, width in (("bezel", 5), ("stage_line", 2)):          # as on the stage: seen on any picture
+                painter.setPen(QPen(QColor(colors[ink]), width))
+                painter.drawRect(rect.adjusted(1, 1, -1, -1))
+            painter.fillRect(QRectF(self.width - 12, self.height - 12, 12, 12), QColor(colors["stage_line"]))
 
     def mousePressEvent(self, event) -> None:
         self.resizing = (not self.entry.get("locked") and event.button() == Qt.MouseButton.LeftButton and

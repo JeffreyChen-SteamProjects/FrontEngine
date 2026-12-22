@@ -8,23 +8,23 @@ Rows: 155. Failed acceptance: 0.
 
 | Original entry | Action ID | New entry | State saving | Acceptance |
 |---|---|---|---|---|
-| Sidebar › Start | page.tab_start_text | Top of the sidebar | own settings | opened ✓ |
+| Sidebar › Desktop | page.tab_start_text | Top of the sidebar | own settings | opened ✓ |
 | Sidebar › Pet home | page.tab_pet_home_text | Top of the sidebar | own settings | opened ✓ |
-| Sidebar › Pet | page.tab_pet_text | Features › Pets (advanced) › Pet | get_state/set_state (presets) | opened ✓ |
-| Sidebar › ON SCREEN › Video | page.tab_video_text | Features › Media and overlays › Video | get_state/set_state (presets) | opened ✓ |
-| Sidebar › ON SCREEN › Image | page.tab_image_text | Features › Media and overlays › Image | get_state/set_state (presets) | opened ✓ |
-| Sidebar › ON SCREEN › Web | page.tab_web_text | Features › Media and overlays › Web | get_state/set_state (presets) | opened ✓ |
-| Sidebar › ON SCREEN › GIF & WebP | page.tab_gif_text | Features › Media and overlays › GIF & WebP | get_state/set_state (presets) | opened ✓ |
-| Sidebar › ON SCREEN › Text | page.tab_text_text | Features › Media and overlays › Text | get_state/set_state (presets) | opened ✓ |
-| Sidebar › ON SCREEN › Sound | page.tab_sound_text | Features › Media and overlays › Sound | get_state/set_state (presets) | opened ✓ |
-| Sidebar › ON SCREEN › Scene | page.tab_scene_text | Features › Scenes and wallpaper › Scene | own settings | opened ✓ |
-| Sidebar › ON SCREEN › Particle | page.tab_particle_text | Features › Media and overlays › Particle | get_state/set_state (presets) | opened ✓ |
-| Sidebar › ON SCREEN › Wallpaper | page.tab_wallpaper_text | Features › Scenes and wallpaper › Wallpaper | get_state/set_state (presets) | opened ✓ |
-| Sidebar › ON SCREEN › Widgets | page.tab_widgets_text | Features › Desktop widgets › Widgets | get_state/set_state (presets) | opened ✓ |
-| Sidebar › WORK › Focus | page.tab_focus_text | Features › Focus and eye care › Focus | get_state/set_state (presets) | opened ✓ |
-| Sidebar › WORK › Eye care | page.tab_screen_care_text | Features › Focus and eye care › Eye care | get_state/set_state (presets) | opened ✓ |
-| Sidebar › WORK › Presenting | page.tab_presentation_text | Features › Presenting › Presenting | get_state/set_state (presets) | opened ✓ |
-| Sidebar › WORK › Tools | page.tab_tools_text | Features › Capture and tools › Tools | get_state/set_state (presets) | opened ✓ |
+| Sidebar › Put on the desktop › Video | page.tab_video_text | Features › Media and overlays › Video | get_state/set_state (presets) | opened ✓ |
+| Sidebar › Put on the desktop › Image | page.tab_image_text | Features › Media and overlays › Image | get_state/set_state (presets) | opened ✓ |
+| Sidebar › Put on the desktop › GIF & WebP | page.tab_gif_text | Features › Media and overlays › GIF & WebP | get_state/set_state (presets) | opened ✓ |
+| Sidebar › Put on the desktop › Web | page.tab_web_text | Features › Media and overlays › Web | get_state/set_state (presets) | opened ✓ |
+| Sidebar › Put on the desktop › Text | page.tab_text_text | Features › Media and overlays › Text | get_state/set_state (presets) | opened ✓ |
+| Sidebar › Put on the desktop › Sound | page.tab_sound_text | Features › Media and overlays › Sound | get_state/set_state (presets) | opened ✓ |
+| Sidebar › Put on the desktop › Widgets | page.tab_widgets_text | Features › Desktop widgets › Widgets | get_state/set_state (presets) | opened ✓ |
+| Sidebar › Put on the desktop › Scene | page.tab_scene_text | Features › Scenes and wallpaper › Scene | own settings | opened ✓ |
+| Sidebar › Put on the desktop › Particle | page.tab_particle_text | Features › Media and overlays › Particle | get_state/set_state (presets) | opened ✓ |
+| Sidebar › Put on the desktop › Pet | page.tab_pet_text | Features › Pets (advanced) › Pet | get_state/set_state (presets) | opened ✓ |
+| Sidebar › The whole screen › Wallpaper | page.tab_wallpaper_text | Features › Scenes and wallpaper › Wallpaper | get_state/set_state (presets) | opened ✓ |
+| Sidebar › The whole screen › Focus | page.tab_focus_text | Features › Focus and eye care › Focus | get_state/set_state (presets) | opened ✓ |
+| Sidebar › The whole screen › Eye care | page.tab_screen_care_text | Features › Focus and eye care › Eye care | get_state/set_state (presets) | opened ✓ |
+| Sidebar › The whole screen › Presenting | page.tab_presentation_text | Features › Presenting › Presenting | get_state/set_state (presets) | opened ✓ |
+| Sidebar › The whole screen › Tools | page.tab_tools_text | Features › Capture and tools › Tools | get_state/set_state (presets) | opened ✓ |
 | Sidebar › Control Center | page.tab_control_center_text | Features › Overlay control › Control Center | own settings | opened ✓ |
 | Sidebar › Settings | page.tab_settings_text | Features › Settings and help › Settings | own settings | opened ✓ |
 
@@ -56,7 +56,7 @@ Rows: 155. Failed acceptance: 0.
 | Menu › Settings › Theme › Follow system | — | Same menu, also under Features | unchanged | same QAction ✓ |
 | Menu › Settings › Theme › Light | — | Same menu, also under Features | unchanged | same QAction ✓ |
 | Menu › Settings › Theme › Dark | — | Same menu, also under Features | unchanged | same QAction ✓ |
-| Menu › Settings › Theme › Background from the desktop wallpaper | — | Same menu, also under Features | unchanged | same QAction ✓ |
+| Menu › Settings › Theme › Show my wallpaper on the stage | — | Same menu, also under Features | unchanged | same QAction ✓ |
 | Menu › Settings › Theme › Scheduled day/night theme | — | Same menu, also under Features | unchanged | same QAction ✓ |
 | Menu › Settings › All settings... | — | Same menu, also under Features | unchanged | same QAction ✓ |
 | Menu › Settings › Startup | — | Same menu, also under Features | unchanged | same QAction ✓ |
@@ -157,7 +157,7 @@ Rows: 155. Failed acceptance: 0.
 | Hotkey / remote / MIDI / rules / Ctrl+K: Smart pause... | setting.smart_pause | Search features (Ctrl+K); same ID everywhere | unchanged | registered ✓ |
 | Hotkey / remote / MIDI / rules / Ctrl+K: Scheduled day/night theme | setting.theme_schedule | Search features (Ctrl+K); same ID everywhere | unchanged | registered ✓ |
 | Hotkey / remote / MIDI / rules / Ctrl+K: Screen time... | setting.usage | Search features (Ctrl+K); same ID everywhere | unchanged | registered ✓ |
-| Hotkey / remote / MIDI / rules / Ctrl+K: Background from the desktop wallpaper | setting.wallpaper_backdrop | Search features (Ctrl+K); same ID everywhere | unchanged | registered ✓ |
+| Hotkey / remote / MIDI / rules / Ctrl+K: Show my wallpaper on the stage | setting.wallpaper_backdrop | Search features (Ctrl+K); same ID everywhere | unchanged | registered ✓ |
 | Hotkey / remote / MIDI / rules / Ctrl+K: Show all | show_all | Features › Overlay control; same ID everywhere | unchanged | registered ✓ |
 | Hotkey / remote / MIDI / rules / Ctrl+K: Show this shortcut list | show_shortcuts | Features › Presenting; same ID everywhere | unchanged | registered ✓ |
 | Hotkey / remote / MIDI / rules / Ctrl+K: Turn filter on | toggle_filter | Features › Focus and eye care; same ID everywhere | unchanged | registered ✓ |

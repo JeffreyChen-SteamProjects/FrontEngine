@@ -12,7 +12,7 @@ Look and language
 * **Language**: seven languages. The change is immediate and closes nothing.
 * **Theme**: light, dark, or the same as your computer. *Scheduled day/night theme* switches between the two by
   itself.
-* **Background from the desktop wallpaper** shows your wallpaper, blurred, behind the FrontEngine window.
+* **Show my wallpaper on the stage** puts your wallpaper on the miniature of your screen. Switched off, it has a plain ground.
 
 Startup
 =======

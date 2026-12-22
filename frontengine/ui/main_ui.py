@@ -7,17 +7,20 @@ from os import getcwd
 from pathlib import Path
 from typing import Any, Dict, Optional, Type
 
-from PySide6.QtCore import QByteArray, QEvent, QTimer
-from PySide6.QtGui import QGuiApplication, QIcon, QPainter, Qt, QAction, QKeySequence, QResizeEvent, QShortcut
+from PySide6.QtCore import QByteArray, QTimer
+from PySide6.QtGui import QGuiApplication, QIcon, Qt, QAction, QKeySequence, QResizeEvent, QShortcut
 from PySide6.QtWidgets import (
     QMainWindow, QApplication, QGridLayout, QHBoxLayout, QStackedWidget, QStyle,
     QMenuBar, QWidget, QMessageBox, QLayout, QVBoxLayout,
 )
 
 from frontengine.ui.nav.sidebar import NavigationSidebar
-from frontengine.ui.nav.shell import FOLD_SHORTCUT, NARROW_STATUS, NavigationPanel, OverlayStatusBar
-from frontengine.ui.style.backdrop import Backdrop
-from frontengine.ui.style.glass import tone_of
+from frontengine.ui.nav.shell import (
+    FOLD_SHORTCUT, NARROW_SEARCH, NARROW_STATUS, NARROW_WINDOW, CommandSearchButton, HeaderEnd, HeaderStart,
+    NavigationPanel, OverlayStatusBar,
+)
+from frontengine.ui.nav.workspace import BESIDE, FULL, STAGE, Workspace
+from frontengine.ui.stage.stage_view import StageView
 from frontengine.ui.style.app_style import apply_app_style
 from frontengine.ui.style.tokens import normalise_theme
 
@@ -125,9 +128,8 @@ def tray_can_restore_window(window: Any) -> bool:
                 and tray is not None and tray.isVisible())
 
 
-# Where the menus are not in the window (macOS), the overlay status is a row under the page, and a
-# window shorter than this gives that row's height to the page.
-STATUS_ROW_FROM_HEIGHT = 560
+# Pages that need the whole window; the others stand beside the stage, which shows what they do.
+FULL_PAGES = ("tab_pet_home_text", "tab_scene_text", "tab_control_center_text", "tab_settings_text")
 LAST_PAGE_KEY = "last_page"            # setting: the stable ID of the page the window was left on
 
 
@@ -195,37 +197,30 @@ class FrontEngineMainUI(QMainWindow):
 
         # 主介面：左側導覽 + 右側頁面堆疊
         # Main interface: navigation on the left, the page stack on the right
-        self.backdrop = Backdrop()
-        self.backdrop.set_use_wallpaper(user_setting_dict.get("wallpaper_backdrop") is not False)
         self.sidebar = NavigationSidebar(self)
         self.page_stack = QStackedWidget(self)
         self.page_stack.setObjectName("pageBody")
         self.lifetime.connect_owned(self.sidebar.page_requested, self.page_stack.setCurrentIndex)
 
         central = QWidget(self)
-        central_layout = QHBoxLayout(central)
-        central_layout.setContentsMargins(0, 0, 0, 0)
+        self._central_column = QVBoxLayout(central)
+        self._central_column.setContentsMargins(0, 0, 0, 0)
+        self._central_column.setSpacing(0)
+        central_layout = QHBoxLayout()
         central_layout.setSpacing(0)
+        self._central_column.addLayout(central_layout, 1)
         self.navigation = NavigationPanel(self.sidebar, self)
-        self.brand = self.navigation.brand
-        self.command_search_button = self.navigation.search
-        retranslator.bind(self.command_search_button.caption, "command_palette_title")
-        retranslator.bind(self.command_search_button, "command_palette_search", setter="setToolTip")
-        self.lifetime.connect_owned(self.command_search_button.clicked, self.open_command_palette)
         self.navigation.set_chosen(user_setting_dict.get("sidebar_compact") is True)
         self.lifetime.connect_owned(self.navigation.compact_changed, self._remember_sidebar_compact)
         fold_shortcut = QShortcut(QKeySequence(FOLD_SHORTCUT), self)
         fold_shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         self.lifetime.connect_owned(fold_shortcut.activated, self.navigation.toggle)
+        self._build_header()
+        self.stage = StageView(self._stage_entries, media_routes.SUFFIXES)
+        self.stage.show_wallpaper(user_setting_dict.get("wallpaper_backdrop") is not False)
+        self.workspace = Workspace(self.page_stack, self.stage)
         central_layout.addWidget(self.navigation)
-        content = QVBoxLayout()
-        content.setContentsMargins(0, 0, 0, 0)
-        content.setSpacing(0)
-        content.addWidget(self.page_stack, 1)
-        self.overlay_status = OverlayStatusBar(self._live_overlays)
-        central_layout.addLayout(content, 1)
-        self.lifetime.connect_owned(self.overlay_status.toggle_requested, self._toggle_overlays)
-        self.lifetime.connect_owned(self.overlay_status.close_requested, self._close_overlays)
+        central_layout.addWidget(self.workspace, 1)
         self.setCentralWidget(central)
 
         # 各功能頁面初始化
@@ -264,6 +259,7 @@ class FrontEngineMainUI(QMainWindow):
         )
         self._register_extra_overlays()
         self.start_page = StartPage(self._start_sources(), lifetime=self.lifetime)
+        self._connect_stage()
         self.settings_page = SettingsPage(lifetime=self.lifetime)
         self.lifetime.connect_owned(self.control_center_ui.page_requested, self.sidebar.select_page_id)
         self.lifetime.connect_owned(self.pet_home_ui.open_requested, self._open_pet_home)
@@ -275,7 +271,7 @@ class FrontEngineMainUI(QMainWindow):
         # Menu Bar
         self.menu_bar = QMenuBar()
         self.setMenuBar(self.menu_bar)
-        self._place_overlay_status(content)
+        self._place_header()
 
         # 使用者明確開啟時才載入外掛（外掛與本程式同權限，無法沙箱化）
         # Plugins load only when explicitly enabled; they run with our privileges.
@@ -553,7 +549,6 @@ class FrontEngineMainUI(QMainWindow):
     def _start_sources(self) -> StartSources:
         """What the Start page shows and does, without it knowing any other page."""
         return StartSources(
-            overlays=self.control_center_ui.overlay_entries,
             open_page=self.sidebar.select_page_id,
             file_types=media_routes.SUFFIXES,
             show_file=lambda path, category=None: media_routes.show_file(self, path, category),
@@ -564,6 +559,45 @@ class FrontEngineMainUI(QMainWindow):
             apply_preset=lambda name: apply_named_preset(self, name),
             save_preset=lambda: save_preset(self),
             home=lambda: HomeSummary(*self.pet_home_ui.summary()))
+
+    def _stage_entries(self) -> list:
+        centre = getattr(self, "control_center_ui", None)
+        return centre.overlay_entries() if centre is not None else []
+
+    def _connect_stage(self) -> None:
+        """The stage and the desktop's page know nothing of each other: the window passes it on."""
+        stage, page = self.stage, self.start_page
+        for signal, slot in (
+                (stage.selection_changed, page.show_layer), (stage.layer_moved, self._layer_moved),
+                (stage.layer_opened, self._open_desktop), (stage.page_requested, self.sidebar.select_page_id),
+                (stage.file_dropped, self._drop_on_stage), (stage.changed, self.overlay_status.refresh),
+                (page.inspector.changed, self._stage_acted), (page.inspector.front_requested, stage.bring_to_front),
+                (page.inspector.deselected, lambda: stage.select(None))):
+            self.lifetime.connect_owned(signal, slot)
+
+    @owned_callback
+    def _layer_moved(self, _layer) -> None:
+        self.start_page.inspector.refresh()
+
+    @owned_callback
+    def _open_desktop(self, _layer=None) -> None:
+        self.sidebar.select_page_id("tab_start_text")
+
+    @owned_callback
+    def _stage_acted(self) -> None:
+        self.stage.refresh()
+        self.overlay_status.refresh()
+
+    @owned_callback
+    def _drop_on_stage(self, path: str, point) -> None:
+        """Show a dropped file where it was let go, and select it."""
+        before = {id(widget) for widget in self._live_overlays()}
+        if not media_routes.show_file(self, path, at=point):
+            return
+        new = [widget for widget in self._live_overlays() if id(widget) not in before]
+        if new:
+            self.stage.select_widget(new[-1])
+        self.overlay_status.refresh()
 
     def _extra_overlay_lists(self) -> tuple:
         """(page, page ID, icon, ((list, label key, fallback, the page's own stop), ...)).
@@ -694,23 +728,23 @@ class FrontEngineMainUI(QMainWindow):
         self.plugin_pages = {}
         groups = [
             ("nav_group_home", "", [
-                (self.start_page, "tab_start_text", "start"),
+                (self.start_page, "tab_start_text", "stage"),
                 (self.pet_home_ui, "tab_pet_home_text", "home"),
-                (self.pet_setting_ui, "tab_pet_text", "pet"),
             ]),
-            ("nav_group_on_screen", "On screen", [
+            ("nav_group_on_screen", "Put on the desktop", [
                 (self.video_setting_ui, "tab_video_text", "video"),
                 (self.image_setting_ui, "tab_image_text", "image"),
-                (self.web_setting_ui, "tab_web_text", "web"),
                 (self.gif_setting_ui, "tab_gif_text", "gif"),
+                (self.web_setting_ui, "tab_web_text", "web"),
                 (self.text_setting_ui, "tab_text_text", "text"),
                 (self.sound_player_setting_ui, "tab_sound_text", "sound"),
+                (self.widgets_setting_ui, "tab_widgets_text", "widgets"),
                 (self.scene_setting_ui, "tab_scene_text", "scene"),
                 (self.particle_setting_ui, "tab_particle_text", "particle"),
-                (self.wallpaper_setting_ui, "tab_wallpaper_text", "wallpaper"),
-                (self.widgets_setting_ui, "tab_widgets_text", "widgets"),
+                (self.pet_setting_ui, "tab_pet_text", "pet"),
             ]),
-            ("nav_group_work", "Work", [
+            ("nav_group_work", "The whole screen", [
+                (self.wallpaper_setting_ui, "tab_wallpaper_text", "wallpaper"),
                 (self.focus_setting_ui, "tab_focus_text", "focus"),
                 (self.screen_care_setting_ui, "tab_screen_care_text", "eye"),
                 (self.presentation_setting_ui, "tab_presentation_text", "present"),
@@ -748,6 +782,9 @@ class FrontEngineMainUI(QMainWindow):
         else:
             self.sidebar.add_divided_group(group_key)
         for widget, lang_key, icon_name in entries:
+            self.workspace.set_way(widget, STAGE if widget is self.start_page
+                                   else FULL if lang_key in FULL_PAGES else BESIDE)
+            widget.set_mark(icon_name)
             index = self.page_stack.addWidget(widget)
             self.sidebar.add_page(lang_key, index, icon_name=icon_name)
             self.command_pages.append((widget, lang_key, index))
@@ -764,44 +801,53 @@ class FrontEngineMainUI(QMainWindow):
         # before, and no other after it, which left the sidebar folded on a full screen.
         size = self.size()
         self.navigation.set_window_width(size.width())
+        self.command_search_button.set_compact(size.width() < NARROW_SEARCH)
         self.overlay_status.set_compact(size.width() < NARROW_STATUS)
-        if self._status_row:
-            # After this layout pass, and only while the row lives.
-            room = size.height() >= STATUS_ROW_FROM_HEIGHT
-            bar = self.overlay_status
-            QTimer.singleShot(0, bar, lambda: bar.setVisible(room))
-
-    def paintEvent(self, event) -> None:
-        painter = QPainter(self)
-        painter.setClipRect(event.rect())
-        self.backdrop.paint(painter, self.rect(), tone_of(self), self.devicePixelRatioF())
-
-    def changeEvent(self, event) -> None:
-        super().changeEvent(event)
-        # Coming back to the window is when a changed wallpaper is noticed.
-        if event.type() == QEvent.Type.ActivationChange and hasattr(self, "backdrop") \
-                and self.isActiveWindow() and self.backdrop.refresh():
-            self.update()
+        self.brand.set_compact(size.width() < NARROW_WINDOW)
+        if self._header_row is None:
+            self._fit_menu_corner()
 
     def set_wallpaper_backdrop(self, use: bool) -> None:
-        """Blur the desktop wallpaper behind the window, or use the built-in picture."""
+        """Whether the screens on the stage stand on the user's own wallpaper."""
         user_setting_dict["wallpaper_backdrop"] = bool(use)
-        if self.backdrop.set_use_wallpaper(use):
-            self.update()
+        self.stage.show_wallpaper(use)
 
-    def _place_overlay_status(self, content: QVBoxLayout) -> None:
-        """At the end of the menu bar; under the page where the system shows the menus itself (macOS)."""
-        self._status_row = self.menu_bar.isNativeMenuBar()
-        if self._status_row:
-            content.addWidget(self.overlay_status)
+    def _build_header(self) -> None:
+        """The two ends of the header row; ``_place_header`` puts them around the menus."""
+        self.command_search_button = CommandSearchButton()
+        retranslator.bind(self.command_search_button.caption, "command_palette_title")
+        retranslator.bind(self.command_search_button, "command_palette_search", setter="setToolTip")
+        retranslator.bind(self.command_search_button, "command_palette_title", setter="setAccessibleName")
+        self.lifetime.connect_owned(self.command_search_button.clicked, self.open_command_palette)
+        self.overlay_status = OverlayStatusBar(self._live_overlays)
+        self.lifetime.connect_owned(self.overlay_status.toggle_requested, self._toggle_overlays)
+        self.lifetime.connect_owned(self.overlay_status.close_requested, self._close_overlays)
+        self.header_start = HeaderStart(self.navigation.fold_button)
+        self.header_end = HeaderEnd(self.command_search_button, self.overlay_status)
+        self.brand = self.header_start.brand
+        self._header_row: Optional[QWidget] = None
+
+    def _place_header(self) -> None:
+        """Around the menus; in a row of its own where the system shows the menus itself (macOS)."""
+        if self.menu_bar.isNativeMenuBar():
+            self._header_row = QWidget()
+            self._header_row.setObjectName("headerRow")
+            row = QHBoxLayout(self._header_row)
+            row.setContentsMargins(0, 0, 0, 0)
+            row.addWidget(self.header_start)
+            row.addStretch(1)
+            row.addWidget(self.header_end)
+            self._central_column.insertWidget(0, self._header_row)
             return
-        self.menu_bar.setCornerWidget(self.overlay_status, Qt.Corner.TopRightCorner)
+        self.menu_bar.setCornerWidget(self.header_start, Qt.Corner.TopLeftCorner)
+        self.menu_bar.setCornerWidget(self.header_end, Qt.Corner.TopRightCorner)
         self.lifetime.connect_owned(self.overlay_status.relabelled, self._fit_menu_corner)
 
     def _fit_menu_corner(self) -> None:
-        """The menu bar measures its corner only when it is resized itself."""
-        size = self.menu_bar.size()
-        QApplication.sendEvent(self.menu_bar, QResizeEvent(size, size))
+        """The menu bar measures its corners only when it is resized itself."""
+        if getattr(self, "menu_bar", None) is not None:
+            size = self.menu_bar.size()
+            QApplication.sendEvent(self.menu_bar, QResizeEvent(size, size))
 
     def _live_overlays(self) -> list:
         centre = getattr(self, "control_center_ui", None)

@@ -59,9 +59,10 @@ A interface não está em português, então os nomes dos botões aparecem aqui 
 
 ## Seus primeiros cinco minutos
 
-1. **Solte um arquivo na página *Start*.** Uma imagem, um vídeo, um GIF ou um som aparece na hora.
-2. **Ajuste.** Abra a página dele na lista à esquerda. Opacidade, volume e velocidade mudam na tela enquanto você move o
-   controle.
+1. **Solte um arquivo na miniatura da sua tela**, no meio da janela. Uma imagem, um vídeo ou um GIF aparece na hora na tela
+   de verdade, no ponto em que você soltar.
+2. **Posicione.** Na miniatura, arraste para mover e puxe um canto para mudar o tamanho. Opacidade, volume e velocidade
+   ficam à direita. A tela de verdade acompanha tudo.
 3. **Limpe a tela.** *Close all* fica no canto superior direito da janela. `Ctrl+Shift+F12` faz o mesmo de qualquer
    lugar.
 

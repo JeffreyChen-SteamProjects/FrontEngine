@@ -4,7 +4,6 @@ from typing import Dict, List, Tuple
 
 from PySide6.QtWidgets import (
     QDialog,
-    QDialogButtonBox,
     QGridLayout,
     QLabel,
     QLineEdit,
@@ -21,7 +20,7 @@ from frontengine.utils.logging.loggin_instance import front_engine_logger
 from frontengine.utils.multi_language.language_wrapper import language_wrapper
 
 from frontengine.utils.actions.action_registry import ACTION_LABELS as _ACTION_LABELS
-from frontengine.ui.dialog.dialog_kit import roomy, save_or_tell
+from frontengine.ui.dialog.dialog_kit import ok_cancel, roomy, save_or_tell
 
 
 def _t(key: str, fallback: str) -> str:
@@ -77,9 +76,7 @@ class HotkeySettingsDialog(QDialog):
             self._edits[action] = edit
             layout.addWidget(edit, row, 1)
 
-        button_box = QDialogButtonBox(
-            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
-        )
+        button_box = ok_cancel()
         button_box.accepted.connect(self._on_accept)
         button_box.rejected.connect(self.reject)
         layout.addWidget(button_box, len(action_map) + 1, 0, 1, 2)

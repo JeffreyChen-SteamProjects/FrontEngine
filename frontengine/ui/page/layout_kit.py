@@ -22,29 +22,32 @@ controls stop growing at a readable width, and the primary action sits in a
 fixed footer looking different from everything else. A page now describes which
 fields it has and not how to arrange them.
 
-A page is transparent: the window's backdrop shows through, and each section is a
-glass panel on it (``ui/style/glass.py``). Every section folds from its heading and
-the window remembers which were folded.
+A page is shown one of two ways, told by ``set_docked``. Beside the stage it is one
+panel, and its sections are set apart by a line; with the whole window to itself it
+stands on the window's ground and every section is a panel of its own
+(``ui/style/panels.py``). Every section folds from its heading and the window
+remembers which were folded.
 """
 from __future__ import annotations
 
 from typing import Iterable, Optional
 
 from PySide6.QtCore import QEvent, QRect, QRectF, QSize, QTimer, Qt, Signal
-from PySide6.QtGui import QPainter
+from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import (
     QComboBox, QFormLayout, QFrame, QGridLayout, QHBoxLayout, QLabel, QLayout, QLineEdit,
     QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy, QSlider, QTextEdit, QToolButton,
     QVBoxLayout, QWidget,
 )
 
-from frontengine.ui.style.glass import colors_of, paint_panel, set_hand
 from frontengine.ui.style.nav_icons import icon
-from frontengine.ui.style.tokens import SHADOW_DEPTH
+from frontengine.ui.style.panels import colors_of, paint_panel, set_hand
+from frontengine.ui.style.tokens import kind_of
 from frontengine.user_setting.user_setting_file import user_setting_dict
 from frontengine.utils.multi_language.retranslate import retranslator, tr
 from frontengine.ui.page.action_menu import ActionMenu
 from frontengine.ui.page.flow_layout import FlowLayout
+from frontengine.ui.page.kind_mark import KindMark
 
 # 控制項不再跟著視窗無限變寬。滑桿橫跨 1900px 沒有任何好處，只是讓一格一格的
 # 值更難對準。
@@ -64,7 +67,7 @@ _WIDE_CONTROLS = (QComboBox, QSlider, QLineEdit, QPlainTextEdit, QTextEdit)
 # Russian words run longer than the English ones, hence the headroom.
 LABEL_MIN_WIDTH = 148
 
-PAGE_MARGINS = (24, 14, 24, 0)
+PAGE_MARGINS = (24, 16, 24, 0)
 FOOTER_MARGINS = (24, 6, 24, 8)
 # A page shorter than this drops its subtitle, so the controls keep the room.
 SHORT_PAGE = 520
@@ -75,7 +78,9 @@ FOLDED_KEY = "folded_sections"         # user setting: "PageClass:index" of the 
 # Pages that show a large canvas (the pet home, the scene editor) opt out with wide=True.
 CONTENT_MAX_WIDTH = 960
 ROW_SPACING = 14
-SECTION_SPACING = 8       # beside the room each panel keeps for its own shadow
+SECTION_SPACING = 10
+DOCKED_MARGIN = 20        # left and right of a page beside the stage
+MARK = 28                 # the page's own mark beside its title
 
 
 def _form_label(label: "str | QLabel", fallback: str = "") -> QLabel:
@@ -113,7 +118,7 @@ def _cap_width(widget: QWidget) -> QWidget:
 class _SectionShell(QWidget):
     """
     一組相關欄位，帶一個小標題。標題用 objectName 上樣式，不在這裡寫死顏色。
-    A group of related fields under a small heading, on its own glass panel. The
+    A group of related fields under a small heading, on its own panel. The
     heading folds the section; the palette comes from the design tokens, never literals.
     """
 
@@ -124,11 +129,9 @@ class _SectionShell(QWidget):
                  parent: Optional[QWidget] = None, *, nested: bool = False):
         super().__init__(parent)
         self.setObjectName("settingSection")
-        self._nested = nested
+        self._nested, self._docked, self._first, self._inset = nested, False, False, 0
         self._labelled_toggle = False
-        side, shadow = (16, 0) if nested else (22, SHADOW_DEPTH)
         self._column_layout = QVBoxLayout(self)
-        self._column_layout.setContentsMargins(side, 14, side, 18 + shadow)
         self._column_layout.setSpacing(12)
 
         # 標題也可以是分頁已經有的標籤。像護眼頁那種「一個功能一組設定」的頁面，
@@ -162,6 +165,22 @@ class _SectionShell(QWidget):
         self._set_expanded(True)
         if not self.title_label.text():
             self.set_foldable(False)                   # no heading, nothing to fold by
+            self.title_label.hide()
+        self._fit_margins()
+
+    def set_docked(self, docked: bool, first: bool = False) -> None:
+        """Beside the stage: no panel of its own, and a line above it unless it is the first."""
+        if (docked, first) != (self._docked, self._first):
+            self._docked, self._first = docked, first
+            self._fit_margins()
+            self.update()
+
+    def _fit_margins(self) -> None:
+        side = 0 if self._docked else 16 if self._nested else 20
+        inset = 0 if self._docked else self._inset
+        top = (4 if self._first else 16) if self._docked else 14
+        self._column_layout.setContentsMargins(side - inset, top, side - inset, 16 if self._docked else 18)
+        self._heading.setContentsMargins(inset, 0, inset, 0)
 
     @property
     def expanded(self) -> bool:
@@ -216,7 +235,11 @@ class _SectionShell(QWidget):
 
     def paintEvent(self, event) -> None:
         painter = QPainter(self)
-        paint_panel(painter, QRectF(self.rect()), colors_of(self), nested=self._nested)
+        if not self._docked:
+            paint_panel(painter, QRectF(self.rect()), colors_of(self), nested=self._nested)
+        elif not self._first:
+            painter.setPen(QPen(QColor(colors_of(self)["line"]), 1))
+            painter.drawLine(0, 0, self.rect().right(), 0)
 
 
 class ContentSection(_SectionShell):
@@ -237,9 +260,8 @@ class ContentSection(_SectionShell):
     def set_row_inset(self, inset: int) -> None:
         """For rows with a highlight of their own: they reach ``inset`` further out than the heading,
         so their text lines up with it."""
-        left, top, right, bottom = self._column_layout.getContentsMargins()
-        self._column_layout.setContentsMargins(left - inset, top, right - inset, bottom)
-        self._heading.setContentsMargins(inset, 0, inset, 0)
+        self._inset = inset
+        self._fit_margins()
 
     def add_inline(self, *widgets: QWidget) -> QWidget:
         """Buttons at their own size, side by side, wrapping when the page is narrow."""
@@ -257,12 +279,24 @@ class _SectionForm(QFormLayout):
     Qt also measures the rows at the form's preferred width, and when several of them change at
     once it can place them with those heights: a row that wraps there then covers its neighbour.
     Asking about another width first makes it measure again.
+
+    A field Qt moved under its label is indented by the space it would have kept beside it; here it
+    starts where the label starts.
     """
 
     def setGeometry(self, rect: QRect) -> None:  # NOSONAR - Qt override name
         self.heightForWidth(rect.width() + 1)
         self.heightForWidth(rect.width())
         super().setGeometry(rect)
+        for row in range(self.rowCount()):
+            label = self.itemAt(row, QFormLayout.ItemRole.LabelRole)
+            field = self.itemAt(row, QFormLayout.ItemRole.FieldRole)
+            if label is None or field is None or label.isEmpty() or field.isEmpty():
+                continue
+            place = field.geometry()
+            if place.top() > label.geometry().bottom() and place.left() > rect.left():
+                extra = place.left() - rect.left()
+                field.setGeometry(QRect(rect.left(), place.y(), place.width() + extra, place.height()))
 
 
 class Section(_SectionShell):
@@ -424,6 +458,7 @@ class SettingPage(QWidget):
         self.setProperty("settingPage", True)
         self._wide = wide or compact
         self._compact_page = compact
+        self.docked = False
         self._sections: list[_SectionShell] = []
         # What its folded sections are remembered under. The class alone will not do: the scene
         # editor's inspectors and the Workshop window are plain SettingPages.
@@ -436,12 +471,15 @@ class SettingPage(QWidget):
 
         header = self.banner = QWidget()
         header.setObjectName("pageHeader")
-        header_outer = QHBoxLayout(header)
+        header_outer = self._header_outer = QHBoxLayout(header)
         header_outer.setContentsMargins(PAGE_MARGINS[0], PAGE_MARGINS[1], PAGE_MARGINS[2], 12)
         header_inner = self._column(header_outer)
         self._header_row = QHBoxLayout(header_inner)
         self._header_row.setContentsMargins(0, 0, 0, 0)
-        self._header_row.setSpacing(16)
+        self._header_row.setSpacing(12)
+        self.mark = KindMark(MARK)
+        self.mark.hide()                           # until it is told which page this is
+        self._header_row.addWidget(self.mark, 0, Qt.AlignmentFlag.AlignTop)
         header_layout = QVBoxLayout()
         header_layout.setSpacing(2)
         self._header_row.addLayout(header_layout, 1)
@@ -469,7 +507,7 @@ class SettingPage(QWidget):
 
         body = QWidget()
         body.setObjectName("pageContent")
-        body_outer = QHBoxLayout(body)
+        body_outer = self._body_outer = QHBoxLayout(body)
         body_outer.setContentsMargins(PAGE_MARGINS[0], 12, PAGE_MARGINS[2], 20)
         if compact:
             body_outer.setContentsMargins(12, 12, 12, 12)
@@ -477,13 +515,42 @@ class SettingPage(QWidget):
         self._body_layout.setContentsMargins(0, 0, 0, 0)
         self._body_layout.setSpacing(SECTION_SPACING)
         self._scroll.setWidget(body)
-        # A scroll area fills both with the window colour; the backdrop has to show through.
+        # A scroll area fills both with the window colour; the panel under the page has to show through.
         body.setAutoFillBackground(False)
         self._scroll.viewport().setAutoFillBackground(False)
         self._page_layout.addWidget(self._scroll, 1)
 
         self._footer: Optional[QWidget] = None
         self._footer_layout: Optional[QHBoxLayout] = None
+
+    def set_mark(self, picture: str) -> None:
+        """The picture this page has in the navigation; its colour goes to the page's main button too."""
+        self.mark.set_picture(picture)
+        self.mark.show()
+        self.setProperty("kind", kind_of(picture))
+        self.style().unpolish(self)
+        self.style().polish(self)
+
+    def set_docked(self, docked: bool) -> None:
+        """Whether the page is the panel beside the stage or has the window to itself."""
+        if docked == self.docked or self._compact_page:
+            return
+        self.docked = docked
+        left, right = (DOCKED_MARGIN,) * 2 if docked else (PAGE_MARGINS[0], PAGE_MARGINS[2])
+        self._header_outer.setContentsMargins(left, PAGE_MARGINS[1], right, 10 if docked else 12)
+        self._body_outer.setContentsMargins(left, 0 if docked else 4, right, 20)
+        self._body_layout.setSpacing(0 if docked else SECTION_SPACING)
+        if self._footer is not None:
+            self._footer.layout().setContentsMargins(left, 10, right, 14)
+        self._dock_sections()
+        if self.fold_all_button is not None:
+            self.fold_all_button.setVisible(not docked)
+
+    def _dock_sections(self) -> None:
+        """The first section on show needs no line above it: the page's title is right there."""
+        first = next((section for section in self._sections if not section.isHidden()), None)
+        for section in self._sections:
+            section.set_docked(self.docked, section is first)
 
     def _column(self, outer: QHBoxLayout) -> QWidget:
         """A centred column of at most CONTENT_MAX_WIDTH inside ``outer`` (full width on wide pages)."""
@@ -522,6 +589,8 @@ class SettingPage(QWidget):
         if section.foldable and isinstance(stored, dict) and isinstance(stored.get(key), bool):
             section.set_folded(stored[key])
         section.fold_changed.connect(lambda folded, name=key: self._remember_fold(name, folded))
+        if self.docked:
+            self._dock_sections()
 
     def _remember_fold(self, key: str, folded: bool) -> None:
         stored = user_setting_dict.get(FOLDED_KEY)
@@ -555,6 +624,7 @@ class SettingPage(QWidget):
         self.fold_all_button.setObjectName("foldAll")
         self.fold_all_button.clicked.connect(self._toggle_all)
         self._header_actions.insertWidget(0, self.fold_all_button, 0, Qt.AlignmentFlag.AlignBottom)
+        self.fold_all_button.setVisible(not self.docked)       # the panel has no room for it
         self._refresh_fold_all()
 
     def add_header_action(self, widget: QWidget) -> QWidget:

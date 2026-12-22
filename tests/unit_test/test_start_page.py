@@ -1,14 +1,13 @@
-"""The Start page: files, errands, what is on screen, presets and the home, through plain functions."""
+"""The Desktop page beside the stage: files, presets and the home, through plain functions."""
 from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, Qt, QUrl
 from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDropEvent
-from PySide6.QtWidgets import QApplication, QFileDialog, QWidget
+from PySide6.QtWidgets import QApplication, QFileDialog
 
 from frontengine.ui import media_routes
-from frontengine.ui.page.control_center.overlay_entries import OverlayKind, entries_of
-from frontengine.ui.page.start.start_page import ERRANDS, HomeSummary, RecentFile, StartPage, StartSources
+from frontengine.ui.page.start.start_page import HomeSummary, RecentFile, StartPage, StartSources
 from frontengine.ui.page.tiles import Tile, TileGrid
 from frontengine.user_setting.user_setting_file import add_recent_file, get_recent_media, user_setting_dict
 
@@ -17,7 +16,7 @@ class Desk:
     """What the main window would hand over, recorded."""
 
     def __init__(self):
-        self.calls, self.widgets, self.files, self.names = [], [], [], []
+        self.calls, self.files, self.names = [], [], []
         self.can_show = True
         self.home = HomeSummary(False, "No home yet.")
 
@@ -27,7 +26,6 @@ class Desk:
 
     def sources(self) -> StartSources:
         return StartSources(
-            overlays=lambda: entries_of(self.widgets, OverlayKind("tab_image_text", "Image", "image", "tab_image_text")),
             open_page=lambda page: self._note("page", page), file_types=(".png", ".mp4"),
             show_file=lambda path, category=None: self._note("file", path, category),
             recent=lambda limit: self.files[:limit], presets=lambda: self.names,
@@ -62,12 +60,6 @@ def _enter(page, data) -> QDragEnterEvent:
     event.ignore()
     QApplication.sendEvent(page, event)
     return event
-
-
-def test_every_errand_opens_its_page(page, desk):
-    for tile in page.errands.tiles:
-        tile.click()
-    assert desk.calls == [("page", entry[1]) for entry in ERRANDS]
 
 
 def test_a_file_dropped_anywhere_on_the_page_is_shown(page, desk, tmp_path):
@@ -141,19 +133,6 @@ def test_the_home_is_summed_up(page, desk):
     assert page.home_waiting.text() == "Mochi has a wish · 2 jobs wait for materials"
     page.home_button.click()
     assert desk.calls == [("page", "tab_pet_home_text")]
-
-
-def test_what_is_on_screen_is_listed(page, desk):
-    overlay = QWidget()
-    overlay.show()
-    desk.widgets.append(overlay)
-    page.refresh()
-    try:
-        [row] = page.overlays.rows
-        row.page_button.click()
-        assert desk.calls == [("page", "tab_image_text")]
-    finally:
-        overlay.close()
 
 
 # ----- tiles ------------------------------------------------------------------------------

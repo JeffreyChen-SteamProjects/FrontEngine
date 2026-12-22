@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261222-15 | 2026-12-22 | 整個介面重新設計為「桌面舞台」 | #decision #done #ui #ux | [2026-12.md](2026-12.md) |
 | U-20261222-14 | 2026-12-22 | 拆開過於複雜的函式；桌面驗收改在受支援的 Python 上確認 | #cleanup #test | [2026-12.md](2026-12.md) |
 | U-20261222-13 | 2026-12-22 | 最大化啟動時側欄不再一直收合 | #fix #ui | [2026-12.md](2026-12.md) |
 | U-20261222-12 | 2026-12-22 | 寵物家園：每一區可換壁紙與地板，家具包也能帶 | #done #pets #ui | [2026-12.md](2026-12.md) |

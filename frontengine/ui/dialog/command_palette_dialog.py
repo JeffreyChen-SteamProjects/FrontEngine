@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (
     QListWidget, QListWidgetItem, QPushButton, QVBoxLayout,
 )
 
+from frontengine.ui.dialog.dialog_kit import roomy
 from frontengine.utils.actions.action_registry import Action, ActionRegistry
 from frontengine.utils.actions.command_history import CommandHistory
 from frontengine.utils.multi_language.retranslate import retranslator, tr, translate
@@ -22,7 +23,7 @@ class CommandPaletteDialog(QDialog):
         self._recovering = False
         self.resize(620, 480)
         retranslator.bind(self, "command_palette_title", setter="setWindowTitle")
-        layout = QVBoxLayout(self)
+        layout = roomy(QVBoxLayout(self))
         self.search_input = QLineEdit()
         retranslator.bind(self.search_input, "command_palette_search", setter="setPlaceholderText")
         retranslator.bind(self.search_input, "command_palette_title", setter="setAccessibleName")

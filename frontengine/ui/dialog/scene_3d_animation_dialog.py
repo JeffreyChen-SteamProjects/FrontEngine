@@ -2,7 +2,8 @@
 from copy import deepcopy
 
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QComboBox, QTableWidget,
-                              QTableWidgetItem, QPushButton, QMessageBox, QDialogButtonBox)
+                              QTableWidgetItem, QPushButton, QMessageBox)
+from frontengine.ui.dialog.dialog_kit import ok_cancel, roomy
 from frontengine.utils.multi_language.retranslate import tr, translate, retranslator
 from frontengine.show.scene.math3d import euler_quaternion, quaternion_euler
 
@@ -15,7 +16,7 @@ class Scene3DAnimationDialog(QDialog):
         self.channel = 'position'
         tr(self, 'scene_animation_title', setter='setWindowTitle')
         self.resize(650, 420)
-        layout = QVBoxLayout(self)
+        layout = roomy(QVBoxLayout(self))
         self.channels = QComboBox()
         channels = ['position', 'rotation', 'scale3d', 'opacity']
         kind = document.entries[key]['type']
@@ -37,7 +38,7 @@ class Scene3DAnimationDialog(QDialog):
             button.clicked.connect(callback)
             row.addWidget(button)
         layout.addLayout(row)
-        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        buttons = ok_cancel()
         buttons.accepted.connect(self._save)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)

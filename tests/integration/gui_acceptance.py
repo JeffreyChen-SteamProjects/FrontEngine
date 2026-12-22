@@ -2,7 +2,10 @@
 
 Usage (Windows, from the repository root)::
 
-    py tests/integration/gui_acceptance.py OUTPUT_DIR
+    py tests/integration/gui_acceptance.py OUTPUT_DIR [PART]
+
+PART is one of pages, media, pets, tools and window; without it every step runs in one window.
+The parts do not depend on each other, so they can run at the same time, each into its own folder.
 
 OUTPUT_DIR receives result.json (every step, its return value or traceback, the
 windows it opened or closed, and every exception, Qt critical message, logged
@@ -32,7 +35,8 @@ from hidden_desktop import is_child, run_on_hidden_desktop  # noqa: E402
 OUTPUT = Path(sys.argv[1]).resolve()
 OUTPUT.mkdir(parents=True, exist_ok=True)
 if not is_child(OUTPUT):
-    raise SystemExit(run_on_hidden_desktop(__file__, str(OUTPUT)))
+    raise SystemExit(run_on_hidden_desktop(__file__, str(OUTPUT), *[part for part in sys.argv[2:3]]))
+PART = sys.argv[2] if len(sys.argv) > 2 and not sys.argv[2].startswith('--') else ''
 
 WORK = Path(tempfile.mkdtemp(prefix='fe-gui-acceptance-'))
 os.chdir(WORK)
@@ -335,14 +339,77 @@ def pet_home_trip():
     return {'home_again': resident.trip is None, 'soup': world.ledger.count('soup')}
 
 
+def stage_drop():
+    """A file let go on the stage opens there, selected, with its settings beside it."""
+    W.sidebar.select_page_id('tab_start_text')
+    app.processEvents()
+    area = W.stage.canvas.screen_shown.availableGeometry()
+    W._drop_on_stage(str(fixtures / 'picture.png'), area.center())
+    app.processEvents()
+    layer = W.stage.selected
+    assert layer is not None and (layer.rect.center() - area.center()).manhattanLength() <= 2, 'not where it was dropped'
+    assert W.start_page.inspector.isVisible(), 'the inspector did not open'
+    return {'rect': layer.rect.getRect()}
+
+
+def stage_drag():
+    """Drag it on the stage by its middle, then pull its lower right corner."""
+    from PySide6.QtCore import QPoint, Qt
+    from PySide6.QtTest import QTest
+    canvas, layer = W.stage.canvas, W.stage.selected
+    before = layer.rect
+    middle = canvas.to_stage(before).center().toPoint()
+    QTest.mousePress(canvas, Qt.MouseButton.LeftButton, pos=middle)
+    for step in range(1, 7):
+        QTest.mouseMove(canvas, middle + QPoint(-6 * step, -4 * step))
+    QTest.mouseRelease(canvas, Qt.MouseButton.LeftButton, pos=middle + QPoint(-36, -24))
+    moved = layer.rect
+    assert moved.size() == before.size() and moved.x() < before.x() and moved.y() < before.y(), (before, moved)
+    corner = canvas.to_stage(moved).bottomRight().toPoint()
+    QTest.mousePress(canvas, Qt.MouseButton.LeftButton, pos=corner)
+    for step in range(1, 7):
+        QTest.mouseMove(canvas, corner + QPoint(5 * step, 3 * step))
+    QTest.mouseRelease(canvas, Qt.MouseButton.LeftButton, pos=corner + QPoint(30, 18))
+    larger = layer.rect
+    assert larger.width() > moved.width() and larger.topLeft() == moved.topLeft(), (moved, larger)
+    wait_until(lambda: canvas._pictures.get(id(layer.widget)) is not None, 'no picture on the stage', 5000)
+    screenshot('stage-selected')
+    return {'before': before.getRect(), 'moved': moved.getRect(), 'larger': larger.getRect()}
+
+
+def stage_places():
+    """The nine places, its own size, the whole screen, behind other windows and back."""
+    inspector, layer = W.start_page.inspector, W.stage.selected
+    area = layer.screen.availableGeometry()
+    inspector.places[(1, 1)].click()
+    assert area.contains(layer.rect) and layer.rect.right() > area.center().x(), layer.rect
+    inspector.fill_button.click()
+    app.processEvents()
+    assert layer.fills_screen, layer.rect
+    inspector.size_button.click()
+    app.processEvents()
+    assert not layer.fills_screen and layer.rect.width() == 320, layer.rect
+    inspector.behind.click()
+    assert layer.behind
+    inspector.behind.click()
+    assert not layer.behind and layer.widget.isVisible()
+    inspector.done_button.click()
+    assert W.stage.selected is None
+    return {'rect': layer.rect.getRect()}
+
+
+def stage_steps():
+    return [('stage: drop a file', stage_drop, 1), ('stage: drag and resize', stage_drag, 0),
+            ('stage: places, size, behind', stage_places, 0)]
+
+
 def first_monitor(page):
     combo = page.target_monitor_combobox
     combo.setCurrentIndex(combo.findData(0))
     return combo.currentData()
 
 
-ACTIONS = [
-    ('pet home: create (furnishes and works by itself)', pet_home_setup, 0),
+MEDIA = [
     ('image: choose then start', lambda: (W.image_setting_ui.choose_file(),
                                           first_monitor(W.image_setting_ui), W.image_setting_ui.start()), 1),
     ('gif: choose then start', lambda: (W.gif_setting_ui.choose_file(),
@@ -358,12 +425,17 @@ ACTIONS = [
                                          W.sound_player_setting_ui.choose_file()), 0),
     ('particle: choose then start', lambda: (W.particle_setting_ui.choose_file(),
                                              first_monitor(W.particle_setting_ui), W.particle_setting_ui.start()), 1),
+]
+PETS = [
+    ('pet home: create (furnishes and works by itself)', pet_home_setup, 0),
     ('pet: built-in character', pet_builtin, 1),
     ('pet: is moving', pet_moved, 0),
     ('pet home: time passes and the resident works', pet_home_running, 0),
     ('pet home: the resident wears the built-in character', pet_home_dressed, 0),
     ('pet home: a trip and back', pet_home_trip, 0),
     ('pet home: a neighbour, the merchant and new wallpaper', pet_home_company, 0),
+]
+TOOLS = [
     ('wallpaper: choose folder and show', lambda: (W.wallpaper_setting_ui.choose_folder(),
                                                    W.wallpaper_setting_ui.toggle_wallpaper()), 1),
     ('widgets: spectrum', lambda: W.widgets_setting_ui.toggle_spectrum(), 1),
@@ -384,6 +456,8 @@ ACTIONS = [
     ('tools: measure on', lambda: W.tools_setting_ui.toggle_measure(), 1),
     ('tools: measure off', lambda: W.tools_setting_ui.toggle_measure(), -1),
     ('tools: colour palette', lambda: W.tools_setting_ui.open_palette(), 1),
+]
+WINDOW = [
     ('control center: hide all', lambda: W.control_center_ui.hide_all(), None),
     ('control center: show all', lambda: W.control_center_ui.show_all(), None),
     ('control center: close all', lambda: W.control_center_ui.clear_all(), None),
@@ -394,6 +468,7 @@ ACTIONS = [
     ('scene: template applied', scene_applied, None),
     ('control center: close all again', lambda: W.control_center_ui.clear_all(), None),
 ]
+PARTS = {'pages': page_steps(), 'media': stage_steps() + MEDIA, 'pets': PETS, 'tools': TOOLS, 'window': WINDOW}
 
 
 def run(steps):
@@ -456,5 +531,6 @@ def finish():
         completed()
 
 
-QTimer.singleShot(3000, lambda: run(page_steps() + ACTIONS))
+STEPS = PARTS[PART] if PART else [step for steps in PARTS.values() for step in steps]
+QTimer.singleShot(3000, lambda: run(STEPS))
 raise SystemExit(app.exec())

@@ -69,6 +69,22 @@ def set_overlay_locked(widget: QWidget, locked: bool) -> bool:
     return True
 
 
+def set_overlay_behind(widget: QWidget, behind: bool) -> bool:
+    """Put an overlay behind the other windows, or in front of them again.
+
+    Whether it takes the mouse stays as it is. False for overlays that opt out of locking: they
+    look after their own window."""
+    if not getattr(widget, "overlay_lockable", True):
+        return False
+    was_visible = widget.isVisible()
+    apply_overlay_window_flags(
+        widget, show_on_bottom=behind, allow_input=not getattr(widget, "overlay_locked", True))
+    if was_visible:                              # new flags hide a window
+        widget.show()
+        capture_affinity.follow(widget)
+    return True
+
+
 def load_overlay_icon(widget: QWidget) -> None:
     """Set the shared frontengine.ico as the widget's window icon if present."""
     icon_path = Path(os.getcwd()) / "frontengine.ico"

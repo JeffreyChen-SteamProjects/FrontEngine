@@ -16,6 +16,9 @@ class WebWidget(QWebEngineView):
     WebWidget: A custom widget for displaying web pages or local HTML files
     """
 
+    overlay_draggable = True             # from the stage; the desktop hands its clicks through
+    overlay_resizable = True
+
     def __init__(self, url: str, is_file: bool = False):
         front_engine_logger.info(f"[WebWidget] Init | url={url}, is_file={is_file}")
         super().__init__()

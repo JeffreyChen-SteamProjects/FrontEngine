@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (
     QListWidget, QListWidgetItem, QPushButton, QVBoxLayout, QStackedWidget,
 )
 
+from frontengine.ui.dialog.dialog_kit import roomy
 from frontengine.ui.page.scene_setting.scene_visual_editor import SceneLayerItem
 from frontengine.utils.multi_language.retranslate import retranslator, tr, translate
 from frontengine.utils.scene_format.scene_templates import (
@@ -61,7 +62,7 @@ class SceneTemplatesDialog(QDialog):
             self.screen_targets[index] = screen
 
     def _build_layout(self) -> None:
-        layout = QVBoxLayout(self)
+        layout = roomy(QVBoxLayout(self))
         hint = tr(QLabel(), 'template_hint')
         hint.setWordWrap(True)
         layout.addWidget(hint)
@@ -76,8 +77,9 @@ class SceneTemplatesDialog(QDialog):
         layout.addLayout(screen_row)
         layout.addWidget(self.status)
         self.apply_button = tr(QPushButton(), 'template_apply')
+        self.apply_button.setObjectName("primaryAction")
         self.apply_button.clicked.connect(self.apply_template)
-        layout.addWidget(self.apply_button)
+        layout.addWidget(self.apply_button, 0, Qt.AlignmentFlag.AlignRight)
 
     def _selected(self):
         row = self.list.currentRow()

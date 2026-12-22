@@ -9,15 +9,15 @@ animal. Chacune s'appelle une superposition. Vous pouvez en avoir autant que vou
 Votre première superposition
 ============================
 
-1. Ouvrez la page :doc:`start` et déposez-y un fichier. Ou choisissez une page à gauche, par exemple *Vidéo*, puis un fichier.
-2. Il est à l'écran. Changez la transparence, la taille ou le volume : l'effet est immédiat.
+1. Le milieu de la fenêtre montre votre écran en miniature. Déposez-y un fichier. Ou choisissez une page à gauche, par exemple *Vidéo*, puis un fichier.
+2. Il est à l'écran, et dans la miniature. Faites-le glisser là pour le déplacer, tirez un coin pour changer sa taille. Voir :doc:`start`.
 3. *Fermer*, sur la même page, le retire.
 
 Les clics traversent
 ====================
 
-Une superposition ne gêne pas : les clics atteignent la fenêtre en dessous. Pour en déplacer une, cochez d'abord
-*Les calques reçoivent la souris et se déplacent* sur la page :doc:`control_center`, ou appuyez sur ``Ctrl+Maj+L``. Elle retient sa place.
+Une superposition ne gêne pas : les clics atteignent la fenêtre en dessous. Déplacez-les dans la miniature. Pour les
+faire glisser sur l'écran même, cochez d'abord *Les calques reçoivent la souris et se déplacent* sur la page :doc:`control_center`, ou appuyez sur ``Ctrl+Maj+L``.
 
 Dégager l'écran
 ===============
@@ -38,7 +38,8 @@ Ce que toutes les pages ont en commun
 La fenêtre
 ==========
 
-Les pages sont à gauche. ``Ctrl+B`` réduit la liste à des icônes. ``Ctrl+K`` trouve une fonction ou un réglage par un mot. Les menus du haut :
+Les pages sont à gauche et, à côté de la plupart d'entre elles, votre écran en miniature : vous voyez ce que fait un réglage. Dans une fenêtre étroite, la page a toute la
+place. ``Ctrl+B`` réduit la liste à des icônes. ``Ctrl+K`` trouve une fonction ou un réglage par un mot. Les menus du haut :
 
 * *Fonctions* : toutes les fonctions, rangées par usage.
 * *Préréglages* : garder une installation et la retrouver. Voir :doc:`presets`.

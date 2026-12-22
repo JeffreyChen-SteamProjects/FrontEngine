@@ -6,7 +6,7 @@ from shiboken6 import isValid
 
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (
-    QCheckBox, QDialog, QDialogButtonBox, QGridLayout, QLabel, QMessageBox, QPlainTextEdit,
+    QCheckBox, QDialog, QGridLayout, QLabel, QMessageBox, QPlainTextEdit,
     QPushButton, QWidget,
 )
 
@@ -16,7 +16,7 @@ from frontengine.utils.multi_language.language_wrapper import language_wrapper
 from frontengine.utils.multi_language.retranslate import tr
 from frontengine.utils.screen_text.screen_text_service import API_KEY_ENV, ScreenTextResult, api_key
 from frontengine.utils.screen_text.local_ocr import LocalOcr
-from frontengine.ui.dialog.dialog_kit import button_row, roomy
+from frontengine.ui.dialog.dialog_kit import button_row, close_only, roomy
 
 CONSENT_KEY = "screen_text_consent"
 TEXT_CONSENT_KEY = "screen_text_text_consent"
@@ -124,7 +124,7 @@ class ScreenTextDialog(QDialog):
         self.hint_label = QLabel(self.status_text())
         self.hint_label.setWordWrap(True)
 
-        self.button_box = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        self.button_box = close_only()
         self.button_box.rejected.connect(self.reject)
 
         layout = roomy(QGridLayout(self))

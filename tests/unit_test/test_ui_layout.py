@@ -94,6 +94,14 @@ def test_the_main_window_theme_reaches_self_painted_widgets():
         QGuiApplication.setPalette(before)
 
 
+_OWN_LIGHTS = {DARK[name].lower() for name in DARK if name.startswith("kind_") or name in ("selected", "accent")}
+
+
+def _is_bright(color):
+    """As a platform background is. The light colours this design fills buttons and tabs with do not count."""
+    return color.lightness() > 200 and color.name() not in _OWN_LIGHTS
+
+
 def _solid_bright_share(image):
     """How much of the image is filled with bright colour, in 8 x 8 blocks.
 
@@ -102,7 +110,7 @@ def _solid_bright_share(image):
     whole blocks; a line or a letter does not."""
     blocks = [(x, y) for y in range(0, image.height() - 8, 8) for x in range(0, image.width() - 8, 8)]
     solid = sum(1 for x, y in blocks
-                if all(image.pixelColor(x + across, y + down).lightness() > 200
+                if all(_is_bright(image.pixelColor(x + across, y + down))
                        for across in (0, 3, 7) for down in (0, 3, 7)))
     return solid / len(blocks)
 
@@ -131,8 +139,8 @@ def test_no_page_paints_a_white_platform_background_in_the_dark_theme(make_main_
         for index in range(window.page_stack.count()):
             window.sidebar.select_page(index)
             QCoreApplication.processEvents()
-            # The page alone is see-through, so it is cut out of the whole window: the backdrop counts,
-            # the sidebar's bright pill does not.
+            # The page alone is see-through, so it is cut out of the whole window: the panel under it
+            # counts, the sidebar's bright selection does not.
             corner = window.page_stack.mapTo(window, window.page_stack.rect().topLeft())
             image = window.grab(QRect(corner, window.page_stack.size())).toImage()
             bright = _solid_bright_share(image)

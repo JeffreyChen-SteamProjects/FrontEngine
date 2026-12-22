@@ -8,7 +8,7 @@ import sys
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (
-    QLabel, QPushButton, QMessageBox, QComboBox, QCheckBox, QFileDialog, QHBoxLayout, QWidget,
+    QLabel, QPushButton, QMessageBox, QComboBox, QCheckBox, QFileDialog, QWidget,
 )
 
 from frontengine.show.pet.desktop_pet import (
@@ -38,6 +38,7 @@ from frontengine.utils.pet_chat.pet_chat_service import PetChatService
 from frontengine.utils.focus_timer.focus_timer import (
     PHASE_BREAK, PHASE_FOCUS, PHASE_LONG_BREAK, FocusTimer,
 )
+from frontengine.ui.page.flow_layout import FlowLayout
 from frontengine.ui.page.layout_kit import SettingPage
 from frontengine.utils.input_watch.input_watch_service import InputWatchService
 from frontengine.utils.input_watch.typing_watch import TypingWatch
@@ -214,8 +215,7 @@ class PetSettingUI(SettingPage):
                            self.workshop_button)
         source.add_row(self.recent_files_label, self.recent_files_combobox)
         puppet_row = QWidget()
-        puppet_layout = QHBoxLayout(puppet_row)
-        puppet_layout.setContentsMargins(0, 0, 0, 0)
+        puppet_layout = FlowLayout(puppet_row, spacing=8, centred=True)
         puppet_layout.addWidget(self.builtin_character)
         puppet_layout.addWidget(self.builtin_character_button)
         puppet_layout.addWidget(self.builtin_puppet_button)

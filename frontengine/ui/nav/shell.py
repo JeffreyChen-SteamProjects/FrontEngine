@@ -1,6 +1,6 @@
 """
-The window frame's own pieces: the brand mark, the command-search entry and the
-navigation panel that holds them with the sidebar; and the overlay status.
+The window frame's own pieces: the two ends of the header row - brand and fold button,
+command search and overlay status - and the panel that holds the sidebar.
 
 They paint their icons from the design tokens of the current theme and redraw
 them when the palette changes, like the sidebar does. The panel folds to a rail
@@ -10,11 +10,11 @@ from __future__ import annotations
 
 from PySide6.QtCore import QEvent, QRectF, QSize, QTimer, Qt, Signal
 from PySide6.QtGui import QColor, QIcon, QImage, QPainter, QPixmap
-from PySide6.QtWidgets import QBoxLayout, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from frontengine.ui.nav.sidebar import RAIL_WIDTH, SIDEBAR_WIDTH, NavigationSidebar
-from frontengine.ui.style.glass import colors_of, paint_panel, tone_of as _tone
 from frontengine.ui.style.nav_icons import icon, pixmap
+from frontengine.ui.style.panels import colors_of, tone_of as _tone
 from frontengine.ui.style.tokens import palette_for
 from frontengine.utils.multi_language.retranslate import retranslator, translate
 
@@ -22,14 +22,15 @@ SHORTCUT_HINT = "Ctrl+K"
 FOLD_SHORTCUT = "Ctrl+B"
 NARROW_WINDOW = 860         # below this window width the panel folds by itself
 NARROW_STATUS = 720         # and below this one the overlay status shows icons instead of words
-OUTER = 12                  # between the window's edge and the panel
+NARROW_SEARCH = 1180        # and below this one the command search is a button without its words
 EDGE = 8                    # between the panel's edge and what is on it
-PANEL_WIDTH = SIDEBAR_WIDTH + 2 * EDGE + OUTER
-RAIL_PANEL_WIDTH = RAIL_WIDTH + 2 * EDGE + OUTER
+HEADER_HEIGHT = 48
+PANEL_WIDTH = SIDEBAR_WIDTH + 2 * EDGE
+RAIL_PANEL_WIDTH = RAIL_WIDTH + 2 * EDGE
 
 
 def brand_pixmap(tone: str, size: int = 26, ratio: float = 2.0) -> QPixmap:
-    """An orange tile with an ink paw: the INKSIDE accent and ink, as a small app mark."""
+    """An orange tile with an ink paw: the colour of the pets, as a small app mark."""
     colors = palette_for(tone)
     side = round(size * ratio)
     image = QImage(side, side, QImage.Format.Format_ARGB32_Premultiplied)
@@ -37,9 +38,9 @@ def brand_pixmap(tone: str, size: int = 26, ratio: float = 2.0) -> QPixmap:
     painter = QPainter(image)
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
     painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(QColor(colors["accent"]))
-    painter.drawRoundedRect(QRectF(0, 0, side, side), side * 0.28, side * 0.28)
-    paw = pixmap("pet", colors["on_accent"], size, ratio).toImage()
+    painter.setBrush(QColor(colors["kind_pet"]))
+    painter.drawRoundedRect(QRectF(0, 0, side, side), side * 0.18, side * 0.18)
+    paw = pixmap("pet", colors["on_kind"], size, ratio).toImage()
     inset = side * 0.16
     painter.drawImage(QRectF(inset, inset, side - 2 * inset, side - 2 * inset), paw)
     painter.end()
@@ -49,16 +50,16 @@ def brand_pixmap(tone: str, size: int = 26, ratio: float = 2.0) -> QPixmap:
 
 
 class BrandMark(QWidget):
-    """App mark and name at the top of the sidebar."""
+    """App mark and name."""
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setObjectName("brandMark")
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(6, 0, 0, 0)
-        layout.setSpacing(10)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(9)
         self.mark = QLabel()
-        self.mark.setFixedSize(30, 30)
+        self.mark.setFixedSize(26, 26)
         self.name = QLabel("FrontEngine")
         self.name.setObjectName("appBrand")
         layout.addWidget(self.mark)
@@ -66,11 +67,10 @@ class BrandMark(QWidget):
         self._refresh()
 
     def _refresh(self) -> None:
-        self.mark.setPixmap(brand_pixmap(_tone(self), 30))
+        self.mark.setPixmap(brand_pixmap(_tone(self), 26))
 
     def set_compact(self, compact: bool) -> None:
         self.name.setVisible(not compact)
-        self.layout().setContentsMargins(8 if compact else 6, 0, 0, 0)
 
     def changeEvent(self, event: QEvent) -> None:
         super().changeEvent(event)
@@ -99,7 +99,7 @@ class CommandSearchButton(QPushButton):
         layout.addWidget(self.glass)
         layout.addWidget(self.caption, 1)
         layout.addWidget(self.hint, 0, Qt.AlignmentFlag.AlignVCenter)
-        self.setMinimumHeight(36)
+        self.set_compact(False)
         self._refresh()
 
     def _refresh(self) -> None:
@@ -108,7 +108,8 @@ class CommandSearchButton(QPushButton):
     def set_compact(self, compact: bool) -> None:
         for label in (self.caption, self.hint):
             label.setVisible(not compact)
-        self.layout().setContentsMargins(14 if compact else 13, 0, 10, 0)
+        self.setFixedWidth(34 if compact else 260)
+        self.layout().setContentsMargins(8 if compact else 10, 0, 8, 0)
 
     def changeEvent(self, event: QEvent) -> None:
         super().changeEvent(event)
@@ -151,7 +152,7 @@ class FoldButton(QPushButton):
 
 
 class NavigationPanel(QWidget):
-    """A floating glass panel: the brand with the fold button, command search and the pages."""
+    """The pages, on a panel along the window's left side. ``fold_button`` sits in the header row."""
 
     compact_changed = Signal(bool)      # the user's own choice, for persistence
 
@@ -159,28 +160,18 @@ class NavigationPanel(QWidget):
         super().__init__(parent)
         self.setObjectName("navigationPanel")
         self.sidebar = sidebar
-        self.brand = BrandMark()
-        self.search = CommandSearchButton()
         self.fold_button = FoldButton()
         self.fold_button.clicked.connect(self.toggle)
         self._chosen = False            # folded by the user
         self._narrow = False            # the window leaves no room
         self._opened_narrow = False     # opened by hand although it is narrow
-        self._head = QBoxLayout(QBoxLayout.Direction.LeftToRight)      # one above the other on the rail
-        self._head.setSpacing(4)
-        self._head.addWidget(self.brand, 1)
-        self._head.addWidget(self.fold_button, 0, Qt.AlignmentFlag.AlignHCenter)
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(OUTER + EDGE, 14, EDGE, 18)
-        layout.setSpacing(8)
-        layout.addLayout(self._head)
-        layout.addWidget(self.search)
+        layout.setContentsMargins(EDGE, EDGE, EDGE, EDGE)
         layout.addWidget(sidebar, 1)
         self._apply()
 
     def paintEvent(self, event) -> None:
-        painter = QPainter(self)
-        paint_panel(painter, QRectF(self.rect()).adjusted(OUTER, 4, 0, -2), colors_of(self))
+        QPainter(self).fillRect(self.rect(), QColor(colors_of(self)["panel"]))
 
     def changeEvent(self, event: QEvent) -> None:
         super().changeEvent(event)
@@ -222,15 +213,43 @@ class NavigationPanel(QWidget):
         self.setMinimumWidth(RAIL_PANEL_WIDTH)
         self.setMaximumWidth(RAIL_PANEL_WIDTH if compact else PANEL_WIDTH)
         self.updateGeometry()
-        self._head.setDirection(QBoxLayout.Direction.TopToBottom if compact else QBoxLayout.Direction.LeftToRight)
-        for part in (self.brand, self.search, self.fold_button):
-            part.set_compact(compact)
+        self.fold_button.set_compact(compact)
+
+
+class HeaderStart(QWidget):
+    """The left end of the header row: the fold button and the app's name."""
+
+    def __init__(self, fold_button: FoldButton, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("headerEnd")
+        self.brand = BrandMark()
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(10, 0, 12, 0)
+        layout.setSpacing(8)
+        layout.addWidget(fold_button)
+        layout.addWidget(self.brand)
+        self.setMinimumHeight(HEADER_HEIGHT)
+
+
+class HeaderEnd(QWidget):
+    """Its right end: command search, and what is on screen with the two things to do about it."""
+
+    def __init__(self, search: CommandSearchButton, status: "OverlayStatusBar", parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("headerEnd")
+        self.search = search
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(8, 0, 12, 0)
+        layout.setSpacing(12)
+        layout.addWidget(search)
+        layout.addWidget(status)
+        self.setMinimumHeight(HEADER_HEIGHT)
 
 
 class OverlayStatusBar(QWidget):
     """What is on screen right now, and the two things to do about it, on every page.
 
-    It sits at the end of the menu bar, so it takes no height from the page."""
+    It sits at the end of the header row, so it takes no height from the page."""
 
     toggle_requested = Signal(bool)          # True: hide every overlay; False: show them again
     close_requested = Signal()
@@ -249,7 +268,7 @@ class OverlayStatusBar(QWidget):
         self.text.setObjectName("statusText")
         self.toggle_button, self.close_button = QPushButton(), QPushButton()
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(12, 0, 16, 0)
+        layout.setContentsMargins(0, 0, 0, 0)
         self.setMinimumHeight(self.HEIGHT)
         layout.setSpacing(6)
         layout.addWidget(self.lamp)
@@ -321,7 +340,7 @@ class OverlayStatusBar(QWidget):
 
     def _retranslate(self) -> None:
         colors = palette_for(_tone(self))
-        self.lamp.setPixmap(_lamp(colors["accent"] if self.visible_count else colors["faint"]))
+        self.lamp.setPixmap(_lamp(colors["kind_web"] if self.visible_count else colors["border_strong"]))
         summary, count = self._summary(), self.visible_count or self.hidden_count
         number = str(count) if count else ""
         self.text.setText(number if self._compact else summary)

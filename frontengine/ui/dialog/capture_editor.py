@@ -6,6 +6,7 @@ from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QImage, QPixmap, QPen, QColor, QGuiApplication
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QComboBox, QGraphicsView, QGraphicsScene, QFileDialog, QInputDialog
 
+from frontengine.ui.dialog.dialog_kit import roomy
 from frontengine.utils.capture_editor.document import CaptureDocument
 from frontengine.utils.multi_language.retranslate import tr, translate, retranslator
 
@@ -91,7 +92,7 @@ class CaptureEditor(QDialog):
         tr(self, 'capture_edit_title', setter='setWindowTitle')
         self.resize(920, 660)
         self.document = CaptureDocument(image)
-        layout = QVBoxLayout(self)
+        layout = roomy(QVBoxLayout(self))
         row = QHBoxLayout()
         self.tools = QComboBox()
         for kind in ('crop', 'arrow', 'number', 'text', 'redact'):

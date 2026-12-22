@@ -1,4 +1,5 @@
 """One zoomable view with aligned side-by-side, overlay, wipe and difference modes."""
+from frontengine.ui.dialog.dialog_kit import roomy
 from frontengine.ui.runtime_lifetime import captured_lifetime, owned_callback
 from pathlib import Path
 from threading import Event
@@ -87,7 +88,7 @@ class ImageCompareDialog(QDialog):
         self._paths, self._request, self._items = (), None, []
         self._generation, self._loaded_request = 0, None
         retranslator.bind(self, 'image_compare_title', setter='setWindowTitle')
-        layout = QVBoxLayout(self)
+        layout = roomy(QVBoxLayout(self))
         self._build_controls(layout)
         self.scene = QGraphicsScene(self)
         self.view = CompareView(self.scene)

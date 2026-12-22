@@ -62,6 +62,11 @@ class OverlayEntry:
         return " · ".join(part for part in parts if part)
 
     @property
+    def title(self) -> str:
+        """Its file, address or text if it has one, else what kind of thing it is."""
+        return describe(self.widgets[0]) or self.label
+
+    @property
     def has_window(self) -> bool:
         return not all(getattr(widget, "windowless", False) for widget in self.widgets)
 

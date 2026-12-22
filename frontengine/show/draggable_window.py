@@ -24,6 +24,8 @@ from PySide6.QtWidgets import QWidget
 class DraggableTopWindow(QWidget):
     """無邊框、置頂、可拖曳、雙擊或 Escape 關閉。"""
 
+    overlay_draggable = True
+
     def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)

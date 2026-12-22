@@ -59,9 +59,10 @@ La interfaz no está en español, así que aquí los nombres de los botones apar
 
 ## Tus primeros cinco minutos
 
-1. **Suelta un archivo en la página *Start*.** Una imagen, un vídeo, un GIF o un sonido aparece al instante.
-2. **Ajústalo.** Abre su página en la lista de la izquierda. La opacidad, el volumen y la velocidad cambian en pantalla
-   mientras mueves el control.
+1. **Suelta un archivo en la miniatura de tu pantalla**, en el centro de la ventana. Una imagen, un vídeo o un GIF aparece
+   al instante en la pantalla real, donde lo sueltes.
+2. **Colócalo.** En la miniatura, arrástralo para moverlo y tira de una esquina para cambiar su tamaño. La opacidad, el
+   volumen y la velocidad están a la derecha. La pantalla real cambia mientras lo haces.
 3. **Despeja la pantalla.** *Close all* está arriba a la derecha de la ventana. `Ctrl+Mayús+F12` hace lo mismo desde
    cualquier sitio.
 

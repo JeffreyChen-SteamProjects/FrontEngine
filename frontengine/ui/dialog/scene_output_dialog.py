@@ -1,5 +1,6 @@
 """Explicit fixed-resolution preview and asynchronous virtual-camera output."""
 from __future__ import annotations
+from frontengine.ui.dialog.dialog_kit import roomy
 from frontengine.ui.runtime_lifetime import captured_lifetime, owned_callback
 from shiboken6 import isValid
 
@@ -51,7 +52,7 @@ class SceneOutputDialog(QDialog):
         self.stopping_senders = set()
         tr(self, 'scene_camera_output', setter='setWindowTitle')
         self.resize(720, 560)
-        layout = QVBoxLayout(self)
+        layout = roomy(QVBoxLayout(self))
         self.preview = QLabel()
         self.preview.setMinimumSize(320, 180)
         self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)

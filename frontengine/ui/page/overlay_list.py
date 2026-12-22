@@ -4,17 +4,18 @@ from __future__ import annotations
 from typing import Callable
 
 from PySide6.QtCore import QEvent, QRectF, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QPainter
+from PySide6.QtGui import QColor, QPainter, QPainterPath
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QSizePolicy, QSlider, QToolButton, QVBoxLayout, QWidget
 
 from frontengine.ui.page.control_center.overlay_entries import OverlayEntry
-from frontengine.ui.style.glass import colors_of, paint_panel
 from frontengine.ui.style.nav_icons import icon
-from frontengine.ui.style.tokens import RADIUS_FIELD
+from frontengine.ui.style.panels import colors_of, paint_panel, set_hand
+from frontengine.ui.style.tokens import RADIUS_FIELD, kind_of
 from frontengine.utils.multi_language.retranslate import retranslator, tr, translate
 
 REFRESH_MS = 1000
 OPACITY_FROM_WIDTH = 520        # a narrower row leaves the opacity to the page
+BAR = 6                         # the kind's colour at the left end of a row
 OPACITY_LOWEST = 5              # percent: at nothing at all it would look closed
 ICON_SIZE = 18
 
@@ -50,14 +51,19 @@ class OverlayRow(QWidget):
 
     changed = Signal()
     page_requested = Signal(str)
+    selected = Signal(object)
 
-    def __init__(self, entry: OverlayEntry, parent: QWidget | None = None) -> None:
+    def __init__(self, entry: OverlayEntry, parent: QWidget | None = None, *, selectable: bool = False) -> None:
         super().__init__(parent)
         self.setObjectName("overlayRow")
         self.entry = entry
         self._state: tuple = ()
+        self._selectable, self.is_selected = selectable, False
+        if selectable:
+            set_hand(self)
+            self.setFocusPolicy(Qt.FocusPolicy.TabFocus)
         row = QHBoxLayout(self)
-        row.setContentsMargins(14, 8, 8, 8)
+        row.setContentsMargins(BAR + 12, 7, 8, 7)
         row.setSpacing(10)
         self.picture = QLabel()
         self.picture.setFixedSize(ICON_SIZE, ICON_SIZE)
@@ -144,6 +150,7 @@ class OverlayRow(QWidget):
         self.name.setText(entry.label)
         self.picture.setPixmap(icon(entry.kind.icon, colors["text" if visible else "faint"]).pixmap(
             ICON_SIZE, ICON_SIZE))
+        self.setAccessibleName(entry.title)
         self.mute_button.setVisible(entry.can_mute)
         self.visible_button.setVisible(entry.has_window)
         self.page_button.setVisible(bool(entry.kind.page))
@@ -176,9 +183,40 @@ class OverlayRow(QWidget):
             self._state = ()
             self.refresh()
 
+    def set_selected(self, selected: bool) -> None:
+        if selected != self.is_selected:
+            self.is_selected = selected
+            self.update()
+
+    def mouseReleaseEvent(self, event) -> None:
+        if self._selectable and event.button() == Qt.MouseButton.LeftButton \
+                and self.rect().contains(event.position().toPoint()):
+            self.selected.emit(self.entry)
+        super().mouseReleaseEvent(event)
+
+    def keyPressEvent(self, event) -> None:
+        if self._selectable and event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter, Qt.Key.Key_Space):
+            self.selected.emit(self.entry)
+        else:
+            super().keyPressEvent(event)
+
+    def focusInEvent(self, event) -> None:
+        super().focusInEvent(event)
+        self.update()
+
+    def focusOutEvent(self, event) -> None:
+        super().focusOutEvent(event)
+        self.update()
+
     def paintEvent(self, event) -> None:
-        painter = QPainter(self)
-        paint_panel(painter, QRectF(self.rect()), colors_of(self), nested=True, radius=RADIUS_FIELD)
+        painter, colors, area = QPainter(self), colors_of(self), QRectF(self.rect())
+        outline = colors["accent_line"] if self.hasFocus() else colors["selected"] if self.is_selected else None
+        paint_panel(painter, area, colors, nested=True, radius=RADIUS_FIELD, outline=outline)
+        kind = kind_of(self.entry.kind.icon)
+        bar = QPainterPath()
+        bar.addRoundedRect(area.adjusted(1, 1, -1, -1) if outline else area, RADIUS_FIELD, RADIUS_FIELD)
+        painter.setClipPath(bar)
+        painter.fillRect(QRectF(0, 0, BAR, area.height()), QColor(colors[f"kind_{kind}" if kind else "border_strong"]))
 
 
 class OverlayList(QWidget):
@@ -187,10 +225,13 @@ class OverlayList(QWidget):
     count_changed = Signal(int)
     changed = Signal()                    # the user did something to one of them here
     page_requested = Signal(str)
+    row_selected = Signal(object)         # the entry of the row that was clicked, when rows can be
 
-    def __init__(self, entries: Callable[[], list[OverlayEntry]], parent: QWidget | None = None) -> None:
+    def __init__(self, entries: Callable[[], list[OverlayEntry]], parent: QWidget | None = None, *,
+                 selectable: bool = False) -> None:
         super().__init__(parent)
-        self._entries = entries
+        self._entries, self._selectable = entries, selectable
+        self._selected: tuple | None = None
         self._count = -1
         self.rows: list[OverlayRow] = []
         self._column = QVBoxLayout(self)
@@ -240,11 +281,19 @@ class OverlayList(QWidget):
         for position, entry in enumerate(entries):
             row = kept.get(entry.identity)
             if row is None:
-                row = OverlayRow(entry, self)
+                row = OverlayRow(entry, self, selectable=self._selectable)
+                row.selected.connect(self.row_selected)
+                row.set_selected(entry.identity == self._selected)
                 row.changed.connect(self._row_changed)
                 row.page_requested.connect(self.page_requested)
             self._column.insertWidget(position + 1, row)
             self.rows.append(row)
+
+    def select(self, identity: tuple | None) -> None:
+        """Mark the row of this entry; None marks none."""
+        self._selected = identity
+        for row in self.rows:
+            row.set_selected(row.entry.identity == identity)
 
     def _row_changed(self) -> None:
         # After this click is over: the row that sent it may be one that goes away.

@@ -2,15 +2,15 @@
 from __future__ import annotations
 
 from PySide6.QtCore import QEvent, QRect, QSize, Qt
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QLayoutItem, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QHBoxLayout, QLayoutItem, QPushButton, QVBoxLayout, QWidget
 
 from frontengine.ui.page.flow_layout import FlowLayout
+from frontengine.ui.page.kind_mark import KindMark
 from frontengine.ui.page.overlay_list import ElidedLabel
-from frontengine.ui.style.glass import colors_of, set_hand
-from frontengine.ui.style.nav_icons import icon
+from frontengine.ui.style.panels import set_hand
 from frontengine.utils.multi_language.retranslate import retranslator
 
-PICTURE = 20
+PICTURE = 26
 
 
 class TileLayout(FlowLayout):
@@ -44,12 +44,10 @@ class Tile(QPushButton):
     def __init__(self, picture: str, title: str = "", detail: str = "", parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setObjectName("tile")
-        self.picture_name = picture
         row = QHBoxLayout(self)
-        row.setContentsMargins(14, 9, 12, 9)
-        row.setSpacing(12)
-        self.picture, self.title, self.detail = QLabel(), ElidedLabel(), ElidedLabel()
-        self.picture.setFixedSize(PICTURE, PICTURE)
+        row.setContentsMargins(10, 7, 10, 7)
+        row.setSpacing(10)
+        self.picture, self.title, self.detail = KindMark(PICTURE, picture), ElidedLabel(), ElidedLabel()
         self.title.setObjectName("rowTitle")
         self.detail.setObjectName("rowDetail")
         texts = QVBoxLayout()
@@ -62,7 +60,6 @@ class Tile(QPushButton):
             part.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         set_hand(self)
         self.set_texts(title, detail)
-        self._draw()
 
     @classmethod
     def translated(cls, picture: str, key: str, fallback: str) -> "Tile":
@@ -86,13 +83,10 @@ class Tile(QPushButton):
     def minimumSizeHint(self) -> QSize:
         return self.layout().minimumSize()
 
-    def _draw(self) -> None:
-        self.picture.setPixmap(icon(self.picture_name, colors_of(self)["text"]).pixmap(PICTURE, PICTURE))
-
     def changeEvent(self, event) -> None:
         super().changeEvent(event)
         if event.type() == QEvent.Type.PaletteChange and hasattr(self, "picture"):
-            self._draw()
+            self.picture.update()
 
 
 class TileGrid(QWidget):

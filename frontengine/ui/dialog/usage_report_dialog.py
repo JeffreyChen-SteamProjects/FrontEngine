@@ -14,10 +14,11 @@ from __future__ import annotations
 from typing import Optional
 
 from PySide6.QtWidgets import (
-    QCheckBox, QDialog, QDialogButtonBox, QGridLayout, QHeaderView, QLabel, QPushButton,
+    QCheckBox, QDialog, QGridLayout, QHeaderView, QLabel, QPushButton,
     QTableWidget, QTableWidgetItem, QWidget,
 )
 
+from frontengine.ui.dialog.dialog_kit import close_only, roomy
 from frontengine.utils.logging.loggin_instance import front_engine_logger
 from frontengine.utils.multi_language.language_wrapper import language_wrapper
 from frontengine.utils.multi_language.retranslate import tr
@@ -61,6 +62,7 @@ class UsageReportDialog(QDialog):
         self.table.horizontalHeader().setSectionResizeMode(
             0, QHeaderView.ResizeMode.Stretch)
         self.table.verticalHeader().setVisible(False)
+        self.table.setMinimumWidth(400)                  # two fixed columns and room for an application's name
 
         self.week_label = QLabel()
         self.week_label.setWordWrap(True)
@@ -73,10 +75,10 @@ class UsageReportDialog(QDialog):
             "Clearing deletes the file itself.")
         self.hint_label.setWordWrap(True)
 
-        self.button_box = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        self.button_box = close_only()
         self.button_box.rejected.connect(self.reject)
 
-        layout = QGridLayout(self)
+        layout = roomy(QGridLayout(self))
         layout.addWidget(self.enable_checkbox, 0, 0, 1, 2)
         layout.addWidget(self.total_label, 1, 0, 1, 2)
         layout.addWidget(self.table, 2, 0, 1, 2)

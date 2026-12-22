@@ -6,6 +6,7 @@ from frontengine.ui.nav.sidebar import KIND_GROUP, KIND_PAGE, ROLE_ICON, ROLE_KI
 from frontengine.ui.style import nav_icons
 from frontengine.ui.style.app_style import apply_app_style
 from frontengine.ui.style.tokens import DARK
+from frontengine.utils.multi_language.retranslate import translate
 
 
 def test_every_icon_renders_in_both_tones():
@@ -26,13 +27,13 @@ def _rows(sidebar):
     return [sidebar.item(row) for row in range(sidebar.count())]
 
 
-def test_groups_are_uppercase_and_pages_carry_icons():
+def test_groups_read_as_written_and_pages_carry_icons():
     sidebar = NavigationSidebar()
     sidebar.add_group("nav_group_home", "Home")
     sidebar.add_page("tab_video_text", 0, "Video", icon_name="video")
     group, page = _rows(sidebar)
     assert group.data(ROLE_KIND) == KIND_GROUP
-    assert group.text() == group.text().upper()
+    assert group.text() == translate("nav_group_home", "Home")
     assert page.data(ROLE_KIND) == KIND_PAGE
     assert page.data(ROLE_ICON) == "video"
     assert not page.icon().isNull()
@@ -47,7 +48,7 @@ def test_a_theme_change_redraws_icons_in_the_new_tone():
     apply_app_style(sidebar, "dark")
     after = _rows(sidebar)[1].icon().pixmap(18).toImage()
     assert before != after
-    assert sidebar._icon_colors()[1].lower() == DARK["on_pill"].lower()
+    assert sidebar._icon_colors()[1].lower() == DARK["on_selected"].lower()
 
 
 def test_folding_swaps_the_chevron():

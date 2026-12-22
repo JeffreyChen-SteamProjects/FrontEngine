@@ -24,6 +24,7 @@ from frontengine.show.pet_game.captions import card_text, dispatch_text, item_la
 from frontengine.show.pet_game.decor_art import pattern_color
 from frontengine.show.pet_game.home_outing import OutingPet, windows_platforms
 from frontengine.show.pet_game.home_service import HomeService
+from frontengine.show.floating_style import ACCENT, ACCENT_HOVER, ON_CHOSEN, SHEET_RGBA, SMALL_STYLE
 from frontengine.show.pet_game.home_view import HomeView, at_home, seen
 from frontengine.show.pet_game.strip_weather import StripWeather
 from frontengine.show.pet_game.themes import NIGHT_TINT, floor_color, glyph, night_shade
@@ -462,8 +463,7 @@ class HomeStrip(HomeView):
         tr(button, "tab_pet_home_text", "Pet home", "setToolTip")
         button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
-        button.setStyleSheet("QToolButton { background: rgba(0,0,0,150); color: white; border-radius: 6px;"
-                             " padding: 2px 6px; font-size: 14px; }")
+        button.setStyleSheet(SMALL_STYLE + f"QToolButton {{ background: {SHEET_RGBA}; border-radius: 6px; font-size: 14px; }}")
         button.setMenu(QMenu(button))
         button.menu().aboutToShow.connect(self._fill_home_menu)
         button.adjustSize()
@@ -472,8 +472,7 @@ class HomeStrip(HomeView):
     def _toolbar(self) -> QFrame:
         """Beside ⌂: a toggle that opens shortcuts and, while open, coins, the chosen pet and the jobs."""
         bar = QFrame(self)
-        bar.setStyleSheet("QFrame { background: rgba(0,0,0,150); border-radius: 6px; }"
-                          " QToolButton, QLabel { color: white; font-size: 12px; padding: 2px 6px; }")
+        bar.setStyleSheet(SMALL_STYLE)
         row = QHBoxLayout(bar)
         row.setContentsMargins(2, 0, 2, 0)
         row.setSpacing(2)
@@ -599,8 +598,9 @@ class HomeStrip(HomeView):
         button = QToolButton(self)
         button.setText("✓ " + translate("pet_home_arrange_done", "Done arranging"))
         button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        button.setStyleSheet("QToolButton { background: rgba(0,0,0,170); color: white; border-radius: 6px;"
-                             " padding: 2px 8px; font-size: 13px; }")
+        button.setStyleSheet(f"QToolButton {{ color: {ON_CHOSEN}; background: {ACCENT}; border: none; border-radius: 6px;"
+                             " padding: 2px 8px; font-size: 13px; font-weight: 600; }"
+                             f" QToolButton:hover {{ background: {ACCENT_HOVER}; }}")
         button.clicked.connect(self.arrange_finished.emit)
         button.adjustSize()
         button.hide()
