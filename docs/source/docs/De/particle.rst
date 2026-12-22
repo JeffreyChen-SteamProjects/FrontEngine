@@ -1,6 +1,8 @@
 Partikel
 --------
 
+.. image:: ../image/particle/particle.png
+
 Füllt den Bildschirm mit fallenden oder treibenden Kopien eines kleinen Bildes: Schnee, Blätter, Herzen, Ihr Logo.
 
 1. Ziehen Sie ein Bild auf die Seite oder klicken Sie auf *Bild wählen …*. Am besten wirkt eine kleine

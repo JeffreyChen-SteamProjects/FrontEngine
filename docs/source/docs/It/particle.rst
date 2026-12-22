@@ -1,6 +1,8 @@
 Particelle
 ----------
 
+.. image:: ../image/particle/particle.png
+
 Riempie lo schermo di copie di una piccola immagine che cadono o scorrono: neve, foglie, cuori, il tuo logo.
 
 1. Trascina un'immagine sulla pagina o premi *Scegli un'immagine…*. Rende meglio un piccolo ``.png`` con lo

@@ -139,7 +139,7 @@ Votre téléphone ou un contrôleur MIDI marchent aussi : voir *Réglages → T�
 
 ## Préréglages et automatisation
 
-Un **préréglage** garde sous un nom la façon dont chaque page est réglée. Chargez-le d'un clic, au démarrage ou à une heure
+Un **préréglage** garde sous un nom la façon dont chaque page est réglée et ce qui est à l'écran. Chargez-le d'un clic, au démarrage ou à une heure
 donnée. Exporté avec ses médias, il passe sur un autre ordinateur en un seul fichier.
 
 FrontEngine sait aussi agir seul. Tout cela se trouve sur la page *Réglages* :
@@ -151,7 +151,7 @@ FrontEngine sait aussi agir seul. Tout cela se trouve sur la page *Réglages* :
 - faire tourner plusieurs préréglages sur un écran toujours allumé
 - vous rappeler quelque chose, toutes les quelques minutes ou à une heure donnée
 
-[Tout sur les préréglages et les réglages](https://frontengine.readthedocs.io/en/latest/docs/Fr/menus.html)
+[Tout sur les préréglages et les réglages](https://frontengine.readthedocs.io/en/latest/docs/Fr/presets.html)
 
 ## Langues
 

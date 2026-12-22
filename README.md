@@ -136,7 +136,7 @@ You can also use your phone or a MIDI controller: see *Settings → Remote contr
 
 ## Presets and automation
 
-A **preset** keeps how every page is set up, under a name. Load it with one click, at startup, or at a time of day.
+A **preset** keeps how every page is set up, and what is on the screen, under a name. Load it with one click, at startup, or at a time of day.
 Exported with its media, it moves to another computer as one file.
 
 FrontEngine can also act by itself. All of this is on the *Settings* page:
@@ -148,7 +148,7 @@ FrontEngine can also act by itself. All of this is on the *Settings* page:
 - take turns through several presets on a display that is always on
 - remind you of something, every so many minutes or at a time of day
 
-[Everything about presets and settings](https://frontengine.readthedocs.io/en/latest/docs/Eng/menus.html)
+[Everything about presets and settings](https://frontengine.readthedocs.io/en/latest/docs/Eng/presets.html)
 
 ## Languages
 

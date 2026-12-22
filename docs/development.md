@@ -109,12 +109,33 @@ A plugin is a folder in `plugins/`, or a single Python file, that adds its own p
 `FRONTENGINE_TABS = {"name": WidgetClass}` or registers them in `register(registry)`.
 [`examples/plugins/clock`](../examples/plugins/clock) is a complete one. The manifest version is 1.
 
+Your own launcher can add a page without a plugin:
+
+```python
+from PySide6.QtWidgets import QLabel
+from frontengine import FrontEngine_EXTEND_TAB, start_front_engine
+
+
+class HelloPage(QLabel):
+    def __init__(self):
+        super().__init__("Hello")
+
+
+FrontEngine_EXTEND_TAB.update({"Hello": HelloPage})
+start_front_engine()
+```
+
+For a plugin:
+
 - `plugin.json` (or a sidecar of a single file) declares the version, identity, entry point and capabilities.
 - The user approves the exact content of a plugin before its code is imported. Changed code asks again.
 - A page can offer `overlay_widgets` for the Control Center, `get_state` and `set_state` for presets, and
   `release_overlay_resources` and `shutdown` for closing.
 - A preset never loads code.
 - Declarations and approval are not a sandbox. A plugin has the same rights as FrontEngine.
+
+The files other people can make are described in [`docs/formats`](formats): scenes, pet characters, Puppet scripts and
+[furniture packs](formats/home-pack-v1.md).
 
 ## Embed pages in another application
 

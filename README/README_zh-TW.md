@@ -126,7 +126,7 @@
 
 ## 預設集與自動化
 
-**預設集**會用一個名稱記住每一頁的設定。可以點一下載入、啟動時載入，或在指定時間載入。
+**預設集**會用一個名稱記住每一頁的設定，以及畫面上有什麼。可以點一下載入、啟動時載入，或在指定時間載入。
 連同媒體一起匯出，就能用一個檔案搬到另一台電腦。
 
 FrontEngine 也能自己動作。以下都在 *設定* 頁：
@@ -138,7 +138,7 @@ FrontEngine 也能自己動作。以下都在 *設定* 頁：
 - 在長時間開著的螢幕上輪流顯示多個預設集
 - 每隔幾分鐘，或在指定時間提醒你
 
-[預設集與設定的完整說明](https://frontengine.readthedocs.io/en/latest/docs/Zh/menus.html)
+[預設集與設定的完整說明](https://frontengine.readthedocs.io/en/latest/docs/Zh/presets.html)
 
 ## 語言
 

@@ -1,40 +1,26 @@
 Start
 -----
 
-Die Seite **Start** steht ganz oben in der Seitenleiste. Sie bringt etwas auf den Bildschirm oder
-führt dorthin zurück, wo Sie aufgehört haben.
+.. image:: ../image/main/FrontEngine.png
+
+Mit dieser Seite öffnet FrontEngine. Hier bringen Sie etwas auf den Bildschirm oder kehren zu dem zurück, was Sie hatten.
 
 Was möchten Sie tun?
 ====================
 
-* **Ziehen Sie eine Datei irgendwo auf die Seite**, oder drücken Sie *Datei auswählen …*. Ein Bild,
-  Video, GIF, Ton oder eine ``.puppet``-Datei erscheint sofort, mit den Einstellungen der
-  zugehörigen Seite. Eine Datei, die sich nicht zeigen lässt, wird unter dem Feld genannt.
-* **Acht Schaltflächen** führen zur passenden Seite: Text auf den Bildschirm (:doc:`text`),
-  Webseite zeigen (:doc:`web`), Szene gestalten (:doc:`scene`), Hintergrund ändern
-  (:doc:`wallpaper`), Notizen, Uhr und Anzeigen (:doc:`widgets`), Augen schonen
-  (:doc:`screen_care`), Konzentrieren (:doc:`focus`) und Etwas präsentieren
-  (:doc:`presentation`).
+* **Ziehen Sie eine Datei irgendwo auf die Seite.** Ein Bild, ein Video, ein GIF, ein Ton oder eine ``.puppet``-Datei
+  erscheint sofort, mit den Einstellungen ihrer eigenen Seite.
+* **Oder wählen Sie, was Sie tun möchten.** Jede Taste öffnet die passende Seite.
 
 Jetzt auf dem Bildschirm
 ========================
 
-Die Liste aus :doc:`control_center`: jedes Overlay mit eigener Deckkraft und Schaltflächen zum
-Stummschalten, Ausblenden, Öffnen seiner Seite und Schließen.
+Alles, was Sie eingeblendet haben. Deckkraft, Ton, Ausblenden und Schließen gibt es für jedes Element einzeln. Siehe
+:doc:`control_center`.
 
 Noch einmal zeigen
 ==================
 
-Die zuletzt gezeigten Dateien aller Seiten. Ein Klick zeigt eine Datei erneut; verschobene oder
-gelöschte Dateien fehlen.
+Die zuletzt gezeigten Dateien. Ein Klick zeigt eine Datei erneut. Verschobene oder gelöschte Dateien fehlen in der Liste.
 
-Voreinstellungen
-================
-
-Ihre gespeicherten Voreinstellungen, je ein Klick, und *Voreinstellung speichern …* für den
-jetzigen Stand aller Seiten. Siehe :doc:`menus`.
-
-Haustier-Zuhause
-================
-
-Wie es dem Zuhause geht und was dort auf Sie wartet. Siehe :doc:`pet_home`.
+Darunter stehen Ihre :doc:`Voreinstellungen <presets>` und Neuigkeiten aus dem :doc:`Haustier-Zuhause <pet_home>`.

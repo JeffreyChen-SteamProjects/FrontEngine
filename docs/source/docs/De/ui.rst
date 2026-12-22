@@ -1,134 +1,58 @@
-Bedienung
----------
+Erste Schritte
+--------------
 
 .. image:: ../image/main/FrontEngine.png
 
-.. note::
-
-    Python 3.11+ wird unterstützt, außer 3.14.0 bis 3.14.4. Verwenden Sie für Python 3.14 die Version 3.14.5 oder neuer.
-
-    Ein nativer Qt-Absturz wurde unter Windows mit Python 3.14.4 reproduziert; frühere 3.14-Patchversionen sind vorsorglich ausgeschlossen. Erstellen Sie bestehende virtuelle Umgebungen mit einem kompatiblen Interpreter neu und verwenden Sie ihn auch für den Start aus dem Quellcode. EXE-Dateien mit einer ausgeschlossenen Python-Version müssen mit einem kompatiblen Interpreter neu gebaut werden. Ein Update des FrontEngine-Pakets aktualisiert Python nicht.
-
-FrontEngine legt Dinge über Ihren Bildschirm - ein Video, ein Bild, eine
-Webseite, etwas Text, ein Haustier - und lässt sie dort, während Sie
-weiterarbeiten. Jedes davon heißt Overlay. Sie können beliebig viele
-gleichzeitig laufen lassen, von verschiedenen Seiten und auf
-verschiedenen Bildschirmen.
+FrontEngine legt Dinge auf Ihren Bildschirm und lässt sie dort, während Sie arbeiten: ein Video, ein Bild, eine Webseite, eine Notiz, ein
+kleines Haustier. Jedes davon heißt Overlay. Sie können beliebig viele haben, auf jedem Bildschirm.
 
 Ihr erstes Overlay
 ==================
 
-1. Wählen Sie in der Liste links die Seite für das Gewünschte: Video, Bild,
-   Webseite, Text
-   und so fort.
-2. Wählen Sie die Datei oder tippen Sie die Adresse.
-3. Drücken Sie auf dieser Seite die Start-Schaltfläche.
+1. Öffnen Sie die Seite :doc:`start` und legen Sie eine Datei darauf ab. Oder wählen Sie links eine Seite, etwa *Video*, und dort eine
+   Datei.
+2. Sie ist auf dem Bildschirm. Ändern Sie Durchsichtigkeit, Größe oder Lautstärke, und Sie sehen es sofort.
+3. Mit *Schließen* auf derselben Seite verschwindet sie wieder.
 
-Kürzer geht es, wenn Sie die Datei auf die Seite :doc:`start` ziehen.
+Klicks gehen hindurch
+=====================
 
-Es erscheint über allem anderen und bleibt dort, bis Sie es schließen. Nichts,
-was Sie sonst tun, räumt es versehentlich weg.
+Ein Overlay steht nicht im Weg: Klicks erreichen das Fenster darunter. Um ein Overlay zu verschieben, haken Sie zuerst
+*Overlays nehmen die Maus an und lassen sich ziehen* auf der Seite :doc:`control_center` an oder drücken Sie ``Strg+Umschalt+L``. Es merkt sich seinen Platz.
 
-Einstellungen, die jede Seite teilt
-===================================
-
-Wählen Sie eine Datei, und sie ist auf dem Bildschirm. Auf die Seite ziehen wirkt genauso, ebenso die Auswahl unter
-*Zuletzt verwendet*. Die Starttaste zeigt dieselbe Datei noch einmal; ist noch keine gewählt, öffnet sie die Auswahl.
-
-Die meisten Seiten haben diese Einstellungen gemeinsam, und sie bedeuten überall dasselbe:
-
-* *Deckkraft* - wie viel vom Desktop durchscheint. Overlays sind anfangs recht durchsichtig und liegen über Ihrer Arbeit,
-  ohne sie zu verdecken.
-* *Anzeigen auf* - welcher Bildschirm. *Dieser Bildschirm (wo FrontEngine ist)* ist schon gewählt, beim Start wird also nie gefragt.
-  Bei mehreren Bildschirmen gibt es auch *Jeder Bildschirm, je eine Kopie* und *Ein Bild über alle Bildschirme*.
-* *Bildschirm ausfüllen* - ausgeschaltet behält das Overlay seine eigene Größe.
-* *Hinter anderen Fenstern* - das Overlay wird zum Hintergrund, statt davor zu liegen.
-
-Deckkraft, Lautstärke, Tempo, Größe und Farbe ändern beim Einstellen sofort, was schon zu sehen ist, und zwar das Overlay,
-das Sie auf dieser Seite zuletzt gestartet haben. Der Platz gilt ab dem nächsten Start.
-
-Neben der Starttaste schließt *Schließen*, was diese Seite auf den Bildschirm gebracht hat, und nennt die Anzahl.
-
-Overlays stehen nicht im Weg
-============================
-
-Klicks gehen glatt durch ein Overlay auf das, was darunter liegt; das Fenster
-darunter funktioniert also weiter wie gewohnt. Zwei Dinge brauchen die Maus und
-sind deshalb Ausnahmen: das Haustier und die Zeichenebene auf der Seite
-Präsentieren, solange das Zeichnen eingeschaltet ist.
-
-Mehrere auf einmal verwalten
-============================
-
-Die Seite **Kontrollzentrum** erreicht jedes Overlay, gleich von
-welcher Seite geöffnet. Sie kann alle kurz ausblenden, stummschalten, sperren,
-ihre Plätze zurücksetzen oder die Qualität senken, wenn der Akku zählt. Zum
-Verschieben zuerst entsperren - wo Sie es ablegen, merkt es sich.
-
-Den Bildschirm frei räumen
+Den Bildschirm frei machen
 ==========================
 
-*Alles schließen* im Kontrollzentrum schließt alles auf einmal, und unter
-Einstellungen, Tastenkürzel lässt sich dafür ein globales Kürzel hinterlegen.
-Falls einmal etwas nicht mehr reagiert, beendet **F12** FrontEngine sofort.
+* Die Knöpfe oben rechts im Fenster blenden alle Overlays aus, ein oder schließen sie und zeigen, wie viele es sind.
+* ``Strg+Umschalt+F12`` geht aus jedem Programm.
+* ``F12`` beendet FrontEngine sofort, falls einmal etwas nicht mehr reagiert.
 
-Die Menüleiste
-==============
+Was alle Seiten gemeinsam haben
+===============================
 
-* **Funktionen** - alle Werkzeuge nach Zweck geordnet, mit Suche. Siehe :doc:`menus`.
-* **Voreinstellungen** - unter einem Namen sichern, wie alle Seiten eingestellt
-  sind, und später zurückholen. Siehe :doc:`menus`.
-* **Einstellungen** - zuerst Sprache und Design (hell, dunkel oder wie das System, wahlweise nach
-  Tag/Nacht-Zeitplan), dann Tastenkürzel, Autostart, intelligente Pause, App-Profile, Erinnerungen,
-  Anzeigetafel-Modus, Handy-Fernbedienung, Datenschutz beim Teilen, Bildschirmzeit und
-  Zwischenablage. Auch :doc:`menus`.
+* **Deckkraft**: wie viel vom Desktop durchscheint.
+* **Anzeigen auf**: welcher Bildschirm. Der mit dem FrontEngine-Fenster ist schon gewählt.
+* **Wo**: der ganze Bildschirm, eine Ecke oder eigene Größe und Lage. Gilt ab dem nächsten Start.
+* **Hinter anderen Fenstern**: hinter Ihren Fenstern statt davor.
+* **Zuletzt verwendet**: die Dateien, die Sie zuletzt benutzt haben.
 
-  Sieben Sprachen: English, 繁體中文, 简体中文, Deutsch, Русский,
-  Français, Italiano. Die Oberfläche wechselt sofort; kein Neustart, und alles
-  Geöffnete bleibt geöffnet.
+Das Fenster
+===========
 
-  Beim allerersten Start übernimmt FrontEngine die Sprache von Steam, sofern
-  Steam installiert und auf eine dieser sieben eingestellt ist. Das geschieht
-  nur einmal: sobald Sie hier eine Sprache wählen, gilt Ihre. Steam wird lokal
-  gelesen - kein Konto, kein Netz, nichts wird gesendet.
-* **Hilfe** - „Bedienung …“ öffnet eine kurze Anleitung in der Anwendung, dasselbe Gebiet wie
-  diese Seite. Von hier öffnet sich auch diese Dokumentation im Browser; dazu der Fehler-Tracker
-  und der Hinweis auf F12.
+Links stehen die Seiten. ``Strg+B`` klappt die Liste auf Symbole zusammen. ``Strg+K`` findet jede Funktion und Einstellung über ein Wort. Die
+Menüs oben:
 
-Das rechte Ende der Menüleiste zeigt, wie viele Overlays auf dem Bildschirm sind, mit
-Schaltflächen zum Ausblenden, Anzeigen oder Schließen aller.
+* *Funktionen*: jede Funktion, nach Zweck geordnet.
+* *Voreinstellungen*: eine Einrichtung aufheben und zurückholen. Siehe :doc:`presets`.
+* *Einstellungen*: Sprache, Aussehen, Tastenkürzel. Siehe :doc:`settings`.
+* *Hilfe*: eine kurze Anleitung, diese Dokumentation und ein Ort, um Probleme zu melden.
 
-Die Seiten
-==========
+Was finde ich wo?
+=================
 
-Etwas auf den Bildschirm bringen
-
-* :doc:`start` - eine Datei ablegen oder wählen, was Sie tun möchten.
-* :doc:`video`, :doc:`image`, :doc:`web`, :doc:`gif_and_webp`, :doc:`sound`,
-  :doc:`text` - je eine Art pro Seite.
-* :doc:`scene` - mehrere zusammen, als Datei gesichert.
-* :doc:`particle` - ein Partikeleffekt über dem Desktop.
-* :doc:`pet` - ein Begleiter, der läuft, klettert und reagiert.
-
-Bequemer arbeiten
-
-* :doc:`screen_care` - Bildschirmfilter, Leselineal, Pausen,
-  Farbsehen-Simulation.
-* :doc:`focus` - den Hintergrund abdunkeln oder Störendes abdecken.
-* :doc:`wallpaper` - ein bewegter Hintergrund unter allen Fenstern.
-
-Wenn andere zusehen
-
-* :doc:`presentation` - Annotation, Cursor-Hervorhebung, Tastenanzeige, Lupe,
-  Whiteboard.
-* :doc:`tools` - Messen, Aufnehmen, Text lesen, Aufzeichnen, virtuelle Kamera,
-  Kamera, Fenster anheften.
-* :doc:`widgets` - Audio-Spektrum, Systemmonitor, aktuelle Wiedergabe, Notizen.
-
-Und :doc:`control_center`, um alles davon auf einmal zu befehligen.
-
-Beim Wechsel der Oberflächensprache werden die Zielmonitor-Optionen und der Platzhalter für zuletzt verwendete Dateien aktualisiert. Zielmonitore, Dateinamen, Pfade und Auswahlwerte bleiben unverändert. Dies gilt auch nach dem Neuladen der Dateiliste.
-
-Rückmeldungen zu Tierinteraktionen stehen über „Interaktion ausführen“ und damit nahe am Tastaturfokus. In schmalen Fenstern werden Abschnittstitel und Detailschaltflächen umgebrochen. Identitäts- und Interaktionsfelder behalten eine lesbare Mindestbreite und stehen bei Bedarf unter ihren Beschriftungen. Auswahl, Werte und Befehle bleiben erhalten.
-
-Das Fenster lässt sich einklappen. Die Schaltfläche oben in der Seitenleiste oder Strg+B klappt die Seitenleiste zu einer Symbolleiste ein; ein schmales Fenster klappt sie von selbst ein und beim Verbreitern wieder aus. Jeder Abschnitt klappt über seine Überschrift ein, und Seiten mit mehreren Abschnitten haben „Alle einklappen“ / „Alle ausklappen“; beides wird gemerkt. In einem niedrigen Fenster verzichtet der Seitenkopf auf den Untertitel. Das rechte Ende der Menüleiste nennt die Zahl der Overlays auf dem Bildschirm und blendet alle aus, wieder ein oder schließt sie; unter macOS, das die Menüs selbst anzeigt, steht das unter der Seite. Die Zeilen der Seitenleiste teilen sich die Fensterhöhe, sodass außer in einem sehr niedrigen Fenster alle Seiten ohne Scrollen zu sehen sind, und FrontEngine öffnet sich auf der Seite, auf der Sie es verlassen haben. Das Bild hinter dem Fenster ist das Desktopbild, auf diesem Computer gelesen und unscharf gezeichnet; *Einstellungen → Design → Hintergrund vom Desktopbild* schaltet das ab.
+* Auf dem Bildschirm: :doc:`video`, :doc:`image`, :doc:`web`, :doc:`gif_and_webp`, :doc:`sound`, :doc:`text`, :doc:`particle`, :doc:`wallpaper`,
+  :doc:`widgets` und mehrere davon zusammen als :doc:`scene`.
+* Gesellschaft: :doc:`pet` und :doc:`pet_home`.
+* Bei der Arbeit: :doc:`focus`, :doc:`screen_care`, :doc:`presentation`, :doc:`tools`.
+* Alles auf einmal: :doc:`control_center` und :doc:`presets`.
+* Gut zu wissen: :doc:`privacy`, :doc:`platforms`, :doc:`add_ons`.

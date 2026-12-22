@@ -1,6 +1,8 @@
 Particle
 --------
 
+.. image:: ../image/particle/particle.png
+
 Fills the screen with falling or drifting copies of one small picture: snow, leaves, hearts, your logo.
 
 1. Drop a picture on the page, or press *Choose a picture...*. A small ``.png`` with a transparent

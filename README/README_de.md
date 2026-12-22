@@ -139,7 +139,7 @@ Auch Ihr Telefon oder ein MIDI-Controller geht: siehe *Einstellungen → Fernste
 
 ## Voreinstellungen und Automatik
 
-Eine **Voreinstellung** merkt sich unter einem Namen, wie jede Seite eingestellt ist. Laden Sie sie mit einem Klick, beim
+Eine **Voreinstellung** merkt sich unter einem Namen, wie jede Seite eingestellt ist und was auf dem Bildschirm ist. Laden Sie sie mit einem Klick, beim
 Start oder zu einer Uhrzeit. Mit ihren Medien exportiert, zieht sie als eine Datei auf einen anderen Computer um.
 
 FrontEngine kann auch von selbst handeln. All das steht auf der Seite *Einstellungen*:
@@ -151,7 +151,7 @@ FrontEngine kann auch von selbst handeln. All das steht auf der Seite *Einstellu
 - auf einem dauerhaft laufenden Bildschirm mehrere Voreinstellungen abwechseln
 - Sie an etwas erinnern, alle paar Minuten oder zu einer Uhrzeit
 
-[Alles über Voreinstellungen und Einstellungen](https://frontengine.readthedocs.io/en/latest/docs/De/menus.html)
+[Alles über Voreinstellungen und Einstellungen](https://frontengine.readthedocs.io/en/latest/docs/De/presets.html)
 
 ## Sprachen
 

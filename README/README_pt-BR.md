@@ -139,7 +139,7 @@ Você também pode usar o celular ou um controlador MIDI: veja *Settings → Rem
 
 ## Predefinições e automação
 
-Uma **predefinição** (*preset*) guarda com um nome como cada página está configurada. Carregue com um clique, ao iniciar ou em
+Uma **predefinição** (*preset*) guarda com um nome como cada página está configurada e o que está na tela. Carregue com um clique, ao iniciar ou em
 um horário. Exportada com suas mídias, ela passa para outro computador em um só arquivo.
 
 O FrontEngine também age sozinho. Tudo isto está na página *Settings*:
@@ -151,7 +151,7 @@ O FrontEngine também age sozinho. Tudo isto está na página *Settings*:
 - alternar várias predefinições em uma tela sempre ligada
 - lembrar você de algo, a cada tantos minutos ou em um horário
 
-[Tudo sobre predefinições e configurações](https://frontengine.readthedocs.io/en/latest/docs/Eng/menus.html)
+[Tudo sobre predefinições e configurações](https://frontengine.readthedocs.io/en/latest/docs/Eng/presets.html)
 
 ## Idiomas
 

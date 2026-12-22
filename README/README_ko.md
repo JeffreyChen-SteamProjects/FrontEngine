@@ -129,7 +129,7 @@ FrontEngine 창에서는 `Ctrl+K`가 모든 페이지와 명령을 검색하고,
 
 ## 프리셋과 자동화
 
-**프리셋**은 모든 페이지의 설정을 이름 하나로 기억합니다. 클릭 한 번으로, 시작할 때, 또는 정해진 시각에 불러올 수 있습니다.
+**프리셋**은 모든 페이지의 설정과 화면에 떠 있는 것을 이름 하나로 기억합니다. 클릭 한 번으로, 시작할 때, 또는 정해진 시각에 불러올 수 있습니다.
 미디어와 함께 내보내면 파일 하나로 다른 컴퓨터에 옮길 수 있습니다.
 
 FrontEngine은 스스로 움직이기도 합니다. 모두 *Settings* 페이지에 있습니다.
@@ -141,7 +141,7 @@ FrontEngine은 스스로 움직이기도 합니다. 모두 *Settings* 페이지�
 - 항상 켜 두는 화면에서 여러 프리셋을 번갈아 보여 주기
 - 몇 분마다, 또는 정해진 시각에 알려 주기
 
-[프리셋과 설정의 모든 것](https://frontengine.readthedocs.io/en/latest/docs/Eng/menus.html)
+[프리셋과 설정의 모든 것](https://frontengine.readthedocs.io/en/latest/docs/Eng/presets.html)
 
 ## 언어
 

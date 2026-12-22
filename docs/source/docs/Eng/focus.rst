@@ -1,13 +1,20 @@
-Focus Page
-----------
+Focus
+-----
 
-* Dim background windows - darken everything except the window you are using,
-  with an adjustable strength.
-* Cover a distraction - hide one part of the screen: the bottom strip where the
-  taskbar lives, the bottom-right corner, the top strip, either side edge, or
-  the whole screen.
-* Target monitor - which screen to use; by default the one FrontEngine is on, without asking.
+.. image:: ../image/focus/focus.png
 
-Both pass clicks through: what they cover still works, it just stops competing
-for your attention. A cover also stays visible in a screen share, since
-covering something is the one thing it is for.
+Two ways to quieten the screen. Clicks go through both, so everything they cover still works.
+
+Dim background windows
+======================
+
+Darkens everything except the window you are using. *Strength* sets how dark. Change to another window and the light
+moves with you.
+
+Cover a distraction
+===================
+
+Hides one part of the screen: the strip with the taskbar, a corner, an edge, or all of it.
+
+A cover stays visible to others when you share your screen, even if your other overlays are hidden from them.
+Covering something is what it is for.

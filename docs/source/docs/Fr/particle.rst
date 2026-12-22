@@ -1,6 +1,8 @@
 Particules
 ----------
 
+.. image:: ../image/particle/particle.png
+
 Remplit l'écran de copies d'une petite image qui tombent ou dérivent : neige, feuilles, cœurs, votre logo.
 
 1. Déposez une image sur la page, ou cliquez sur *Choisir une image…*. Un petit ``.png`` à fond transparent

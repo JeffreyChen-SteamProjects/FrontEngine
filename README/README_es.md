@@ -140,7 +140,7 @@ También puedes usar el teléfono o un controlador MIDI: mira *Settings → Remo
 
 ## Ajustes guardados y automatización
 
-Un **ajuste guardado** (*preset*) recuerda con un nombre cómo está cada página. Cárgalo con un clic, al iniciar o a una hora.
+Un **ajuste guardado** (*preset*) recuerda con un nombre cómo está cada página y qué hay en la pantalla. Cárgalo con un clic, al iniciar o a una hora.
 Exportado con sus archivos, pasa a otro ordenador en un solo archivo.
 
 FrontEngine también puede actuar solo. Todo esto está en la página *Settings*:
@@ -152,7 +152,7 @@ FrontEngine también puede actuar solo. Todo esto está en la página *Settings*
 - alternar varios ajustes en una pantalla siempre encendida
 - recordarte algo, cada tantos minutos o a una hora
 
-[Todo sobre los ajustes](https://frontengine.readthedocs.io/en/latest/docs/Eng/menus.html)
+[Todo sobre los ajustes](https://frontengine.readthedocs.io/en/latest/docs/Eng/presets.html)
 
 ## Idiomas
 

@@ -1,65 +1,64 @@
-Werkzeuge-Seite
----------------
+Werkzeuge
+---------
 
-* Messen - klicken zum Messen, Rechtsklick löscht. Das Gemessene landet direkt
-  in der Zwischenablage.
+.. image:: ../image/tools/tools.png
 
-    * Farbwähler - die Farbe unter dem Cursor, kopiert als #rrggbb, rgb(...),
-      hsl(...) oder als CSS-Custom-Property.
-    * Pixel-Lineal - der Abstand zwischen zwei Punkten.
-    * Winkelmesser - der Winkel zwischen dreien.
+Kleine Helfer zum genauen Hinsehen, Aufnehmen und Aufzeichnen. Jeder Abschnitt der Seite sagt, was zu tun ist, und Esc beendet
+jeden davon.
 
-* Bereichsaufnahme - einen Bereich aufziehen; er landet in der Zwischenablage,
-  und „Letzte kopieren“ legt ihn erneut dorthin.
+Messen
+======
 
-  Letzten anheften legt die Aufnahme als kleines Fenster über alles: ziehbar, per
-  Mausrad skalierbar, mit Doppelklick oder Escape zu schließen - eine Spezifikation,
-  eine Farbreferenz oder eine Fehlermeldung neben der eigenen Arbeit.
-* Bildschirmtext: Werkzeuge → Text lesen versucht zuerst lokale OCR: Windows.Media.Ocr unter Windows, Vision unter macOS oder ein installiertes Tesseract mit Sprachdaten. Lokale Erkennung benötigt weder Cloud-Zustimmung noch ANTHROPIC_API_KEY; ein erfolgreiches leeres Ergebnis lädt keinen Screenshot hoch. Übersetzungen und Fragen dürfen erkannten Text nur mit gesonderter Text-Zustimmung und Ihrem Schlüssel an Anthropic senden. Der Screenshot-Ersatz nach lokalem Fehler benötigt eigene Aufnahme-Zustimmung und den Schlüssel. Das Ergebnis zeigt Dienst und Fehler; dort lässt sich die Zustimmung widerrufen.
-* Aufzeichnung: Wählen Sie einen Bereich und vor dem Start die GIF- oder AVI-Zieldatei. Abbrechen startet keine Aufnahme. Ein Hintergrundthread schreibt Bilder einzeln; die Warteschlange ist auf drei Bilder und 64 MiB begrenzt. Ein zu großes Einzelbild wird abgewiesen. Bei voller Warteschlange werden Aufnahmen ausgelassen, ihre Zeit bleibt in der Wiedergabe erhalten. Bildrate, Dauer, Bildzahlgrenze und Kamerabild in der Ecke bleiben erhalten. Stoppen schließt die Datei asynchron ab; erst bei Erfolg wird das Ziel atomar ersetzt. Abbruch und Schreibfehler entfernen die temporäre Datei und bewahren ein vorhandenes Ziel.
-* Virtuelle Kamera - einen Bereich samt Overlays als Webcam senden, die Zoom,
-  Teams oder Discord als Videoquelle wählen können. Benötigt das optionale
-  Paket pyvirtualcam und einen Treiber für virtuelle Kameras; fehlt eines von
-  beidem, sagt die Schaltfläche das.
-* Kamera - jede Videoquelle anzeigen, auch Capture-Karten, als Kreis,
-  abgerundetes Rechteck oder Rechteck, mit Rahmen und Spiegelung. Sie wird nur
-  lokal gezeigt, nichts wird aufgezeichnet.
-* Fenster anheften… - das Fenster einer anderen Anwendung im Vordergrund halten
-  und seine Durchsichtigkeit ändern. Windows oder Linux X11 (EWMH; Transparenz braucht einen Compositor).
-* Fenster duplizieren… - ein zweites, kleines Fenster zeigt ein gewähltes Fenster
-  live, während das Original bleibt, wo es ist. Praktisch, um ein Video oder einen
-  Build im Auge zu behalten. Ziehen zum Verschieben, Doppelklick zum Schließen.
-  Windows und macOS (macos-Extra und Berechtigung; native macOS-Prüfung steht aus).
+* *Farbwähler* kopiert die Farbe unter dem Zeiger in der gewählten Schreibweise.
+* *Pixel-Lineal* misst den Abstand zweier Punkte in echten Pixeln.
+* *Winkelmesser* misst den Winkel zwischen drei Punkten.
 
-  Ein Duplikat kann auch nur einen Teil zeigen - obere oder untere Hälfte, eine
-  Seite oder die Mitte - sodass eine Chatspalte oder ein Fortschrittsbalken für
-  sich stehen kann. Der Ausschnitt ist ein Anteil, bleibt also beim Ändern der
-  Fenstergröße derselbe Teil.
-* Fensteranordnung - merken, wo die Fenster stehen, und sie später
-  zurücksetzen.
+Klicken Sie zum Messen, mit Rechtsklick beginnen Sie neu. Das Ergebnis liegt in der Zwischenablage. Mit *Farben sammeln*
+behalten Sie jede aufgenommene Farbe; unter *Farbpalette* benennen, gruppieren und exportieren Sie sie für eine Webseite.
 
-:doc:`runtime_interoperability`
+Bereichsaufnahme
+================
 
-Werkzeuge → Farbpalette sammelt aufeinanderfolgende Klicks, wenn Farben sammeln aktiv ist. Farben benennen/gruppieren, Hex bearbeiten, suchen, kopieren und entfernen; letzte Proben bleiben nutzbar. Bis zu 512 Farben und 50 verschiedene letzte Proben werden lokal gespeichert. Namen sind je Gruppe ohne Beachtung der Großschreibung eindeutig. CSS/JSON bewahren RGB; CSS-Namenskollisionen erhalten Nummern. Export ersetzt die Datei atomar. Die Befehlspalette öffnet auch die Farbpalette.
+Mit *Bereich aufnehmen* ziehen Sie einen Bereich auf. Das Bild liegt danach in der Zwischenablage. Dann können Sie:
 
-Palettenexporte lehnen reservierte Namen für Einstellungen, Zuhause, Sicherungen, temporäre Dateien und Sperrdateien sowie verknüpfte Zieldateien ab.
+* es mit *Letzten anheften* über alles legen: ziehen, mit dem Rad vergrößern, mit Doppelklick schließen
+* es mit *Letzte Aufnahme bearbeiten* bearbeiten: zuschneiden, Pfeile, Nummern, Text und schwarze Kästen über allem, was niemand sehen
+  soll. Was unter einem schwarzen Kasten liegt, ist im gespeicherten Bild nicht enthalten.
 
-Werkzeuge → Bereichsaufzeichnung bietet GIF oder stummes AVI (Motion JPEG), 1–20 fps, Pause/Fortsetzen und Abbrechen. Status zeigt effektive Sekunden, angenommene Bilder und Auslassungen. Pausen zählen weder für Wiedergabe noch Dauergrenze; Stoppen während Pause ist möglich. AVI: bis zu einer Stunde, 72.000 Bilder und 2 GiB; GIF: 120 Sekunden/600 Bilder. Beide nutzen drei Bilder/64 MiB Hintergrundwarteschlange und atomare Ausgabe. AVI hält ein JPEG und schreibt den Index auf Datenträger; ausgelassene Intervalle wiederholen das letzte Bild. Encoder-, Größen- oder Schreibfehler und Abbruch bewahren ein bestehendes Ziel. Kein Audio.
+Text lesen
+==========
 
-Werkzeuge → Letzte Aufnahme bearbeiten zeigt eine unabhängige Kopie mit Zuschnitt, Pfeilen, Nummern, Textfeldern und deckend schwarzer Schwärzung. Auf skalierter Vorschau ziehen; Koordinaten und Ausgabe bleiben Bildpixel. Rückgängig, Zurücksetzen und schreibgeschütztes Original sind verfügbar. Kopieren/PNG-Speichern/Anheften nutzt stets denselben abgeflachten Ausschnitt, auch bei Originalansicht. Schwärzungen werden zuletzt gezeichnet; PNG enthält keine Originale/versteckten Ebenen. Rohaufnahme bleibt separat im Speicher. Atomare PNG-Speicherung. Grenzen: 16 Megapixel, 1000 Markierungen, 2000 Zeichen/Text, 20 Undo-Zustände. Schließen/Ersetzen gibt das Dokument frei.
+Holt den Text aus einem Bild, einem Video oder einem Fenster, in dem er sich nicht markieren lässt. *Live-OCR-Fenster* liest
+denselben Bereich fortlaufend und zeigt den neuesten Text daneben.
 
-Werkzeuge → Live-OCR zeigt Text neben einem festen Bereich. Anfangs manuell/lokal; explizite Automatik 5–60 Sekunden, Kopie sichtbarer/älterer Texte, zwanzig eindeutige erfolgreiche Speicherergebnisse. Gleich/leer dupliziert nicht. Vier Fenster, je ein Job, 16 MP/acht MiB kodierte Aufnahme, 20000 Zeichen; langsame Jobs überspringen Anfragen. Lokal ruft Cloud auch mit globaler Zustimmung nie auf. Expliziter Cloud-Fallback nutzt ScreenTextService Screenshot-Zustimmung/Zugangsdaten und separate Erlaubnisprüfung; keine automatischen Zustimmungsdialoge/Übersetzung/Textuploads. Jede Fallback-Aktualisierung kann Bereich senden. Überlappung blockiert Rückkopplung. Windows/X11: screen-lokales Qt; Mac: asynchrone native Einzelaufnahme, Stream danach gestoppt. Verbergen stoppt Capture/Timer; Schließen/Escape gibt Quellen/Verlauf frei und ignoriert späte Ergebnisse ohne Warten. Bereits gesendete API-Anfragen können enden. Batch-Cleanup erfasst Fenster; kein automatischer Capture-Neustart.
+Gelesen wird auf Ihrem Computer: mit Windows selbst, mit macOS oder mit Tesseract, falls Sie es installiert haben. Übersetzen und
+Nachfragen brauchen das Internet; siehe :doc:`privacy`.
 
-Beim Wechsel der Oberflächensprache werden auch die Auswahltexte für Qualität, Messmodus, Texterfassung, Kamerarahmen und Spektrumstil aktualisiert. Die ausgewählten Werte bleiben erhalten; der Sprachwechsel wendet keine andere Werkzeugeinstellung an.
+Bereichsaufzeichnung
+====================
 
-Wird der Aufnahmeeditor während der Auswahl eines Speicherorts geschlossen, verwirft er den Pfad, ohne eine Datei zu erstellen oder zu überschreiben. Beim Schließen während der Texteingabe wird der zurückgegebene Text verworfen. Wird nur der Speicher- oder Textdialog abgebrochen, bleibt der Editor für einen weiteren Versuch verfügbar.
+Zeichnet einen Bereich als GIF oder AVI-Video auf, ohne Ton. Wählen Sie Format, Bilder pro Sekunde und Höchstdauer, ziehen Sie den
+Bereich auf und bestimmen Sie den Speicherort. Sie können pausieren; die Pause ist nicht in der Aufnahme. Ein GIF dauert höchstens
+zwei Minuten, ein Video höchstens eine Stunde. *Kamera einblenden* legt Ihre Webcam in eine Ecke.
 
-Wird die Medienbibliothek während der Datei- oder Ordnerauswahl geschlossen, verwirft sie die zurückgegebene Auswahl. Wird sie während der Bestätigung einer Neuverknüpfung geschlossen, übernimmt diese Bestätigung keine Änderungen. Wird nur die Auswahl oder Bestätigung abgebrochen, bleibt die Bibliothek für einen weiteren Versuch verfügbar.
+Virtuelle Kamera
+================
 
-In der Farbpalette wechseln Tab und Umschalt+Tab zwischen der Tabelle und anderen Steuerelementen; Pfeiltasten wechseln zwischen Zellen. Wird die Palette während der Auswahl eines CSS- oder JSON-Exportpfads geschlossen, wird der Pfad verworfen, ohne Dateien zu erstellen oder zu überschreiben. Wird nur der Auswahldialog abgebrochen, ist ein weiterer Versuch möglich, auch nach erneutem Öffnen der Palette.
+Sendet einen Bereich des Bildschirms samt Overlays als Webcam. Zoom, Teams oder Discord können ihn dann wie jede Kamera
+auswählen. Sie brauchen das Paket ``pyvirtualcam`` und einen Treiber für eine virtuelle Kamera, etwa den von OBS.
 
-Die Zustimmung zur Cloud-Verarbeitung von erkanntem Text und Screenshots bleibt getrennt. Wird das Quellfenster während der Rückfrage geschlossen, wird die Antwort verworfen: Es erfolgt weder eine Zustimmung noch ein erneuter Versuch. Wird dabei die Werkzeugseite geschlossen, bleibt der vorherige Text erhalten und kein Ergebnisfenster öffnet sich. Bei geöffneter Seite zeigt Nein das ursprüngliche Ergebnis; Ja wiederholt die ursprüngliche Anfrage einmal.
+Kamera
+======
 
-Jeder Abschnitt der Werkzeugseite beginnt damit, wozu das Werkzeug dient. Messen, Text lesen und Bereichsaufzeichnung erklären zudem jeden Schritt, passend zu Modus, Aktion oder Format. Die Vollbildebene, die sie öffnen, sagt, was zu tun ist; Esc verlässt sie. Messen empfängt unter Windows nun seine Klicks, das Lineal zählt bei jeder Anzeigeskalierung echte Bildschirmpixel, und „Text lesen“ merkt sich Zielsprache und Frage getrennt.
+Zeigt Ihre Kamera auf dem Bildschirm, rund oder eckig, auf Wunsch gespiegelt. Nichts wird aufgezeichnet oder gesendet. Gerade eine
+angesteckt? Klicken Sie auf *Aktualisieren*.
 
-Kamera → Aktualisieren listet Kameras auf, die seit dem Öffnen der Seite angeschlossen wurden. Lineal und Winkelmesser bleiben in Aufnahmen und Freigaben sichtbar; nur die Farbpipette ist davon ausgenommen.
+Fensteranordnung
+================
+
+* *Anordnung speichern* merkt sich, wo Ihre Fenster stehen, *Wiederherstellen* stellt sie zurück.
+* *Fenster anheften …* hält das Fenster eines anderen Programms vorn und kann es durchsichtig machen.
+* *Fenster duplizieren...* zeigt eine kleine Live-Kopie eines Fensters oder eines Teils davon. Gut, um beim Arbeiten einen
+  Download oder einen Chat im Blick zu behalten. Doppelklick schließt die Kopie.
+
+Was davon unter macOS und Linux geht: :doc:`platforms`.
