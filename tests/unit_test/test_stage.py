@@ -201,11 +201,12 @@ def test_the_keyboard_picks_moves_and_lets_go(desk, area):
     assert desk.stage.selected is None
 
 
-def test_a_file_let_go_on_the_stage_says_where_on_the_desktop(desk, area):
+def test_a_file_let_go_on_the_stage_says_where_on_the_desktop(desk, area, tmp_path):
     dropped = []
+    notes, clip = tmp_path / "notes.txt", tmp_path / "clip.mp4"
     desk.stage.file_dropped.connect(lambda path, point: dropped.append((Path(path), point)))
     canvas, data = desk.stage.canvas, QMimeData()
-    data.setUrls([QUrl.fromLocalFile("C:/notes.txt"), QUrl.fromLocalFile("C:/clip.mp4")])
+    data.setUrls([QUrl.fromLocalFile(str(notes)), QUrl.fromLocalFile(str(clip))])
     target = QPoint(area.x() + 400, area.y() + 300)
     place = canvas.to_stage(QRect(target, QSize(1, 1))).topLeft()
     none, copy = Qt.KeyboardModifier.NoModifier, Qt.DropAction.CopyAction
@@ -216,7 +217,7 @@ def test_a_file_let_go_on_the_stage_says_where_on_the_desktop(desk, area):
     assert not canvas.grab().isNull()
     QCoreApplication.sendEvent(canvas, QDropEvent(place, copy, data, LEFT, none))
     [(path, point)] = dropped
-    assert path == Path("C:/clip.mp4")
+    assert path == clip
     assert (point - target).manhattanLength() <= 4
     data.setUrls([QUrl.fromLocalFile("C:/notes.txt")])
     refused = QDragEnterEvent(place.toPoint(), copy, data, LEFT, none)
