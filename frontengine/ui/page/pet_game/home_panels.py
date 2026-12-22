@@ -13,19 +13,22 @@ from typing import TYPE_CHECKING
 
 from frontengine.ui.runtime_lifetime import owned_action
 
-from PySide6.QtWidgets import QComboBox, QFileDialog, QLabel, QListWidget, QListWidgetItem, QProgressBar
+from PySide6.QtWidgets import QComboBox, QFileDialog, QLabel, QListWidget, QListWidgetItem
 from PySide6.QtCore import QSize, Qt
-from PySide6.QtGui import QGuiApplication
+from PySide6.QtGui import QGuiApplication, QIcon
 
 from frontengine.show.pet_game.captions import (
-    NEED_KEYS, activity_text, friends_text, item_label, traits_text, wish_text,
+    activity_text, friends_text, item_label, traits_text, wish_text,
 )
 from frontengine.utils.pet_game.arrangement import (
     PRESETS, LayoutHistory, apply_layout, decode_layout, encode_layout, plan,
 )
 from frontengine.ui.page.pet_game.blueprint_dialog import BlueprintVisit
 from frontengine.utils.pet_game.blueprint import MAX_BLUEPRINT_BYTES, export_blueprint, visit_blueprint
-from frontengine.ui.page.pet_game.home_things import ROLE_KEY, ThingGrid, thing_icon, thing_pixmap
+from frontengine.ui.page.pet_game.home_stage import NeedsGrid
+from frontengine.ui.page.pet_game.home_things import (
+    PET_ICON, ROLE_KEY, PetPicker, ThingGrid, plain_icon, portrait_pixmap, thing_icon, thing_pixmap,
+)
 from frontengine.utils.multi_language.retranslate import retranslator, translate, tr
 from frontengine.user_setting.user_setting_file import user_setting_dict
 from frontengine.utils.pet_game import goals
@@ -53,41 +56,69 @@ def _button(key: str, fallback: str, callback) -> QPushButton:
 
 
 class ResidentPanel:
-    """Moving pets in and out, the selected resident's card and direct commands."""
+    """Who lives here: a picture of each, the selected one's needs and commands, and moving in and out."""
 
     def __init__(self, page: PetHomePage) -> None:
         self.page = page
         self.lifetime = page.lifetime
+        self._portraits: dict[str, QIcon] = {}
         section = self.section = page.add_section("pet_home_residents_section", "Residents")
-        self.profiles = QComboBox()
-        section.add_row("pet_home_adopt_label", self.profiles, "Saved pet")
-        section.add_inline(_button("pet_home_adopt", "Move in", self.adopt),
-                           _button("pet_home_new_resident", "New pet", self.new_pet))
-        self.list = QListWidget()
-        self.list.setMaximumHeight(110)
+        self.list = PetPicker()
+        tr(self.list, "pet_home_resident_label", "Resident", "setAccessibleName")
         self.list.currentItemChanged.connect(self._list_changed)
-        section.add_widget(self.list, "pet_home_resident_label", "Resident")
+        section.add_widget(self.list)
         self.activity = QLabel()
         self.activity.setWordWrap(True)
         section.add_widget(self.activity)
-        self.bars = {}
-        for need, key, fallback in NEED_KEYS:
-            bar = QProgressBar()
-            bar.setRange(0, 100)
-            self.bars[need] = bar
-            section.add_row(key, bar, fallback)
+        self.needs = NeedsGrid()
+        self.bars = self.needs.bars
+        section.add_widget(self.needs)
+        self.commands = [_button("pet_home_cmd_" + command, command.title(),
+                                 lambda _checked=False, c=command: self.command(c)) for command in COMMANDS]
+        self.command_row = section.add_inline(*self.commands)
         self.character = QLabel()
         self.character.setWordWrap(True)
         section.add_widget(self.character)
-        self.commands = [_button("pet_home_cmd_" + command, command.title(),
-                                 lambda _checked=False, c=command: self.command(c)) for command in COMMANDS]
-        section.add_inline(*self.commands)
-        section.add_inline(_button("pet_home_wardrobe", "Wardrobe…", self.wardrobe),
-                           _button("pet_home_release", "Move out", self.release))
+        self.look_row = section.add_inline(_button("pet_home_wardrobe", "Wardrobe…", self.wardrobe),
+                                           _button("pet_home_release", "Move out", self.release))
         self.zone_target = QComboBox()
         self.zone_button = _button("pet_home_move_to_zone", "Move to that zone", self.move_to_zone)
         self.zone_row = section.add_inline(self.zone_target, self.zone_button)
+        self.profiles = QComboBox()
+        self.adopt_button = _button("pet_home_adopt", "Move in", self.adopt)
+        section.add_row("pet_home_adopt_label", self.profiles, "Saved pet")
+        section.add_inline(self.adopt_button, _button("pet_home_new_resident", "New pet", self.new_pet))
         self.wardrobes: dict = {}
+
+    def portrait(self, identifier: str) -> QIcon:
+        """The pet standing, as the home draws it; empty until its character is loaded."""
+        icon = self._portraits.get(identifier)
+        if icon is None:
+            renderer = self.page.art.renderer(identifier)
+            if renderer is None:
+                return plain_icon(portrait_pixmap(None, PET_ICON))
+            try:
+                frame = renderer.render("idle", 0)
+            except (KeyError, ValueError):
+                frame = None
+            icon = plain_icon(portrait_pixmap(frame, PET_ICON))
+            self._portraits[identifier] = icon
+        return icon
+
+    def refresh_portraits(self) -> None:
+        """A character finished loading or changed clothes."""
+        self._portraits.clear()
+        self.refresh_list()
+
+    def refresh_list(self) -> None:
+        world, selected = self.page.service.world, self.page.selected_resident
+        residents = sorted(world.residents.values(), key=lambda r: (r.name, r.identifier)) if world else []
+        self.list.blockSignals(True)
+        self.list.set_things([(r.identifier, self.portrait(r.identifier), r.name) for r in residents])
+        if not (selected and self.list.select_key(selected)):
+            self.list.setCurrentItem(None)
+        self.list.blockSignals(False)
+        self.list.setVisible(bool(residents))
 
     def refresh_lists(self) -> None:
         world = self.page.service.world
@@ -96,16 +127,8 @@ class ResidentPanel:
         for record in self.page.saved_profiles():
             if record["id"] not in living:
                 self.profiles.addItem(record["name"], record["id"])
-        selected = self.page.selected_resident
-        self.list.blockSignals(True)
-        self.list.clear()
-        for resident in sorted(world.residents.values(), key=lambda r: (r.name, r.identifier)) if world else ():
-            item = QListWidgetItem(resident.name)
-            item.setData(ROLE_ID, resident.identifier)
-            self.list.addItem(item)
-            if resident.identifier == selected:
-                self.list.setCurrentItem(item)
-        self.list.blockSignals(False)
+        self.adopt_button.setEnabled(self.profiles.count() > 0)
+        self.refresh_list()
         self.zone_target.clear()
         for zone in (world.zones.values() if world else ()):
             self.zone_target.addItem(zone.screen, zone.identifier)
@@ -121,14 +144,15 @@ class ResidentPanel:
     def refresh_live(self) -> None:
         world = self.page.service.world
         resident = world.residents.get(self.page.selected_resident) if world else None
-        for control in (*self.bars.values(), *self.commands):
-            control.setEnabled(resident is not None)
+        for control in (self.needs, self.command_row, self.look_row):
+            control.setVisible(resident is not None)
         if resident is None:
-            self.activity.setText(translate("pet_home_pick_resident", "Pick a resident to see what it is doing."))
+            self.activity.setText(translate("pet_home_pick_resident", "Pick a resident to see what it is doing.")
+                                  if world and world.residents else
+                                  translate("pet_home_nobody", "Nobody lives here yet. Move in a pet or make a new one."))
             self.character.setText("")
             return
-        for need, bar in self.bars.items():
-            bar.setValue(resident.needs[need])
+        self.needs.set_needs(resident.needs)
         self.activity.setText(activity_text(resident, world))
         lines = (traits_text(resident), friends_text(world, resident), wish_text(world, resident))
         self.character.setText("\n".join(line for line in lines if line))
@@ -213,10 +237,8 @@ class LayoutPanel:
         self.lifetime = page.lifetime
         self.arranging = False
         section = self.section = page.add_section("pet_home_layout_section", "Furniture")
-        self.theme = QComboBox()
-        self.theme.activated.connect(self._theme_chosen)
-        section.add_row("pet_home_theme", self.theme, "Theme")
-        self.storage = ThingGrid(rows=1)
+        self.storage = ThingGrid(rows=2, empty=(
+            "pet_home_storage_empty", "Nothing in storage. Buy furniture in the shop, or put a piece away."))
         self.storage.itemSelectionChanged.connect(self.update_preview)
         self.storage.itemDoubleClicked.connect(lambda _item: self.place())
         section.add_widget(self.storage, "pet_home_storage", "In storage")
@@ -244,10 +266,19 @@ class LayoutPanel:
         self.redo_button = _button("pet_home_redo", "Redo", self.redo)
         self.copy_button = _button("pet_home_copy_layout", "Copy layout", self.copy_layout)
         self.paste_button = _button("pet_home_paste_layout", "Paste layout", self.paste_layout)
-        section.add_inline(self.undo_button, self.redo_button, self.copy_button, self.paste_button)
+        section.add_inline(self.undo_button, self.redo_button)
+        self.theme = QComboBox()
+        self.theme.activated.connect(self._theme_chosen)
+        section.add_row("pet_home_theme", self.theme, "Theme")
+        self._build_layouts()
+        self._build_zones()
+
+    def _build_layouts(self) -> None:
+        """Whole arrangements: ready-made ones, copies and shared pictures."""
+        section = self.layouts_section = self.page.add_tab_group(
+            "pet_home_layout_section", "pet_home_layouts_group", "Whole layouts: ready-made, copied, shared")
         self.share_button = _button("pet_home_share_blueprint", "Share blueprint…", self.share_blueprint)
         self.visit_button = _button("pet_home_visit_blueprint", "Visit a blueprint…", self.visit_blueprint)
-        section.add_inline(self.share_button, self.visit_button)
         self.visits: list = []
         self.presets = QComboBox()
         self.presets.currentIndexChanged.connect(self._preview_layout)
@@ -257,6 +288,13 @@ class LayoutPanel:
         section.add_widget(self.layout_note)
         self.apply_layout_button = _button("pet_home_apply_layout", "Apply layout", self.apply_layout)
         section.add_inline(self.apply_layout_button)
+        section.add_inline(self.copy_button, self.paste_button, self.share_button, self.visit_button)
+        self._pasted: list | None = None
+
+    def _build_zones(self) -> None:
+        """What parts of the floor are for, and a home that spreads over more screens."""
+        section = self.zones_section = self.page.add_tab_group(
+            "pet_home_layout_section", "pet_home_zones_group", "Areas and other screens")
         self.area_tag = QComboBox()
         self.area_tag.currentIndexChanged.connect(self._area_tool_changed)
         self.area_paint = _button("pet_home_paint_areas", "Paint areas", self._area_tool_changed)
@@ -271,7 +309,6 @@ class LayoutPanel:
         self.crossing = QComboBox()
         self.crossing.activated.connect(self.link_zone)
         section.add_row("pet_home_crossing", self.crossing, "Entrance leads to")
-        self._pasted: list | None = None
 
     def refresh_lists(self) -> None:
         world, zone = self.page.service.world, self.page.zone
@@ -659,7 +696,7 @@ class ShopPanel:
         self.page = page
         self.lifetime = page.lifetime
         section = self.section = page.add_section("pet_home_shop_section", "Shop")
-        self.items = ThingGrid(rows=2)
+        self.items = ThingGrid(fill=True)
         self.items.itemDoubleClicked.connect(lambda _item: self.buy())
         section.add_widget(self.items)
         section.add_inline(_button("pet_home_buy", "Buy", self.buy),
@@ -720,7 +757,8 @@ class StoragePanel:
         self.collection = QLabel()
         self.collection.setWordWrap(True)
         section.add_widget(self.collection)
-        self.list = ThingGrid(rows=2)
+        self.list = ThingGrid(fill=True, empty=(
+            "pet_home_backpack_empty", "Nothing here yet. Materials, finished work and stored furniture appear here."))
         section.add_widget(self.list)
         section.add_inline(_button("pet_home_sell_item", "Sell one", self.sell))
 

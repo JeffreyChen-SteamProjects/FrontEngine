@@ -117,9 +117,13 @@ def test_folded_sidebar_groups_are_remembered_and_unfold_for_their_page(window):
 
 def test_the_intro_shows_once(window):
     page = window.pet_home_ui
-    assert not page.intro_section.isHidden()
+    assert page.intro.isHidden()                 # nothing to explain before there is a home
+    page.create_home()
+    assert not page.intro.isHidden()
     page.dismiss_intro()
-    assert page.intro_section.isHidden()
+    assert page.intro.isHidden()
+    page.refresh()
+    assert page.intro.isHidden()
 
 def test_an_ampersand_in_a_label_is_shown_rather_than_read_as_a_mnemonic(window):
     """Qt menus and tab bars read '&' as a shortcut marker: "GIF & WebP" came out as "GIF _WebP"."""

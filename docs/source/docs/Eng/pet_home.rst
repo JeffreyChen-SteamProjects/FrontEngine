@@ -33,6 +33,8 @@ tab, and the strip can be turned off.
 The tabs
 ========
 
+The home stays in view at the top while you use them. The small buttons under it are what waits for you; each opens the right tab.
+
 * **Residents**: who lives here, how they feel, their daily routine and their clothes.
 * **Work**: what each pet is making. Writing needs a desk, gardening a planter, crafting a workbench. Pets get better with practice,
   help each other, and wait when materials are missing.

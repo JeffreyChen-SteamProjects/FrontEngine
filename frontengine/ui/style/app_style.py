@@ -131,7 +131,7 @@ QWidget#sectionContent, QWidget#inlineActions, QWidget#pageColumn {{ background:
 QLabel#homeStatus {{ font-size: 15px; font-weight: 600; color: {c['text']}; }}
 QTabWidget#homeTabs::pane {{ border: none; background: transparent; top: 0px; }}
 QTabWidget#homeTabs > QTabBar::tab {{ padding: 9px 16px; font-size: {FONT_SIZE}px; }}
-QWidget#homeTabPage, QWidget#emptyHome {{ background: transparent; }}
+QWidget#homeTabPage, QWidget#emptyHome, QScrollArea#homeTabArea {{ background: transparent; border: none; }}
 """
 
 
@@ -152,6 +152,7 @@ QToolButton#actionMenu {{ padding-right: 26px; max-height: {CONTROL_HEIGHT - 12}
 QToolButton#actionMenu::menu-indicator {{
     image: {{arrow}}; subcontrol-origin: padding; subcontrol-position: center right; right: 10px;
 }}
+QPushButton#pendingChip {{ padding: 1px 12px; min-height: 24px; border-radius: 13px; font-weight: 500; }}
 QPushButton#tile {{ border-radius: {RADIUS_FIELD}px; padding: 0px; min-height: 0px; }}
 QPushButton#primaryAction {{
     background-color: {c['accent']}; color: {c['on_accent']}; border: 1px solid {c['accent']};
@@ -278,6 +279,9 @@ QProgressBar {{
     text-align: center; min-height: 12px; font-size: {FONT_SMALL}px;
 }}
 QProgressBar::chunk {{ background-color: {c['accent']}; border-radius: 6px; }}
+QProgressBar#needBar {{ min-height: 6px; max-height: 6px; border-radius: 3px; }}
+QProgressBar#needBar::chunk {{ border-radius: 3px; background-color: {c['faint']}; }}
+QProgressBar#needBar[low="true"]::chunk {{ background-color: {c['accent']}; }}
 """
 
 

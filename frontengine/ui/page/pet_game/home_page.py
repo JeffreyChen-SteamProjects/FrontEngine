@@ -17,9 +17,9 @@ from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, QEvent, QObject, QPoint, Qt, QTimer, QUrl, Signal
-from PySide6.QtGui import QDesktopServices, QGuiApplication, QKeyEvent, QKeySequence
-from PySide6.QtWidgets import (QComboBox, QFrame, QLabel, QListWidget, QListWidgetItem,
+from PySide6.QtCore import QPoint, Qt, QTimer, QUrl, Signal
+from PySide6.QtGui import QDesktopServices, QGuiApplication, QKeyEvent, QKeySequence, QResizeEvent
+from PySide6.QtWidgets import (QComboBox, QFrame, QHBoxLayout, QLabel, QListWidget, QListWidgetItem,
                                QScrollArea, QSlider, QVBoxLayout, QWidget)
 
 from frontengine.show.pet_game.ambience import DEFAULT_VOLUME, Ambience
@@ -35,12 +35,14 @@ from frontengine.utils.pet_game.environment import season, weather
 from frontengine.show.pet_game.home_view import ZOOMS
 from frontengine.utils.pet_game.world import MODES
 from frontengine.ui.page.flow_layout import FlowLayout
-from frontengine.ui.page.layout_kit import Section, SettingPage
+from frontengine.ui.page.layout_kit import FOLDED_KEY, Section, SettingPage
 from frontengine.ui.page.pet_game.collection_panel import CollectionPanel
 from frontengine.ui.page.pet_game.home_pending import pending
 from frontengine.utils.browser.browser import open_browser
 from frontengine.utils.session_lock.session_lock import SessionLockWatcher
-from frontengine.ui.page.pet_game.home_stage import EmptyHome, HomeTabs, TAB_ORDER, make_tab_ready
+from frontengine.ui.page.pet_game.home_stage import (
+    EmptyHome, HomeTabs, PendingBar, SplitBar, TAB_ORDER, make_tab_ready,
+)
 from frontengine.ui.page.pet_game.home_panels import (
     LayoutPanel, ResidentPanel, ShopPanel, StoragePanel, WorkPanel,
 )
@@ -58,8 +60,6 @@ from frontengine.utils.logging.loggin_instance import front_engine_logger
 from frontengine.utils.pet_game.schedule import clock_text, game_day
 
 RUNNING_KEY = "pet_home_running"
-REVEAL_LAYOUT_ROUNDS = 4          # nested sections settle in a few rounds of layout requests
-REVEAL_FOLLOW_MS = 1500           # how long a shortcut keeps its tab in view while content settles
 DESKTOP_KEY = "pet_home_on_desktop"
 INTRO_KEY = "pet_home_intro_seen"
 MOTION_KEY = "pet_home_reduced_motion"
@@ -73,21 +73,10 @@ SAVE_MODE_KEY = "pet_home_save_mode"      # "manage" or "sandbox" (free arrangin
 # Where a newer FrontEngine comes from, when a save was written by one.
 UPDATE_URL = "https://pypi.org/project/frontengine/"
 # The overview on this page is a stage, taller than the desktop strip.
-STAGE_HEIGHT = 220
+STAGE_HEIGHT = 190
+SHORT_STAGE_HEIGHT = 150              # on a short window: less sky, the same home
+UNDER_STAGE = 555                     # what the rest of the page needs, a row of tiles and its buttons included
 LAYER_KEY = "pet_home_layer"
-
-
-class _TabsMoved(QObject):
-    """Calls back when the watched tabs move inside the page: content above them changed size."""
-
-    def __init__(self, callback, parent: QObject) -> None:
-        super().__init__(parent)
-        self._callback = callback
-
-    def eventFilter(self, watched: QObject, event: QEvent) -> bool:  # NOSONAR - Qt override name
-        if event.type() == QEvent.Type.Move:
-            self._callback()
-        return False
 
 
 @dataclass(frozen=True)
@@ -160,8 +149,8 @@ class PetHomePage(SettingPage):
         self.art.changed.connect(self._art_changed)
         self.ambience = Ambience(parent=self)
         self._tab_sections: dict | None = None
-        self._build_intro()
         self.view = HomeView()
+        self.stage_height = STAGE_HEIGHT
         self.view.setFixedHeight(STAGE_HEIGHT)
         self.view.art = self.art
         self._build_status()
@@ -179,10 +168,10 @@ class PetHomePage(SettingPage):
         self.view.reduced_motion = self.motion_check.isChecked()
         self.tabs = HomeTabs()
         for key in TAB_ORDER:
-            fallback, section = self._tab_sections[key]
-            self.tabs.add_section(key, fallback, section)
+            fallback, *sections = self._tab_sections[key]
+            self.tabs.add_section(key, fallback, *sections)
         self._tab_sections = None
-        self.add_body_widget(self.tabs)
+        self.add_body_widget(self.tabs, 1000)         # all the height the stage leaves; each tab scrolls by itself
         self.finish_body()
         self._connect()
         self.load_result = self.service.open()
@@ -201,7 +190,18 @@ class PetHomePage(SettingPage):
             return super().add_section(title, fallback, collapsed=collapsed)
         section = Section(title, fallback)
         make_tab_ready(section)
-        self._tab_sections[title] = (fallback, section)
+        self._tab_sections[title] = [fallback, section]
+        return section
+
+    def add_tab_group(self, tab: str, title: str, fallback: str) -> Section:
+        """Less-used settings of a tab: a card of their own under it, folded until someone opens it."""
+        section = Section(title, fallback)
+        section.set_collapsible()
+        key, folded = f"{self._fold_name}/{title}", user_setting_dict.get(FOLDED_KEY)
+        if isinstance(folded, dict) and isinstance(folded.get(key), bool):
+            section.set_folded(folded[key])
+        section.fold_changed.connect(lambda now: self._remember_fold(key, now))
+        self._tab_sections[tab].append(section)
         return section
 
     @property
@@ -280,22 +280,25 @@ class PetHomePage(SettingPage):
         self.sync_strip()
         self.refresh()
 
-    def _build_intro(self) -> None:
-        """Shown once: where the old tools went, and that none of them needs a home."""
-        section = self.intro_section = self.add_section("pet_home_intro_title", "Welcome to the pet home")
-        section.title_label.setWordWrap(True)
-        text = tr(QLabel(), "pet_home_intro", "FrontEngine now opens on your pets' home.")
+    def _build_intro(self) -> QWidget:
+        """Shown once, with the first home: how to get along with it."""
+        self.intro = QWidget()
+        self.intro.setObjectName("inlineActions")
+        row = QHBoxLayout(self.intro)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(12)
+        text = tr(QLabel(), "pet_home_intro", "Your pets live here by themselves. Click one to see how it is.")
         text.setWordWrap(True)
-        section.add_widget(text)
         done = tr(QPushButton(), "pet_home_intro_ok", "Got it")
         done.clicked.connect(self.dismiss_intro)
-        section.add_inline(done)
-        section.setVisible(user_setting_dict.get(INTRO_KEY) is not True)
+        row.addWidget(text, 1)
+        row.addWidget(done, 0, Qt.AlignmentFlag.AlignVCenter)
+        return self.intro
 
     @owned_action
     def dismiss_intro(self) -> None:
         user_setting_dict[INTRO_KEY] = True
-        self.intro_section.setVisible(False)
+        self.intro.setVisible(False)
 
     def _build_status(self) -> None:
         """The stage: what is happening in the home, its controls, and the home itself."""
@@ -321,10 +324,6 @@ class PetHomePage(SettingPage):
         self.update_button.clicked.connect(lambda: open_browser(UPDATE_URL))
         for button in (self.create_button, self.run_button):
             button.setObjectName("primaryAction")
-        section.add_widget(self.status)
-        bar = QWidget()
-        bar.setObjectName("inlineActions")
-        row = FlowLayout(bar, spacing=10)
         self.sandbox_button = tr(QPushButton(), "pet_home_free_arranging", "Free arranging")
         self.sandbox_button.setCheckable(True)
         self.sandbox_button.setChecked(self.service.mode == "sandbox")
@@ -332,11 +331,15 @@ class PetHomePage(SettingPage):
            "A separate home with every piece of furniture and no costs; nothing done there reaches your "
            "home, coins, goals or pets.", "setToolTip")
         self.sandbox_button.toggled.connect(self.set_free_arranging)
-        for button in (self.sandbox_button, self.update_button, self.restore_button, self.aside_button,
-                       self.create_button, self.run_button):
+        section.add_widget(SplitBar(self.status, (self.sandbox_button, self.run_button)))
+        self.start_bar = QWidget()
+        self.start_bar.setObjectName("inlineActions")
+        row = FlowLayout(self.start_bar, spacing=10)
+        for button in (self.create_button, self.update_button, self.restore_button, self.aside_button):
             row.addWidget(button)
-        section.add_widget(bar)
+        section.add_widget(self.start_bar)
         section.add_widget(self.message)
+        section.add_widget(self._build_intro())
         self.empty_home = EmptyHome()
         section.add_widget(self.empty_home)
         self.newcomers_box = QWidget()
@@ -357,13 +360,9 @@ class PetHomePage(SettingPage):
         self._build_shortcuts(section)
 
     def _build_shortcuts(self, section) -> None:
-        """Under the stage: where to go next, what is waiting, and the zoom."""
+        """Under the stage: what is waiting on the left, the way back to the desktop and the zoom on the right."""
         self.desktop_button = tr(QPushButton(), "pet_home_back_to_desktop", "Back to the desktop")
         self.desktop_button.clicked.connect(self.desktop_requested.emit)
-        self.backpack_button = tr(QPushButton(), "pet_home_storage_section", "Backpack")
-        self.backpack_button.clicked.connect(lambda: self._select_home_tab("pet_home_storage_section"))
-        self.goals_button = tr(QPushButton(), "pet_home_goals_section", "Goals")
-        self.goals_button.clicked.connect(lambda: self._select_home_tab("pet_home_goals_section"))
         self.zoom_out = QPushButton("−")
         self.zoom_in = QPushButton("+")
         for button, steps, key, fallback in ((self.zoom_out, -1, "pet_home_zoom_out", "Zoom out"),
@@ -372,29 +371,17 @@ class PetHomePage(SettingPage):
             tr(button, key, fallback, "setAccessibleName")
             button.setFixedWidth(40)
             button.clicked.connect(lambda _checked=False, s=steps: self.view.step_zoom(s))
-        self.shortcuts = QWidget()
-        shortcut_layout = FlowLayout(self.shortcuts, spacing=10)
-        for button in (self.desktop_button, self.backpack_button, self.goals_button):
-            shortcut_layout.addWidget(button)
         self.zone_combo = QComboBox()
         tr(self.zone_combo, "pet_home_zone", "Zone", "setAccessibleName")
         self.zone_combo.activated.connect(lambda _index: self.choose_zone(self.zone_combo.currentData()))
-        self.shortcuts.layout().addWidget(self.zone_combo)
-        self.shortcuts.layout().addWidget(self.zoom_out)
-        self.shortcuts.layout().addWidget(self.zoom_in)
+        self.pending_bar = PendingBar()
+        self.pending_bar.chosen.connect(self._select_home_tab)
+        self.shortcuts = SplitBar(self.pending_bar, (self.desktop_button, self.zone_combo, self.zoom_out,
+                                                     self.zoom_in))
         section.add_widget(self.shortcuts)
-        self.pending_box = QWidget()
-        self.pending_box.setObjectName("inlineActions")
-        box = QVBoxLayout(self.pending_box)
-        box.setContentsMargins(0, 0, 0, 0)
-        box.setSpacing(4)
-        box.addWidget(tr(QLabel(), "pet_home_pending", "Waiting for you"))
-        self.pending_list = QListWidget()
-        self.pending_list.setObjectName("pendingList")
-        self.pending_list.itemActivated.connect(self._open_pending)
-        self.pending_list.itemClicked.connect(self._open_pending)
-        box.addWidget(self.pending_list)
-        section.add_widget(self.pending_box)
+
+    def _refresh_pending(self) -> None:
+        self.pending_bar.set_items(pending(self.service.world, self.inbox.unread))
 
     def _refresh_zone_combo(self, world) -> None:
         zones = list(world.zones.values()) if world is not None else []
@@ -411,80 +398,32 @@ class PetHomePage(SettingPage):
     @owned_action
     def _select_home_tab(self, key: str) -> None:
         if self.tabs.select(key):
-            self._follow_reveal()
-            QTimer.singleShot(0, self, self._reveal_home_tab)
-
-    def _follow_reveal(self) -> None:
-        """For a moment after a shortcut, keep the tabs in view while content above them settles.
-
-        Pictures, messages and lists above the tabs can change size just after the reveal; the
-        scroll position follows them until the user scrolls or the moment passes.
-        """
-        bar = self._scroll.verticalScrollBar()
-        if not getattr(self, '_reveal_hooked', False):
-            self.lifetime.connect_owned(bar.rangeChanged, lambda _low, _high: self._reveal_again())
-            watcher = _TabsMoved(self._reveal_again, self)
-            widget = self.tabs
-            while widget is not None and widget is not self._scroll.widget():
-                widget.installEventFilter(watcher)      # the tabs move when any section around them does
-                widget = widget.parentWidget()
-            self._reveal_hooked = True
-        self._reveal_generation = getattr(self, '_reveal_generation', 0) + 1
-        self._reveal_following, self._revealed_value = True, None
-        generation = self._reveal_generation
-        QTimer.singleShot(REVEAL_FOLLOW_MS, self, lambda: self._stop_following_reveal(generation))
-
-    def _stop_following_reveal(self, generation: int) -> None:
-        if getattr(self, '_reveal_generation', 0) == generation:
-            self._reveal_following, self._revealed_value = False, None
-
-    def _reveal_again(self) -> None:
-        """The tabs moved or the page's height changed while following: put the tabs back in view,
-        unless the user has scrolled since (a shrinking page lowering the value is not the user)."""
-        bar = self._scroll.verticalScrollBar()
-        revealed = getattr(self, '_revealed_value', None)
-        if (getattr(self, '_reveal_following', False) and revealed is not None
-                and bar.value() == min(revealed, bar.maximum())):
             QTimer.singleShot(0, self, self._reveal_home_tab)
 
     @owned_action
     def _reveal_home_tab(self) -> None:
-        # Measure only once everything above the tabs has its final size: a status line or message
-        # that just changed lays out its own section, not one of the tabs' ancestors, and a section
-        # that resizes asks its parent again; measuring before that scrolled past the tab bar.
-        content = self._scroll.widget()
-        for _ in range(REVEAL_LAYOUT_ROUNDS):
-            before = self.tabs.mapTo(content, QPoint(0, 0)).y(), content.height()
-            QCoreApplication.sendPostedEvents(None, QEvent.Type.LayoutRequest)
-            if (self.tabs.mapTo(content, QPoint(0, 0)).y(), content.height()) == before:
-                break
-        bar = self._scroll.verticalScrollBar()
-        bar.setValue(self.tabs.mapTo(content, QPoint(0, 0)).y())
-        if getattr(self, '_reveal_following', False):
-            self._revealed_value = bar.value()
+        """The tabs are always in view, except on a window too short for the stage and a tab together."""
+        top = self.tabs.mapTo(self._scroll.widget(), QPoint(0, 0)).y()
+        self._scroll.verticalScrollBar().setValue(top)
 
-    @owned_action
-    def _open_pending(self, item) -> None:
-        self._select_home_tab(item.data(Qt.ItemDataRole.UserRole))
+    def resizeEvent(self, event: QResizeEvent) -> None:  # NOSONAR - Qt override name
+        super().resizeEvent(event)
+        height = max(SHORT_STAGE_HEIGHT, min(STAGE_HEIGHT, event.size().height() - UNDER_STAGE))
+        if height != self.stage_height:
+            self.stage_height = height
+            QTimer.singleShot(0, self, lambda: self._zoom_changed(self.view.zoom))
 
-    def _refresh_pending(self) -> None:
-        items = pending(self.service.world, self.inbox.unread)
-        self.pending_box.setVisible(bool(items))
-        texts = [text for text, _key in items]
-        if [self.pending_list.item(row).text() for row in range(self.pending_list.count())] == texts:
-            return
-        self.pending_list.clear()
-        for text, key in items:
-            item = QListWidgetItem(text)
-            item.setData(Qt.ItemDataRole.UserRole, key)
-            self.pending_list.addItem(item)
-        rows = max(1, len(items))
-        row = self.pending_list.sizeHintForRow(0) if items else self.pending_list.fontMetrics().height() + 12
-        self.pending_list.setFixedHeight(rows * max(row, 1) + 2 * self.pending_list.frameWidth() + 12)
+    def _fit_height(self) -> None:
+        super()._fit_height()
+        self._show_subtitle()
+
+    def _show_subtitle(self) -> None:
+        """What the page is for; once there is a home, how it is going says more."""
+        self.subtitle_label.setVisible(self.service.world is None and not self._short)
 
     @owned_action
     def _zoom_changed(self, zoom: float) -> None:
-        self.view.setFixedHeight(round(STAGE_HEIGHT * zoom))
+        self.view.setFixedHeight(round(self.stage_height * zoom))
         self.view_area.setFixedHeight(self.view.height() + self.view_area.horizontalScrollBar().sizeHint().height() + 2)
         self.zoom_out.setEnabled(zoom > ZOOMS[0])
         self.zoom_in.setEnabled(zoom < ZOOMS[-1])
@@ -813,6 +752,7 @@ class PetHomePage(SettingPage):
     def _art_changed(self) -> None:
         """A character finished loading or changed outfit: redraw and refit the desktop input mask."""
         self.view.update()
+        self.residents.refresh_portraits()
         for strip in self.strip_list:
             strip.update_mask()
             strip.update()
@@ -1175,8 +1115,11 @@ class PetHomePage(SettingPage):
         self.restore_button.setVisible(protected and self.load_result.backup_available)
         self.aside_button.setVisible(protected)
         self.update_button.setVisible(self.load_result.status == "newer" and not has_home)
+        self.start_bar.setVisible(not has_home)
         self.shortcuts.setVisible(has_home)
         self._refresh_pending()
+        self.intro.setVisible(has_home and user_setting_dict.get(INTRO_KEY) is not True)
+        self._show_subtitle()
         self._refresh_zone_combo(world)
         for panel in (self.residents, self.goals, self.layout_panel, self.shop, self.storage, self.work,
                       self.collection):

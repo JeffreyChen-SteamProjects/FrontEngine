@@ -8,15 +8,24 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from PySide6.QtCore import QEvent, QRectF, QSize, Qt
-from PySide6.QtGui import QIcon, QImage, QPainter, QPixmap
-from PySide6.QtWidgets import QListView, QListWidget, QListWidgetItem, QStyle, QStyleOptionViewItem
+import numpy as np
+from PySide6.QtCore import QEvent, QRect, QRectF, QSize, Qt, QTimer
+from PySide6.QtGui import QIcon, QImage, QPainter, QPaintEvent, QPixmap, QResizeEvent
+from PySide6.QtWidgets import (
+    QListView, QListWidget, QListWidgetItem, QSizePolicy, QStyle, QStyleOptionViewItem,
+)
 
 from frontengine.show.pet_game.furniture_art import item_picture, picture
+from frontengine.utils.multi_language.retranslate import translate
 from frontengine.utils.pet_game.catalog import FURNITURE_PREFIX
 
 ROLE_KEY = Qt.ItemDataRole.UserRole
 TILE_ICON = 64
+NAME_WIDTH = 172                  # a longer name ends in dots; its tooltip has all of it
+PET_ICON = 40
+PET_ROWS = 2                      # more residents than fit in two rows scroll
+EMPTY_HEIGHT = 56
+QWIDGETSIZE_MAX = 16777215        # Qt's own "no limit", which PySide does not export
 # A job without an output of its own shows what it makes.
 RECIPE_ICONS = {"letter": "letter", "story": "story", "herbs": "herb", "flowers": "flower", "toy": "toy",
                 "stool": FURNITURE_PREFIX + "stool", "novel": "novel", "bouquet": "bouquet",
@@ -52,8 +61,33 @@ def thing_pixmap(key: str, theme: str = "warm_home", size: int = TILE_ICON) -> Q
     return _fit(image, size)
 
 
+def portrait_pixmap(frame: QImage | None, size: int = TILE_ICON) -> QPixmap:
+    """A pet's frame as a tile, without the empty margin its canvas has around it."""
+    if frame is None or frame.isNull():
+        return _fit(None, size)
+    return _fit(frame.copy(drawn_rect(frame)), size)
+
+
+def drawn_rect(frame: QImage) -> QRect:
+    """The part of the picture that has anything on it."""
+    alpha = frame.convertToFormat(QImage.Format.Format_Alpha8)
+    rows = np.frombuffer(alpha.constBits(), np.uint8).reshape((alpha.height(), alpha.bytesPerLine()))
+    drawn = rows[:, :alpha.width()] > 8
+    ys, xs = np.flatnonzero(drawn.any(axis=1)), np.flatnonzero(drawn.any(axis=0))
+    if not len(ys):
+        return frame.rect()
+    return QRect(int(xs[0]), int(ys[0]), int(xs[-1] - xs[0] + 1), int(ys[-1] - ys[0] + 1))
+
+
 def thing_icon(key: str, theme: str = "warm_home") -> QIcon:
-    return QIcon(thing_pixmap(key, theme))
+    return plain_icon(thing_pixmap(key, theme))
+
+
+def plain_icon(pixmap: QPixmap) -> QIcon:
+    """The picture as it is, also while its tile is selected (Qt would tint it with the highlight)."""
+    icon = QIcon(pixmap)
+    icon.addPixmap(pixmap, QIcon.Mode.Selected)
+    return icon
 
 
 def tile_text(text: str) -> str:
@@ -62,10 +96,17 @@ def tile_text(text: str) -> str:
 
 
 class ThingGrid(QListWidget):
-    """Tiles that wrap to the width; keeps the selection when refilled."""
+    """Tiles that wrap to the width; keeps the selection when refilled.
 
-    def __init__(self, rows: int = 2) -> None:
+    As high as its rows, up to ``rows`` of them (``None``: all). With ``fill`` it takes the height its
+    tab has left instead, so the buttons below it stay in view. Empty, it says so in one line.
+    """
+
+    ALIGNMENT = Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop
+
+    def __init__(self, rows: int | None = 2, *, empty: tuple[str, str] = ("", ""), fill: bool = False) -> None:
         super().__init__()
+        self._empty, self.fills = empty, fill
         self.setObjectName("thingGrid")
         self.setViewMode(QListView.ViewMode.IconMode)
         self.setResizeMode(QListView.ResizeMode.Adjust)
@@ -89,7 +130,8 @@ class ThingGrid(QListWidget):
                                               option, QSize(), self).height()
         width = 132
         for row in range(self.count()):
-            _name, separator, caption = self.item(row).text().partition('\n')
+            name, separator, caption = self.item(row).text().partition('\n')
+            width = max(width, min(NAME_WIDTH, self.fontMetrics().horizontalAdvance(name) + 16))
             if separator:
                 option.text = caption
                 width = max(width, self.style().sizeFromContents(
@@ -98,7 +140,38 @@ class ThingGrid(QListWidget):
         self.setGridSize(size)
         for row in range(self.count()):
             self.item(row).setSizeHint(size)
-        self.setFixedHeight(size.height() * self._rows + 12)
+        self._fit_rows()
+
+    def _fit_rows(self) -> None:
+        size, frame = self.gridSize(), 2 * self.frameWidth() + 10
+        if self.count() == 0:
+            self.setFixedHeight(EMPTY_HEIGHT)
+        elif self.fills:
+            self.setMinimumHeight(size.height() + frame)
+            self.setMaximumHeight(QWIDGETSIZE_MAX)
+            self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        else:
+            beside = max(1, (self.viewport().width() - 1) // max(1, size.width()))
+            rows = -(-self.count() // beside)
+            self.setFixedHeight(size.height() * (rows if self._rows is None else min(self._rows, rows)) + frame)
+
+    def resizeEvent(self, event: QResizeEvent) -> None:  # NOSONAR - Qt override name
+        super().resizeEvent(event)
+        if event.size().width() != event.oldSize().width():
+            QTimer.singleShot(0, self, self._fit_rows)    # not from inside the layout pass it is part of
+
+    def sizeHint(self) -> QSize:  # NOSONAR - Qt override name
+        """A filling grid asks for one row and grows into what is left."""
+        return QSize(super().sizeHint().width(), self.minimumHeight()) if self.fills else super().sizeHint()
+
+    def paintEvent(self, event: QPaintEvent) -> None:  # NOSONAR - Qt override name
+        super().paintEvent(event)
+        if self.count() == 0 and self._empty[0]:
+            painter = QPainter(self.viewport())
+            painter.setPen(self.palette().color(self.foregroundRole()))
+            painter.setOpacity(0.7)
+            painter.drawText(self.viewport().rect().adjusted(12, 0, -12, 0),
+                             Qt.AlignmentFlag.AlignVCenter | Qt.TextFlag.TextWordWrap, translate(*self._empty))
 
     def changeEvent(self, event: QEvent) -> None:
         super().changeEvent(event)
@@ -123,7 +196,7 @@ class ThingGrid(QListWidget):
             item = QListWidgetItem(icon, text)
             item.setToolTip(text.replace("\n", " "))
             item.setData(ROLE_KEY, key)
-            item.setTextAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop)
+            item.setTextAlignment(self.ALIGNMENT)
             self.addItem(item)
             if key == current:
                 self.setCurrentItem(item)
@@ -139,3 +212,27 @@ class ThingGrid(QListWidget):
                 self.setCurrentRow(row)
                 return True
         return False
+
+
+class PetPicker(ThingGrid):
+    """The residents as portraits with their names beside them, as low as its rows allow."""
+
+    ALIGNMENT = Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
+
+    def __init__(self) -> None:
+        super().__init__(rows=PET_ROWS)
+        self.setObjectName("petPicker")
+        self.setViewMode(QListView.ViewMode.ListMode)
+        self.setFlow(QListView.Flow.LeftToRight)
+        self.setWrapping(True)
+        self.setResizeMode(QListView.ResizeMode.Adjust)
+        self.setIconSize(QSize(PET_ICON, PET_ICON))
+        self._update_tile_size()
+
+    def _update_tile_size(self) -> None:
+        names = [self.fontMetrics().horizontalAdvance(self.item(row).text()) for row in range(self.count())]
+        size = QSize(PET_ICON + 44 + min(180, max(names, default=0)), PET_ICON + 12)
+        self.setGridSize(size)
+        for row in range(self.count()):
+            self.item(row).setSizeHint(size)
+        self._fit_rows()

@@ -34,6 +34,8 @@ Pendant leur temps libre, les animaux partent parfois se promener sur votre bure
 Les onglets
 ===========
 
+La maison reste visible en haut. Les petits boutons dessous indiquent ce qui vous attend ; chacun ouvre le bon onglet.
+
 * **Habitants** : qui habite ici, comment chacun va, son emploi du temps et ses habits.
 * **Travail** : ce que chacun fabrique. Écrire demande un bureau, jardiner une jardinière, bricoler un établi. Ils progressent avec la
   pratique, s'entraident, et attendent s'il manque des matériaux.

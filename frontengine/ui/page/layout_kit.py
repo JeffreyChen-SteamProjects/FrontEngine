@@ -175,6 +175,7 @@ class _SectionShell(QWidget):
             set_hand(self.title_label)
         else:
             self.title_label.unsetCursor()
+            self.toggle_button.setChecked(True)        # nothing is left to open it again
 
     def set_collapsible(self, collapsed: bool = True) -> None:
         """A section of less-used settings: folded to start with, its toggle spelled out."""

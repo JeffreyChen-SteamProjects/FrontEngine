@@ -136,3 +136,87 @@ def test_shop_backpack_and_storage_are_pictures(page):
     assert not page.layout_panel.storage.item(0).icon().isNull()
     page.layout_panel.place()                                   # back into a free spot by itself
     assert world.stored("bed_basic") == 0
+
+
+def _show(widget, width: int, height: int = 400) -> None:
+    from PySide6.QtWidgets import QApplication
+    widget.resize(width, height)
+    widget.show()
+    for _ in range(4):
+        QApplication.processEvents()
+
+
+def test_grid_is_as_high_as_its_rows_and_says_when_it_is_empty(_qt_application):
+    from frontengine.ui.page.pet_game.home_things import EMPTY_HEIGHT
+    capped, whole = ThingGrid(rows=2, empty=("pet_home_storage_empty", "Nothing")), ThingGrid(rows=None)
+    things = [(str(number), thing_icon("wood"), "Wood") for number in range(12)]
+    try:
+        for grid in (capped, whole):
+            assert grid.height() == EMPTY_HEIGHT
+            grid.set_things(things[:1])
+            _show(grid, 420)
+            one_row = grid.height()
+            grid.set_things(things)
+            assert grid.height() > one_row
+        assert whole.height() > capped.height()              # four rows of three against two
+        assert whole.verticalScrollBar().maximum() == 0      # nothing is left to scroll inside it
+        capped.set_things([])
+        assert capped.height() == EMPTY_HEIGHT
+    finally:
+        for grid in (capped, whole):
+            grid.deleteLater()
+
+
+def test_portraits_leave_out_the_empty_margin_of_the_canvas():
+    from PySide6.QtCore import QRect, Qt
+    from PySide6.QtGui import QImage, QPainter
+    from frontengine.ui.page.pet_game.home_things import drawn_rect, portrait_pixmap
+    frame = QImage(200, 100, QImage.Format.Format_ARGB32_Premultiplied)
+    frame.fill(Qt.GlobalColor.transparent)
+    assert drawn_rect(frame) == frame.rect()                 # nothing drawn: the whole canvas
+    painter = QPainter(frame)
+    painter.fillRect(QRect(60, 30, 20, 40), Qt.GlobalColor.black)
+    painter.end()
+    assert drawn_rect(frame) == QRect(60, 30, 20, 40)
+    portrait = portrait_pixmap(frame, 40).toImage()
+    assert portrait.pixelColor(portrait.width() // 2, 2).alpha() == 255        # it fills the tile's height
+    assert portrait_pixmap(None, 40).size() == portrait_pixmap(frame, 40).size()
+
+
+def test_low_needs_stand_out(_qt_application):
+    from frontengine.ui.page.pet_game.home_stage import LOW_NEED, NeedsGrid
+    grid = NeedsGrid()
+    needs = dict.fromkeys(grid.bars, 80)
+    grid.set_needs({**needs, "energy": LOW_NEED})
+    assert grid.bars["energy"].property("low") is True
+    assert not grid.bars["mood"].property("low")
+    grid.set_needs(needs)
+    assert grid.bars["energy"].value() == 80
+    assert grid.bars["energy"].property("low") is False
+    grid.deleteLater()
+
+
+def test_needs_stand_beside_each_other_as_far_as_the_width_allows(_qt_application):
+    from frontengine.ui.page.pet_game.home_stage import NeedsGrid
+    grid = NeedsGrid()
+    rows = []
+    for width in (800, 500, 280):
+        _show(grid, width)
+        rows.append(len({cell.y() for cell in grid._cells}))
+    assert rows == [1, 2, 3]
+    grid.deleteLater()
+
+
+def test_a_waiting_name_with_an_ampersand_is_shown_whole(_qt_application):
+    from frontengine.ui.page.pet_game.home_stage import PendingBar
+    bar = PendingBar()
+    chosen = []
+    bar.chosen.connect(chosen.append)
+    bar.set_items([("Salt & Pepper has a wish", "pet_home_goals_section")])
+    assert bar.buttons[0].text() == "Salt && Pepper has a wish"
+    bar.buttons[0].click()
+    assert chosen == ["pet_home_goals_section"]
+    bar.set_items([])
+    assert bar.buttons == []
+    assert bar.caption.isHidden()
+    bar.deleteLater()

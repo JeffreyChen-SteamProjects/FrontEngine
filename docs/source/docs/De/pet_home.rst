@@ -34,6 +34,9 @@ In der Freizeit spazieren Haustiere manchmal über Ihren Desktop und kommen von 
 Die Registerkarten
 ==================
 
+Das Zuhause bleibt dabei oben im Bild. Die kleinen Schaltflächen darunter zeigen, was auf Sie wartet; jede öffnet die passende
+Registerkarte.
+
 * **Bewohner**: wer hier wohnt, wie es allen geht, ihr Tagesablauf und ihre Kleidung.
 * **Arbeit**: was jedes Tier gerade macht. Schreiben braucht einen Schreibtisch, Gärtnern einen Pflanzkasten, Basteln eine Werkbank. Mit
   Übung werden sie besser, sie helfen einander und warten, wenn Material fehlt.

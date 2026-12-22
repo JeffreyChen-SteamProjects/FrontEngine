@@ -34,6 +34,8 @@ Nel tempo libero gli animali possono andarsene a spasso per il desktop e tornano
 Le schede
 =========
 
+La casa resta sempre visibile in alto. I piccoli pulsanti sotto mostrano che cosa vi aspetta; ognuno apre la scheda giusta.
+
 * **Abitanti**: chi vive qui, come sta, la giornata e i vestiti di ciascuno.
 * **Lavoro**: che cosa sta facendo ognuno. Per scrivere serve una scrivania, per il giardino una fioriera, per l'artigianato un banco da
   lavoro. Con la pratica migliorano, si aiutano, e aspettano se mancano i materiali.
