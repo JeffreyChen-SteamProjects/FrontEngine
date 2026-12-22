@@ -27,7 +27,8 @@ from frontengine.utils.pet_game.ledger import Ledger
 from frontengine.utils.pet_game.resident import Resident, resident_from_profile
 from frontengine.utils.pet_game.rng import GameRandom
 from frontengine.utils.pet_game.schedule import TEMPLATES, initial_time
-from frontengine.utils.pet_game import trips
+from frontengine.utils.pet_game import merchant, trips
+from frontengine.utils.pet_game.visitors import Visit
 
 FORMAT = "frontengine.pet-home"
 VERSION = 9              # 2: needs, relationships; 3: goals, progress; 4: zone areas; 5: crossings; 6: upgrades;
@@ -87,6 +88,8 @@ class World:
         self.relations: dict[str, int] = {}  # "<uuid>|<uuid>" (sorted) -> -100..100
         self.social_ready: dict[str, int] = {}  # runtime cooldowns per pair
         self.progress = Progress()
+        self.guest: Resident | None = None       # a neighbour who dropped by; runtime only, see visitors
+        self.visit: Visit | None = None
         self.events: deque[dict] = deque(maxlen=200)
         self.carry_ms = 0
 
@@ -284,6 +287,9 @@ class World:
             return "accepted"
         if not unlocked(self, found.unlock_level):
             return "locked"
+        reason = merchant.refusal(self, found)
+        if reason is not None:
+            return reason
         result = self.ledger.apply(transaction, "buy:" + definition, -found.price,
                                    {furniture_item(definition): 1})
         if result == "accepted":

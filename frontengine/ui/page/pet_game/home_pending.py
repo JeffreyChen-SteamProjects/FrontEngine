@@ -2,13 +2,14 @@
 
 The home runs itself, so this list stays short: only things the home cannot settle
 on its own - no pet yet, unread inbox notes, furniture left in storage, jobs
-waiting for materials, a grubby pet in a home without a bath tub, a pet's wish
+waiting for materials, a grubby pet in a home without a bath tub, the travelling
+merchant while its cart has something new, a pet's wish
 and a celebration that is ready.
 """
 from __future__ import annotations
 
 from frontengine.utils.multi_language.retranslate import translate
-from frontengine.utils.pet_game import goals
+from frontengine.utils.pet_game import goals, merchant
 from frontengine.utils.pet_game.behaviour import LOW_HYGIENE
 
 MAX_PENDING = 5
@@ -29,6 +30,10 @@ def pending(world, unread: int = 0) -> list[tuple[str, str]]:
     if stored and not world.sandbox:
         items.append((translate("pet_home_pending_storage", "{count} pieces of furniture wait in storage")
                       .format(count=stored), "pet_home_layout_section"))
+    if any(not world.stored(name) and all(piece.definition != name for piece in world.furniture.values())
+           for name in merchant.stock(world)):
+        items.append((translate("pet_home_pending_merchant", "The travelling merchant is here today"),
+                      "pet_home_shop_section"))
     waiting = sum(1 for task in world.tasks.values() if task.state == "waiting_materials")
     if waiting:
         items.append((translate("pet_home_pending_materials", "{count} jobs wait for materials")

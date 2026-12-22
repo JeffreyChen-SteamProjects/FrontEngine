@@ -17,6 +17,7 @@ from frontengine.utils.pet_companion.stats import MAX_AFFECTION
 from frontengine.utils.pet_game import kitchen
 from frontengine.utils.pet_game.environment import sky, weather
 from frontengine.utils.pet_game.layout import RESIDENT_ID, checked_int
+from frontengine.utils.pet_game.merchant import MERCHANT
 from frontengine.utils.pet_game.schedule import DAY_MS, game_day
 
 if TYPE_CHECKING:
@@ -138,18 +139,24 @@ def _checked_upgrades(value: object) -> dict[str, int]:
     return dict(value)
 
 
-def _checked_postcards(value: object) -> dict[str, dict]:
+def _checked_visits(value: object, fields: set[str]) -> dict[str, dict]:
+    """How often and when last: places pets went to, and neighbours who came."""
     if not isinstance(value, dict) or len(value) > 64:
-        raise ValueError("Invalid postcards")
+        raise ValueError("Invalid visits")
     for key, card in value.items():
-        if not isinstance(key, str) or not 1 <= len(key) <= 48 or not isinstance(card, dict) \
-                or set(card) != {"count", "day", "resident"}:
-            raise ValueError("Invalid postcard")
-        checked_int(card["count"], 1, 10 ** 9, "postcard count")
-        checked_int(card["day"], 1, 10 ** 7, "postcard day")
-        if not isinstance(card["resident"], str) or not RESIDENT_ID.fullmatch(card["resident"]):
-            raise ValueError("Invalid postcard sender")
+        if not isinstance(key, str) or not 1 <= len(key) <= 48 or not isinstance(card, dict) or set(card) != fields:
+            raise ValueError("Invalid visit")
+        checked_int(card["count"], 1, 10 ** 9, "visit count")
+        checked_int(card["day"], 1, 10 ** 7, "visit day")
     return {key: dict(card) for key, card in value.items()}
+
+
+def _checked_postcards(value: object) -> dict[str, dict]:
+    cards = _checked_visits(value, {"count", "day", "resident"})
+    if any(not isinstance(card["resident"], str) or not RESIDENT_ID.fullmatch(card["resident"])
+           for card in cards.values()):
+        raise ValueError("Invalid postcard sender")
+    return cards
 
 
 @dataclass
@@ -163,6 +170,7 @@ class Progress:
     event_days: dict[str, dict[str, int]] = field(default_factory=dict)
     upgrades: dict[str, int] = field(default_factory=dict)       # workstation kind -> level 2..3
     postcards: dict[str, dict] = field(default_factory=dict)     # destination -> {count, day, resident}: the last visit
+    guests: dict[str, dict] = field(default_factory=dict)        # neighbour or the merchant -> {count, day}: the last visit
     next_check_ms: int = 0                                       # runtime only
 
     def count(self, key: str) -> None:
@@ -176,13 +184,14 @@ class Progress:
                 "arrivals": dict(sorted(self.arrivals.items())), "events": [dict(e) for e in self.events],
                 "upgrades": dict(sorted(self.upgrades.items())),
                 "postcards": {key: dict(value) for key, value in sorted(self.postcards.items())},
+                "guests": {key: dict(value) for key, value in sorted(self.guests.items())},
                 "event_days": {kind: dict(sorted(scopes.items())) for kind, scopes in sorted(self.event_days.items())}}
 
     @classmethod
     def from_dict(cls, data: object, version: int = 8) -> Progress:
         keys = {"stats", "goals", "commissions", "wishes", "arrivals", "events"}
         required = keys | ({"event_days"} if version >= 8 else set())
-        if not isinstance(data, dict) or not required <= set(data) <= keys | {"upgrades", "event_days", "postcards"}:
+        if not isinstance(data, dict) or not required <= set(data) <= keys | {"upgrades", "event_days", "postcards", "guests"}:
             raise ValueError("Invalid home progress")
         progress = cls()
         progress.stats = _checked_counts(data["stats"], MAX_STATS)
@@ -195,6 +204,7 @@ class Progress:
         progress.upgrades = _checked_upgrades(data.get("upgrades", {}))
         progress.event_days = _checked_event_days(data.get("event_days", {}))
         progress.postcards = _checked_postcards(data.get("postcards", {}))
+        progress.guests = _checked_visits(data.get("guests", {}), {"count", "day"})
         for event in progress.events:
             progress.record_event_day(event["kind"], event["resident"], event["day"])
         return progress
@@ -202,6 +212,9 @@ class Progress:
     def record_postcard(self, destination: str, resident: str, day: int) -> None:
         count = self.postcards.get(destination, {}).get("count", 0)
         self.postcards[destination] = {"count": min(10 ** 9, count + 1), "day": day, "resident": resident}
+
+    def record_guest(self, guest: str, day: int) -> None:
+        self.guests[guest] = {"count": min(10 ** 9, self.guests.get(guest, {}).get("count", 0) + 1), "day": day}
 
     def record_event_day(self, kind: str, resident: str | None, day: int) -> None:
         scope = resident if LIFE_EVENT_RULES[kind].per_resident else ""
@@ -458,6 +471,7 @@ LIFE_EVENT_RULES = {
     "friends_dinner": EventRule(False, 1), "rainy_day": EventRule(False, 1), "starry_night": EventRule(False, 1),
     "new_friend": EventRule(True, 0), "skilled": EventRule(True, 0), "birthday": EventRule(True, 1),
     "first_dish": EventRule(False, 0), "first_trip": EventRule(False, 0),
+    "first_guest": EventRule(False, 0),
 }
 LIFE_EVENTS = tuple(LIFE_EVENT_RULES)
 FRIEND_LEVEL, SKILLED_LEVEL, GREEN_HOME_DECORATIONS, FULL_HOUSE, HARVEST_UNITS = 20, 3, 5, 4, 10
@@ -489,6 +503,7 @@ def _once_events(world: World) -> None:
         "full_house": len(world.residents) >= FULL_HOUSE,
         "first_dish": kitchen.dishes_known(world) > 0,
         "first_trip": bool(world.progress.postcards),
+        "first_guest": bool(set(world.progress.guests) - {MERCHANT}),
     }
     for kind, happened_now in reached.items():
         if happened_now and due(world, kind):

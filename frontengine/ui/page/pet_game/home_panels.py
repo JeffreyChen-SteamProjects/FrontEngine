@@ -31,7 +31,7 @@ from frontengine.ui.page.pet_game.home_things import (
 )
 from frontengine.utils.multi_language.retranslate import retranslator, translate, tr
 from frontengine.user_setting.user_setting_file import user_setting_dict
-from frontengine.utils.pet_game import goals
+from frontengine.utils.pet_game import goals, merchant
 from frontengine.utils.pet_game.catalog import FURNITURE_PREFIX
 from frontengine.utils.pet_game.layout import AREA_TAGS, THEMES
 from frontengine.utils.pet_game.world import COMMANDS
@@ -690,6 +690,15 @@ class LayoutPanel:
             self.page.refresh()
 
 
+def merchant_text(world) -> str:
+    """Whether the travelling merchant is here, or when it comes back."""
+    if merchant.here(world):
+        return translate("pet_home_merchant_here", "The travelling merchant is here today. Its pieces come first; "
+                                                   "what you miss comes round again.")
+    return translate("pet_home_merchant_away", "The travelling merchant comes on day {day} with furniture this shop "
+                                               "does not have.").format(day=merchant.next_day(world))
+
+
 class ShopPanel:
     """Furniture and materials as pictures with their price; bought furniture goes straight into the home."""
 
@@ -697,6 +706,9 @@ class ShopPanel:
         self.page = page
         self.lifetime = page.lifetime
         section = self.section = page.add_section("pet_home_shop_section", "Shop")
+        self.merchant = QLabel()
+        self.merchant.setWordWrap(True)
+        section.add_widget(self.merchant)
         self.items = ThingGrid(fill=True)
         self.items.itemDoubleClicked.connect(lambda _item: self.buy())
         section.add_widget(self.items)
@@ -706,9 +718,11 @@ class ShopPanel:
     def refresh_lists(self) -> None:
         world, zone = self.page.service.world, self.page.zone
         theme = world.zones[zone].theme if world is not None and zone else "warm_home"
-        things = []
+        self.merchant.setVisible(world is not None and not world.sandbox)
+        self.merchant.setText(merchant_text(world) if world is not None else "")
+        things = self._from_the_cart(world, theme) if world is not None else []
         for definition in (world.catalog.furniture.values() if world else ()):
-            if not definition.essential:
+            if not definition.essential and (world.sandbox or not definition.merchant):
                 name = translate(definition.label_key, definition.fallback)
                 if goals.unlocked(world, definition.unlock_level):
                     text = translate("pet_home_price", "{name} — {price} coins").format(
@@ -724,6 +738,14 @@ class ShopPanel:
                                translate("pet_home_price", "{name} — {price} coins").format(
                                    name=translate(item.label_key, item.fallback), price=world.coin_amount(item.buy_price))))
         self.items.set_things(things)
+
+    @staticmethod
+    def _from_the_cart(world, theme: str) -> list:
+        """What the travelling merchant has today, before everything the shop always sells."""
+        goods = [world.catalog.furniture[name] for name in merchant.stock(world)]
+        return [(FURNITURE_PREFIX + piece.identifier, thing_icon(FURNITURE_PREFIX + piece.identifier, theme),
+                 translate(piece.label_key, piece.fallback) + " — " + translate(
+                     "pet_home_price_today", "{price} coins · today").format(price=piece.price)) for piece in goods]
 
     @owned_action
     def buy(self) -> None:

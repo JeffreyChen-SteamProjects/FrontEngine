@@ -39,7 +39,7 @@ MAX_GAP_MS = 5000             # longer gaps are not simulated
 SAVE_DELAY_MS = 800           # coalesces drags and bursts of commands
 PERIODIC_SAVE_MS = 30000
 RETRY_MS = 5000
-_SAVE_EVENTS = {"settled", "placed", "arrived", "settle_failed", "trip_returned"}
+_SAVE_EVENTS = {"settled", "placed", "arrived", "settle_failed", "trip_returned", "guest_left"}
 _T = TypeVar("_T")
 
 

@@ -14,17 +14,14 @@ from frontengine.utils.pet_game.behaviour import (
     helpers, release,
     shared_completed, start_rest, together,
 )
-from frontengine.utils.pet_game import goals, kitchen, trips
-from frontengine.utils.pet_game.resident import PROFESSION_TRAITS
-from frontengine.utils.pet_game.resident import Resident
-from frontengine.utils.pet_game.schedule import block_at, game_hour
+from frontengine.utils.pet_game import goals, kitchen, trips, visitors
+from frontengine.utils.pet_game.resident import PROFESSION_TRAITS, Resident, step_towards
+from frontengine.utils.pet_game.schedule import STEP_MS, block_at, game_hour
 
 if TYPE_CHECKING:
     from frontengine.utils.pet_game.world import World
 
-STEP_MS = 200
 COME_WAIT_MS = 8000                 # how long a called pet waits where it was called to
-WALK_MILLI_PER_MS = 64           # 64 logical pixels per second
 MAX_ADVANCE_MS = 6 * 60 * 60 * 1000
 BASE_RATES = {"energy": -1, "fullness": -2, "mood": -1, "comfort": -1, "social": -1, "hygiene": -1}
 LOW_COMFORT = 30                    # below this, discomfort wears on mood
@@ -64,6 +61,7 @@ def step(world: World) -> None:
         _apply_needs(world, resident)
         _act(world, resident)
     trips.update(world)
+    visitors.update(world)
     goals.update(world)
 
 
@@ -137,14 +135,8 @@ def _act(world: World, resident: Resident) -> None:
 
 def _walk(world: World, resident: Resident) -> None:
     activity = resident.activity
-    distance = activity.target_x - resident.x_milli
-    reach = WALK_MILLI_PER_MS * STEP_MS
-    if distance:
-        resident.facing = 1 if distance > 0 else -1
-    if abs(distance) > reach:
-        resident.x_milli += reach * resident.facing
+    if not step_towards(resident, activity.target_x):
         return
-    resident.x_milli = activity.target_x
     if activity.kind == "visit":
         resident.activity = None
         crossed = world.cross(resident.identifier)

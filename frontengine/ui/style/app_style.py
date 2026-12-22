@@ -360,7 +360,9 @@ def _ink_rules(c: Dict[str, str]) -> str:
     return f"""
 {INK} {{ background: transparent; }}
 QDialog[inkStyle="true"] {{ background-color: {c['window']}; }}
-{INK} QLabel#pageTitle {{ font-weight: 600; }}
+/* The font's letters reach lower than it reports; a padded label would also indent its text. */
+{INK} QLabel {{ padding-bottom: 2px; qproperty-indent: 0; }}
+{INK} QLabel#pageTitle {{ font-weight: 600; padding-bottom: 3px; }}
 {INK} QLabel#sectionHeader {{ font-size: {FONT_SECTION + 1}px; font-weight: 700; }}
 {INK} QPushButton, {INK} QToolButton#actionMenu {{ font-weight: 600; }}
 """

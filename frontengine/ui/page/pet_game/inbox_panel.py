@@ -32,7 +32,7 @@ def category(event: dict) -> str | None:
         return "work"
     if kind == "interrupted" and event.get("reason") in ("tired", "hungry"):
         return "needs"
-    if kind in ("life_event", "wish_granted", "trip_returned"):
+    if kind in ("life_event", "wish_granted", "trip_returned", "guest_left", "merchant_arrived"):
         return "life"
     if kind in ("settle_failed", "save_failed"):
         return "errors"
@@ -69,6 +69,11 @@ def line(event: dict) -> str:
     if kind == "trip_returned":
         return translate("pet_home_note_trip", "{name} is back from a trip ({place}) with a souvenir").format(
             name=name, place=place_label(event["destination"]))
+    if kind == "guest_left":
+        return translate("pet_home_note_guest", "{name} dropped by and left a gift: {count} × {item}").format(
+            name=event["name"], count=event["count"], item=translate(*event["item_label"]))
+    if kind == "merchant_arrived":
+        return translate("pet_home_note_merchant", "The travelling merchant is here until midnight")
     if kind == "settle_failed":
         return result_text(event.get("reason", "unknown"))
     return translate("pet_home_note_failed", "{text}").format(text=event.get("text", ""))
@@ -86,7 +91,9 @@ def _named(event: dict, world) -> dict:
     message = dict(event)
     resident = world.residents.get(event.get("resident")) if world is not None else None
     recipe = world.catalog.recipes.get(event.get("recipe")) if world is not None else None
+    item = world.catalog.items.get(event.get("item")) if world is not None else None
     message["resident_name"] = resident.name if resident else ""
+    message["item_label"] = (item.label_key, item.fallback) if item else ("", event.get("item", ""))
     message["recipe_label"] = (recipe.label_key, recipe.fallback) if recipe else ("", event.get("recipe", ""))
     return message
 

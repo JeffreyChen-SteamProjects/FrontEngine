@@ -91,8 +91,8 @@ FrontEngine de inmediato**, en Windows y, con permiso, en macOS.
   de la pantalla y se sienta en tus ventanas. Dale de comer, acaríciala, lánzale una pelota y vístela con las 43 prendas de
   su armario. Te recuerda, y con el tiempo se encariña contigo.
 - **[Casa de las mascotas](https://frontengine.readthedocs.io/en/latest/docs/Eng/pet_home.html)**: una casita donde tus mascotas viven por su cuenta. Duermen, comen, cocinan, juegan,
-  hacen amigos y trabajan para ganar monedas. Tú amueblas las habitaciones, cumples encargos, las mandas de viaje y ves pasar las estaciones. La
-  casa también puede estar en la parte inferior del escritorio.
+  hacen amigos y trabajan para ganar monedas. Tú amueblas las habitaciones, cumples encargos, las mandas de viaje,
+  recibes visitas y ves pasar las estaciones. La casa también puede estar en la parte inferior del escritorio.
 
 ### Trabajar más a gusto
 

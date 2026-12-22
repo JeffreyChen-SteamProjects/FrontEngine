@@ -16,7 +16,10 @@ from PySide6.QtWidgets import QSizePolicy, QWidget
 from frontengine.show.pet_game.furniture_art import SURFACES, aspect, item_picture, picture
 from frontengine.show.pet_game.themes import floor_color, paint_sky, sky_color
 from frontengine.utils.multi_language.retranslate import translate
-from frontengine.utils.pet_game.catalog import CELL_PIXELS, art_name
+from frontengine.utils.pet_game import merchant
+from frontengine.utils.pet_game.catalog import CELL_PIXELS, NEEDS, art_name
+from frontengine.utils.pet_game.resident import Activity, Resident
+from frontengine.utils.pet_game.visitors import guest_identity
 from frontengine.utils.pet_game.world import World
 
 # Footprint heights in cells, so a bed reads lower than a desk at a glance.
@@ -24,6 +27,7 @@ HEIGHTS = {"bed": 1.3, "table": 1.6, "workstation": 1.9, "leisure": 1.4, "decora
 COLORS = {"bed": "#7c9fd6", "table": "#c99a63", "workstation": "#8fb67a", "leisure": "#d58fb8",
           "decoration": "#6fbfb3", "bath": "#8cc8e8"}
 FLOOR_HEIGHT = 16
+CART_ART = "merchant_cart"
 MIN_CELL = 20.0          # below this, furniture labels stop being readable
 MAX_CELL = 40.0
 # A character stands four cells tall: 128 px on the desktop strip at 100 %, the size a desktop
@@ -51,6 +55,12 @@ def at_home(world, zone: str) -> list:
     return [resident for resident in world.residents.values() if resident.zone == zone and resident.trip is None]
 
 
+def seen(world, zone: str) -> list:
+    """Everyone to draw: the residents at home, and a neighbour who dropped by."""
+    guest = world.guest
+    return at_home(world, zone) + ([guest] if guest is not None and guest.zone == zone else [])
+
+
 class HomeView(QWidget):
     """Overview drawing. Subclasses change the backdrop and where residents appear."""
 
@@ -68,6 +78,7 @@ class HomeView(QWidget):
     piece_hovered = Signal(str, int)
     piece_dropped = Signal(str, int)
     resident_selected = Signal(str)
+    merchant_selected = Signal()
     furniture_selected = Signal(str)
     cell_clicked = Signal(int)
 
@@ -190,7 +201,8 @@ class HomeView(QWidget):
             self._paint_piece(painter, piece, definition)
         if self.preview is not None:
             self._paint_preview(painter)
-        for resident in at_home(self.world, self.zone):
+        self._paint_merchant(painter)
+        for resident in seen(self.world, self.zone):
             self._paint_resident(painter, resident)
         painter.end()
 
@@ -438,6 +450,35 @@ class HomeView(QWidget):
         if image is not None:
             painter.drawImage(self.plate_rect(resident), image)
 
+    def cart_rect(self) -> QRectF:
+        """Where the travelling merchant's cart stands; empty while it is not in this zone."""
+        cell = merchant.stand(self.world, self.zone) if self.world is not None else None
+        ratio = aspect(self._theme(), CART_ART) if cell is not None else None
+        if ratio is None:
+            return QRectF()
+        width = merchant.CART_CELLS * self.cell_width()
+        height = min(self._floor_y() - 24, width * ratio)
+        return QRectF(self.cell_x(cell), self._floor_y() - height, width, height)
+
+    def merchant_pet(self):
+        """The merchant beside its cart, drawn like any pet; None while it is away."""
+        cell = merchant.stand(self.world, self.zone) if self.world is not None else None
+        if cell is None:
+            return None
+        inwards = cell > self.world.zones[self.zone].entrance          # it stands on the side facing the entrance
+        beside = (cell - 1 if inwards else cell + merchant.CART_CELLS + 1) * CELL_PIXELS * 1000
+        pet = Resident(guest_identity(merchant.MERCHANT), translate("pet_home_merchant_name", "Merchant"), self.zone,
+                       beside, dict.fromkeys(NEEDS, 100), facing=-1 if inwards else 1)
+        pet.activity = Activity("idle", "", phase="using")
+        return pet
+
+    def _paint_merchant(self, painter: QPainter) -> None:
+        pet, image = self.merchant_pet(), picture(self._theme(), CART_ART)
+        if pet is None or image is None:
+            return
+        painter.drawImage(self.cart_rect(), image)
+        self._paint_resident(painter, pet)
+
     def _paint_resident(self, painter: QPainter, resident) -> None:
         self._paint_body(painter, resident)
         self._paint_plate(painter, resident)
@@ -542,6 +583,9 @@ class HomeView(QWidget):
             if self.resident_box(resident).adjusted(-3, -3, 3, 3).contains(point):
                 self.resident_selected.emit(resident.identifier)
                 return
+        if self.cart_rect().contains(point):
+            self.merchant_selected.emit()
+            return
         if self.preview is None and self._select_furniture(point):
             return
         cell = int(self.x_cell(point.x()))

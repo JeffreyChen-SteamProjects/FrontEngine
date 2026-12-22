@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from frontengine.utils.pet_companion.stats import MAX_AFFECTION
 from frontengine.utils.pet_game.catalog import LEGACY_NEEDS, NEEDS, PROFESSIONS, V2_NEEDS
 from frontengine.utils.pet_game.layout import RESIDENT_ID, MAX_ZONE_CELLS, check_local_id, checked_int
-from frontengine.utils.pet_game.schedule import TEMPLATES
+from frontengine.utils.pet_game.schedule import STEP_MS, TEMPLATES
 
 TRAITS = ("diligent", "playful", "quiet", "social", "green_thumb", "bookish", "handy")
 MAX_TRAITS = 2
@@ -24,6 +24,7 @@ PROFESSION_TRAITS = {"gardening": "green_thumb", "writing": "bookish", "crafting
 NEW_NEED_DEFAULT = 60
 FRESH_HYGIENE = 80                 # a pet arrives, or an older home loads, freshly washed
 MAX_EXPERIENCE = 10_000_000
+WALK_MILLI_PER_MS = 64             # 64 logical pixels per second
 LEVEL_STEPS = (0, 40, 120, 300, 700, 1500)
 _CONTENT_NAME = re.compile(r"[a-z][a-z0-9_]{0,47}")
 
@@ -133,6 +134,18 @@ class Resident:
                    _checked_skills(data["skills"]), _checked_traits(data["traits"]),
                    _checked_routine(data["routine"]), _checked_bool(data["parked"]),
                    trip=Trip.from_dict(data["trip"]) if "trip" in data else None)
+
+
+def step_towards(resident: Resident, target_x: int) -> bool:
+    """Walk one simulation step towards a spot, facing it; True once it stands there."""
+    distance, reach = target_x - resident.x_milli, WALK_MILLI_PER_MS * STEP_MS
+    if distance:
+        resident.facing = 1 if distance > 0 else -1
+    if abs(distance) > reach:
+        resident.x_milli += reach * resident.facing
+        return False
+    resident.x_milli = target_x
+    return True
 
 
 _bounded = checked_int

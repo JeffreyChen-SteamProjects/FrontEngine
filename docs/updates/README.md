@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261222-11 | 2026-12-22 | 寵物家園：鄰居來作客，行商帶來限定家具 | #done #pets #ui #fix | [2026-12.md](2026-12.md) |
 | U-20261222-10 | 2026-12-22 | 寵物家園：旅行，帶便當出門，帶紀念品與明信片回來 | #done #pets #ui #fix | [2026-12.md](2026-12.md) |
 | U-20261222-09 | 2026-12-22 | 寵物家園：烹飪，寵物會煮菜、吃菜，附食譜 | #done #pets #ui | [2026-12.md](2026-12.md) |
 | U-20261222-08 | 2026-12-22 | 寵物家園頁：畫面固定在上方，分頁在下方自己捲動 | #done #ui #pets | [2026-12.md](2026-12.md) |
@@ -505,7 +506,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | File | Period | Entries |
 |---|---|---:|
-| [2026-12.md](2026-12.md) | 2026-12 | 12 |
+| [2026-12.md](2026-12.md) | 2026-12 | 13 |
 | [2026-11-b.md](2026-11-b.md) | 2026-11 | 23 |
 | [2026-11.md](2026-11.md) | 2026-11 | 265 |
 | [2026-10.md](2026-10.md) | 2026-10 | 129 |

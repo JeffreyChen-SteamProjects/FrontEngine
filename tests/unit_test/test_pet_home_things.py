@@ -3,6 +3,7 @@ import pytest
 
 from frontengine.show.pet_game.furniture_art import ITEM_FOLDER, item_picture
 from frontengine.show.pet_game.home_service import HomeService
+from frontengine.ui.page.pet_game import home_pending
 from frontengine.ui.page.pet_game.home_page import PetHomePage
 from frontengine.ui.page.pet_game.home_things import RECIPE_ICONS, ROLE_KEY, ThingGrid, thing_icon, thing_pixmap
 from frontengine.user_setting.pet_profiles import PetProfiles
@@ -340,3 +341,38 @@ def test_every_destination_has_its_postcard():
     from frontengine.utils.pet_game.trips import DESTINATIONS
     assert all(postcard_picture(place) is not None for place in DESTINATIONS)
     assert postcard_picture("../items/coin") is None
+
+
+def test_the_shop_says_when_the_merchant_comes_and_lists_its_pieces_first(page):
+    from frontengine.utils.pet_game import merchant
+    from frontengine.utils.pet_game.schedule import DAY_MS, game_day
+    world = page.service.world
+    goods = [FURNITURE_PREFIX + piece.identifier for piece in merchant.goods(world)]
+    page.refresh()
+    assert str(merchant.next_day(world)) in page.shop.merchant.text()
+    assert not any(page.shop.items.select_key(name) for name in goods)
+    how = [page.collection.encyclopedia.item(row).text() for row in range(page.collection.encyclopedia.count())]
+    assert sum("from the travelling merchant" in text for text in how) == len(goods)
+    world.time_ms += (merchant.next_day(world) - game_day(world.time_ms)) * DAY_MS
+    page.refresh()
+    assert "here today" in page.shop.merchant.text()
+    listed = [page.shop.items.item(row).data(ROLE_KEY) for row in range(merchant.STOCK)]
+    assert listed == [FURNITURE_PREFIX + name for name in merchant.stock(world)]
+    assert ("The travelling merchant is here today", "pet_home_shop_section") in home_pending.pending(world)
+    world.ledger.apply("coins", "test", 2000)
+    assert page.shop.items.select_key(listed[0])
+    page.shop.buy()
+    assert merchant.stock(world)[0] in {piece.definition for piece in world.furniture.values()} \
+        or world.stored(merchant.stock(world)[0]) == 1
+    opened = []
+    page.tabs.currentChanged.connect(opened.append)
+    page.view.merchant_selected.emit()
+    assert len(opened) == 1
+
+
+def test_a_visit_is_told_in_the_inbox(page):
+    page._on_events([{"kind": "guest_left", "resident": "f" * 32, "name": "Pip", "item": "flower", "count": 2,
+                      "time": 0}, {"kind": "merchant_arrived", "time": 0}])
+    lines = [page.inbox.list.item(row).text() for row in range(page.inbox.list.count())]
+    assert "Pip dropped by and left a gift: 2 × Flowers" in lines
+    assert "The travelling merchant is here until midnight" in lines

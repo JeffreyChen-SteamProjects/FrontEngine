@@ -16,7 +16,7 @@ from frontengine.show.pet_game.captions import place_label
 from frontengine.ui.page.pet_game.goals_panel import ALBUM_FOLDER
 from frontengine.ui.page.pet_game.home_things import POSTCARD, ThingGrid, postcard_icon, thing_icon
 from frontengine.utils.multi_language.retranslate import translate, tr
-from frontengine.utils.pet_game import goals
+from frontengine.utils.pet_game import goals, merchant
 from frontengine.utils.pet_game.catalog import FURNITURE_PREFIX
 from frontengine.utils.pet_game.trips import DESTINATIONS
 
@@ -39,6 +39,8 @@ def how_to_get(world, definition) -> str:
         return translate("pet_home_starter_piece", "comes with every home")
     if any(FURNITURE_PREFIX + definition.identifier in recipe.outputs for recipe in world.catalog.recipes.values()):
         return translate("pet_home_made_at_station", "made at a workstation")
+    if merchant.refusal(world, definition) is not None:
+        return translate("pet_home_from_merchant", "from the travelling merchant")
     if not goals.unlocked(world, definition.unlock_level):
         return translate("pet_home_unlock_level", "home level {level}").format(level=definition.unlock_level)
     return translate("pet_home_price_short", "{price} coins").format(price=world.coin_amount(definition.price))

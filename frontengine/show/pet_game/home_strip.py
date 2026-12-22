@@ -23,7 +23,7 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QToolButton, Q
 from frontengine.show.pet_game.captions import card_text, dispatch_text, item_label, place_label, result_text
 from frontengine.show.pet_game.home_outing import OutingPet, windows_platforms
 from frontengine.show.pet_game.home_service import HomeService
-from frontengine.show.pet_game.home_view import HomeView, at_home
+from frontengine.show.pet_game.home_view import HomeView, at_home, seen
 from frontengine.show.pet_game.strip_weather import StripWeather
 from frontengine.show.pet_game.themes import NIGHT_TINT, floor_color, glyph, night_shade
 from frontengine.utils.multi_language.retranslate import tr, translate
@@ -250,8 +250,8 @@ class HomeStrip(HomeView):
         world = self.service.world
         if world is None:
             return
-        self._before = self._after or {key: r.x_milli for key, r in world.residents.items()}
-        self._after = {key: resident.x_milli for key, resident in world.residents.items()}
+        now = {pet.identifier: pet.x_milli for pet in (*world.residents.values(), world.guest) if pet is not None}
+        self._before, self._after = self._after or now, now
         self._stepped_at = self._clock()
         text = "⌂ " + glyph(world.home, world.time_ms)
         if self.button.text() != text:
@@ -340,7 +340,7 @@ class HomeStrip(HomeView):
         self.note_events(events)
         for event in events:
             text = bubble_text(event)
-            if text and event.get("resident") in self.service.world.residents:
+            if text and event.get("resident") in {pet.identifier for pet in seen(self.service.world, self.zone)}:
                 self.bubbles[event["resident"]] = (text, self._clock() + BUBBLE_SECONDS)
 
     def bubble_rect(self, resident) -> QRectF | None:
@@ -361,7 +361,7 @@ class HomeStrip(HomeView):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         self._paint_dusk(painter)
-        for resident in at_home(self.service.world, self.zone):
+        for resident in seen(self.service.world, self.zone):
             rect = self.bubble_rect(resident)
             if rect is not None:
                 painter.setPen(QPen(QColor(60, 60, 60), 1))
@@ -402,7 +402,11 @@ class HomeStrip(HomeView):
         for piece, definition in world.in_zone(self.zone):
             region = region.united(self.piece_rect(piece, definition).toAlignedRect())
         reach = CELL_PIXELS            # covers the step a resident may take before the next mask
-        for resident in at_home(world, self.zone):
+        pet = self.merchant_pet()
+        if pet is not None:
+            region = region.united(self.cart_rect().united(self.resident_box(pet)).united(
+                self.caption_rect(pet)).toAlignedRect())
+        for resident in seen(world, self.zone):
             if not self.is_out(resident.identifier):
                 box = self.caption_rect(resident).united(self.resident_box(resident))
                 bubble = self.bubble_rect(resident)
@@ -655,6 +659,8 @@ class HomeStrip(HomeView):
             self._context_menu(resident, self._piece_at(point), event.globalPosition().toPoint())
         elif event.button() == Qt.MouseButton.LeftButton and resident is not None:
             self._press = (resident, point)
+        elif event.button() == Qt.MouseButton.LeftButton and not self.arranging and self.cart_rect().contains(point):
+            self.action_requested.emit("tab", "pet_home_shop_section")
         elif event.button() == Qt.MouseButton.LeftButton and self.arranging:
             if not self._press_piece(point):
                 self.cell_clicked.emit(int(self.x_cell(point.x())))
@@ -922,7 +928,7 @@ def bubble_text(event: dict) -> str:
     kind = event.get("kind")
     if kind == "activity" and event.get("activity") not in ("idle", "wander"):
         return translate("pet_home_activity_" + event["activity"], event["activity"])
-    if kind == "greeted":
+    if kind in ("greeted", "guest_greeted"):
         return translate("pet_home_bubble_hello", "Hi!")
     if kind == "tagged":
         return translate("pet_home_bubble_tag", "Tag!")

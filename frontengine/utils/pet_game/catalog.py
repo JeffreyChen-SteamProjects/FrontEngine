@@ -46,6 +46,7 @@ class FurnitureDefinition:
     steps: bool = False              # pet stairs: anyone can climb onto a raised piece next to it
     art: str = ""                    # picture name in each theme folder; empty means the identifier
     poses: tuple[str, ...] = ()      # poses wanted from a character using it, best first; () means by activity
+    merchant: bool = False           # only the travelling merchant sells it, see merchant.stock
 
 
 @dataclass(frozen=True)
@@ -390,6 +391,22 @@ def _furniture() -> list[FurnitureDefinition]:
                             (1,), "work", price=210, sell_back=105, comfort=2, profession="cooking", unlock_level=3),
         FurnitureDefinition("vegetable_patch", "pet_game_vegetable_patch", "Vegetable patch", "workstation", 3, True,
                             (1,), "work", price=130, sell_back=65, comfort=1, profession="gardening"),
+        # From the travelling merchant's cart, three at a time in this order.
+        FurnitureDefinition("gramophone", "pet_game_gramophone", "Gramophone", "leisure", 1, True, (0,), "relax",
+                            {"mood": 14, "social": 4}, price=180, sell_back=90, comfort=2, use_ms=(40000, 60000),
+                            poses=("music", "sit"), merchant=True),
+        FurnitureDefinition("bonsai", "pet_game_bonsai", "Bonsai", "decoration", 1, False, price=110, sell_back=55,
+                            comfort=4, merchant=True),
+        FurnitureDefinition("koi_pond", "pet_game_koi_pond", "Koi pond", "leisure", 3, True, (0, 2), "relax",
+                            {"mood": 12, "comfort": 16}, price=260, sell_back=130, comfort=4, use_ms=(40000, 60000),
+                            poses=("watch", "sit"), merchant=True),
+        FurnitureDefinition("paper_lantern", "pet_game_paper_lantern", "Paper lantern", "decoration", 1, False,
+                            price=80, sell_back=40, comfort=3, merchant=True),
+        FurnitureDefinition("treasure_chest", "pet_game_treasure_chest", "Treasure chest", "leisure", 2, True, (0,),
+                            "play", {"mood": 20, "energy": -4}, price=150, sell_back=75, comfort=2,
+                            use_ms=(30000, 45000), merchant=True),
+        FurnitureDefinition("wind_chime", "pet_game_wind_chime", "Wind chime", "decoration", 1, False, price=70,
+                            sell_back=35, comfort=3, merchant=True),
     ]
 
 

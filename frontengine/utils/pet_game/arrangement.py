@@ -12,6 +12,7 @@ from collections import Counter
 from copy import deepcopy
 from typing import TYPE_CHECKING
 
+from frontengine.utils.pet_game import merchant
 from frontengine.utils.pet_game.goals import unlocked
 from frontengine.utils.pet_game.layout import MAX_FURNITURE
 
@@ -153,7 +154,8 @@ def plan(world: World, zone: str, pieces) -> tuple[dict[str, int], int, dict[str
     cost, unavailable = 0, {}
     for name, count in missing.items():
         definition = world.catalog.furniture.get(name)
-        if definition is None or definition.essential or not unlocked(world, definition.unlock_level):
+        if (definition is None or definition.essential or not unlocked(world, definition.unlock_level)
+                or merchant.refusal(world, definition) is not None):
             unavailable[name] = count
         else:
             cost += definition.price * count

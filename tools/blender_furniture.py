@@ -765,12 +765,14 @@ def gramophone(p: Palette) -> None:
             box((0.08, 0.08, 0.72), (x, y, 0.36), p["wood"], bevel=0.0)
     cylinder(0.34, 0.05, (0.5, -0.02, 1.24), p["metal"])
     cylinder(0.1, 0.06, (0.5, -0.02, 1.26), p["accent"], bevel=0.0)
-    cylinder(0.035, 0.7, (0.78, 0.2, 1.5), p["accent_2"], rotation=(0, math.radians(18), 0), bevel=0.0)
-    horn = cone(0.5, 0.06, 0.8, (0.5, -0.12, 2.0), p["accent_2"], rotation=(math.radians(-62), 0, math.radians(-20)))
+    cylinder(0.05, 0.7, (0.8, 0.2, 1.5), p["accent_2"], rotation=(0, math.radians(-18), 0), bevel=0.0)
+    turn = (math.radians(-118), 0, math.radians(-20))              # the mouth looks at the camera, a little up
+    mouth = (-0.3, -0.83, 0.47)
+    horn = cone(0.56, 0.06, 0.8, (0.5, -0.12, 2.0), p["accent_2"], rotation=turn)
     horn.name = "horn"
-    for radius, depth, role in ((0.5, 0.0, "accent"), (0.42, 0.03, "accent_2"), (0.16, 0.05, "dark_wood")):
-        cylinder(radius, 0.03, (0.5 - 0.13 - depth * 0.3, -0.12 - 0.34 - depth, 2.0 - 0.19 - depth * 0.4), p[role],
-                 rotation=(math.radians(-62), 0, math.radians(-20)), bevel=0.0)
+    for radius, reach, role in ((0.56, 0.41, "accent"), (0.46, 0.44, "accent_2"), (0.17, 0.47, "dark_wood")):
+        place = tuple(centre + part * reach for centre, part in zip((0.5, -0.12, 2.0), mouth))
+        cylinder(radius, 0.03, place, p[role], rotation=turn, bevel=0.0)
 
 
 def bonsai(p: Palette) -> None:
@@ -844,6 +846,33 @@ def wind_chime(p: Palette) -> None:
     box((0.24, 0.025, 0.1), (0.62, 0, 0.98), p["accent"], bevel=0.0, rotation=(0, math.radians(6), 0))
 
 
+def merchant_cart(p: Palette) -> None:
+    """The travelling merchant's cart: a striped awning, a counter with goods and two wheels."""
+    box((2.7, 1.0, 0.7), (1.5, 0, 0.95), p["wood"], bevel=0.04)
+    box((2.9, 1.16, 0.1), (1.5, 0, 1.34), p["dark_wood"], bevel=0.02)
+    for x in (0.75, 1.5, 2.25):
+        box((0.05, 0.04, 0.56), (x, -0.5, 0.95), p["dark_wood"], bevel=0.0)
+    for x in (0.62, 2.38):
+        turn = (math.radians(90), 0, 0)
+        torus(0.4, 0.07, (x, -0.6, 0.44), p["dark_wood"], rotation=turn)
+        cylinder(0.09, 0.14, (x, -0.6, 0.44), p["metal"], rotation=turn, bevel=0.0)
+        for angle in (0, 60, 120):
+            box((0.72, 0.04, 0.05), (x, -0.6, 0.44), p["wood"], bevel=0.0, rotation=(0, math.radians(angle), 0))
+    for x in (0.2, 2.8):
+        cylinder(0.05, 1.4, (x, 0.3, 2.0), p["dark_wood"], bevel=0.0)
+    for index in range(6):
+        box((0.52, 1.3, 0.08), (0.2 + 0.52 * index, -0.08, 2.74), p["accent" if index % 2 == 0 else "paper"], bevel=0.0,
+            rotation=(math.radians(18), 0, 0))
+        cylinder(0.26, 0.06, (0.2 + 0.52 * index, -0.72, 2.5), p["accent" if index % 2 == 0 else "paper"],
+                 rotation=(math.radians(90), 0, 0), bevel=0.0)
+    cylinder(0.17, 0.34, (0.6, -0.1, 1.56), p["accent_2"], bevel=0.04)
+    sphere(0.16, (1.05, -0.2, 1.52), p["water"])
+    box((0.42, 0.36, 0.28), (1.55, -0.12, 1.53), p["paper"], bevel=0.03)
+    box((0.44, 0.08, 0.3), (1.55, -0.12, 1.53), p["accent"], bevel=0.0)
+    cone(0.18, 0.04, 0.4, (2.05, -0.1, 1.58), p["leaf"])
+    sphere(0.13, (2.42, -0.22, 1.5), p["accent"])
+
+
 PIECES = {"bed_basic": (4, bed_basic), "bed_cozy": (4, bed_cozy), "table_basic": (4, table_basic),
           "desk_basic": (3, desk_basic), "plant_pot": (1, plant_pot), "wall_lamp": (1, wall_lamp),
           "toy_box": (2, toy_box), "armchair": (2, armchair), "stool": (1, stool), "planter": (2, planter),
@@ -864,6 +893,7 @@ PIECES.update({"floor_lamp": (1, floor_lamp), "hanging_plants": (2, hanging_plan
                "telescope": (1, telescope), "shower": (1, shower)})
 PIECES.update({"stove": (2, stove), "kitchen_counter": (3, kitchen_counter),
                "vegetable_patch": (3, vegetable_patch)})
+PIECES.update({"merchant_cart": (3, merchant_cart)})
 PIECES.update({"gramophone": (1, gramophone), "bonsai": (1, bonsai), "koi_pond": (3, koi_pond),
                "paper_lantern": (1, paper_lantern), "treasure_chest": (2, treasure_chest),
                "wind_chime": (1, wind_chime)})

@@ -78,6 +78,16 @@ Reisen
 * Der Park ist von Anfang an offen; vier weitere Orte kommen mit der Stufe des Zuhauses dazu.
 * *Vorzeitig zurückrufen* holt das Tier sofort samt Proviant heim, aber ohne Andenken.
 
+Besuch
+======
+
+Etwa jeden zweiten Tag schaut ein Nachbar vorbei. Er begrüßt die Tiere, die zu Hause sind, sieht sich eine Weile um und lässt ein
+kleines Geschenk im *Rucksack* zurück. Jeder vierte Besuch desselben Nachbarn bringt etwas Besseres.
+
+Jeden vierten Tag stellt der fahrende Händler seinen Karren bis Mitternacht im Zuhause ab. Er verkauft Möbel, die es im Laden nie gibt,
+jeweils drei Stück. Klicken Sie auf den Karren oder öffnen Sie die Registerkarte *Laden*: Seine Möbel stehen vorn. Was Sie verpassen,
+kommt wieder, und im *Laden* steht immer, an welchem Tag der Händler das nächste Mal da ist.
+
 Modus
 =====
 

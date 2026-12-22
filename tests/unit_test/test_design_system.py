@@ -199,3 +199,36 @@ def test_a_scheduled_theme_shows_without_replacing_the_users_choice(window):
     assert window.palette().color(QPalette.ColorRole.Window).name().lower() == DARK["window"].lower()
     window._apply_theme("system")
     assert window.active_theme() == "system"
+
+
+def test_the_ink_font_keeps_its_descenders():
+    """The bundled font draws "g" and "y" lower than the height it reports; labels leave room for them."""
+    from PySide6.QtGui import QColor, QPainter, QPixmap
+    from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
+    page = QWidget()
+    app_style.mark_ink(page)
+    column = QVBoxLayout(page)
+    label = QLabel("gypqj")
+    label.setWordWrap(True)
+    column.addWidget(label)
+    column.addStretch()
+    page.setStyleSheet(app_style.build_stylesheet("light"))
+    page.resize(300, 200)
+    page.show()
+    try:
+        whole = QPixmap(300, 80)
+        whole.fill(QColor("white"))
+        painter = QPainter(whole)
+        painter.setFont(label.font())
+        painter.drawText(4, 40, label.text())
+        painter.end()
+
+        def inked(pixmap) -> int:
+            image = pixmap.toImage()
+            return sum(any(image.pixelColor(x, y).lightness() < 128 for x in range(image.width()))
+                       for y in range(image.height()))
+        assert inked(label.grab()) >= inked(whole)
+        assert label.indent() == 0                  # and the text still starts at the label's edge
+    finally:
+        page.close()
+        page.deleteLater()

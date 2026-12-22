@@ -74,6 +74,16 @@ Open *Trips* on the *Residents* tab, or right-click a pet on the desktop and cho
 * The park is open from the start; four more places open as the home level rises.
 * *Call home early* brings the pet back at once with its lunch, but without a souvenir.
 
+Visitors
+========
+
+About every other day a neighbour drops by. It greets the pets that are at home, looks around for a while and leaves a small gift in
+the *Backpack*. Every fourth visit of the same neighbour brings something better.
+
+Every fourth day the travelling merchant parks its cart in the home until midnight. It sells furniture the shop never has, three pieces
+at a time. Click the cart, or open the *Shop* tab: its pieces come first. What you miss comes round again, and the *Shop* tab always
+says on which day the merchant is next here.
+
 Mode
 ====
 

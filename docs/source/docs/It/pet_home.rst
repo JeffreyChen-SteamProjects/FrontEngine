@@ -75,6 +75,16 @@ Aprite *Viaggi* nella scheda *Abitanti*, oppure fate clic destro su un animale s
 * Il parco è aperto da subito; altri quattro luoghi si aprono con il livello della casa.
 * *Richiama a casa* fa tornare subito l'animale con il suo pranzo, ma senza ricordo.
 
+Visite
+======
+
+Circa un giorno sì e uno no passa un vicino. Saluta gli animali che sono in casa, fa un giro e lascia un piccolo regalo nello
+*zaino*. Ogni quarta visita dello stesso vicino porta qualcosa di meglio.
+
+Ogni quattro giorni il mercante ambulante parcheggia il carretto in casa fino a mezzanotte. Vende mobili che il negozio non ha mai, tre
+alla volta. Fate clic sul carretto o aprite la scheda *Negozio*: i suoi mobili sono i primi. Quello che perdete tornerà, e la scheda
+*Negozio* dice sempre in quale giorno il mercante ripassa.
+
 Modalità
 ========
 

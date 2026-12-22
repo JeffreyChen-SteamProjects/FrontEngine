@@ -7,6 +7,7 @@ from PySide6.QtTest import QTest
 
 from frontengine.show.pet.asset_library import PetAssetLibrary
 from frontengine.show.pet.wardrobe import WardrobeDraft, asset_reference
+from frontengine.show.pet_game import resident_art
 from frontengine.show.pet_game.home_service import HomeService
 from frontengine.show.pet_game.home_view import SPRITE_CELLS, HomeView
 from frontengine.show.pet_game.resident_art import ResidentArt, fallback_character, semantic_action
@@ -58,8 +59,9 @@ def test_activities_map_onto_character_actions(kind, phase, action):
     assert semantic_action(Resident()) == action
 
 
-def test_pets_without_a_character_appear_as_a_built_in_stand_in(home):
+def test_pets_without_a_character_appear_as_a_built_in_stand_in(home, monkeypatch):
     service, art, _library, _asset, identifier = home
+    monkeypatch.setattr(resident_art, "_STAND_INS", {})          # none built yet, whatever ran before
     assert art.renderer(identifier) is None                      # loading in the background
     changed = []
     art.changed.connect(lambda: changed.append(True))

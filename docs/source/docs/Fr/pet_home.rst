@@ -77,6 +77,16 @@ Ouvrez *Voyages* dans l'onglet *Habitants*, ou faites un clic droit sur un anima
 * Le parc est ouvert dès le début ; quatre autres lieux s'ouvrent avec le niveau de la maison.
 * *Rappeler à la maison* fait rentrer l'animal tout de suite avec son panier-repas, mais sans souvenir.
 
+Visiteurs
+=========
+
+Environ un jour sur deux, un voisin passe. Il salue les animaux qui sont à la maison, fait un tour et laisse un petit cadeau dans le
+*sac à dos*. Une visite sur quatre du même voisin apporte quelque chose de mieux.
+
+Tous les quatre jours, le marchand ambulant gare sa charrette dans la maison jusqu'à minuit. Il vend des meubles que la boutique n'a
+jamais, trois à la fois. Cliquez sur la charrette ou ouvrez l'onglet *Boutique* : ses meubles sont en tête. Ce que vous manquez
+reviendra, et l'onglet *Boutique* indique toujours le jour de son prochain passage.
+
 Mode
 ====
 

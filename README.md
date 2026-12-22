@@ -89,7 +89,8 @@ Looking for something? Press `Ctrl+K` and type what you want to do.
   screen and sits on your windows. Feed it, pet it, throw it a ball, dress it from a wardrobe of 43 pieces. It
   remembers you, and grows closer to you over time.
 - **[Pet home](https://frontengine.readthedocs.io/en/latest/docs/Eng/pet_home.html)**: a small house where your pets live by themselves. They sleep, eat, cook, play, make friends
-  and work for coins. You furnish the rooms, fill orders, send them on trips, and watch the seasons pass. The home can also stand along the
+  and work for coins. You furnish the rooms, fill orders, send them on trips, welcome
+  visitors, and watch the seasons pass. The home can also stand along the
   bottom of your desktop.
 
 ### Work with more comfort

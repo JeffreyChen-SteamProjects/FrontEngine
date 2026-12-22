@@ -571,6 +571,7 @@ class PetHomePage(SettingPage):
         self.service.running_changed.connect(lambda _running: self._refresh_status())
         self.service.running_changed.connect(lambda _running: self.update_ambience())
         self.view.resident_selected.connect(self.select_resident)
+        self.view.merchant_selected.connect(lambda: self._select_home_tab("pet_home_shop_section"))
         self.view.furniture_selected.connect(self.select_furniture)
         self.view.cell_clicked.connect(self.layout_panel.cell_clicked)
         self.view.piece_hovered.connect(self.layout_panel.drag_hover)
@@ -957,7 +958,8 @@ class PetHomePage(SettingPage):
         self.inbox.on_events(events, self.service.world)
         kinds = {event["kind"] for event in events}
         if kinds & {"settled", "placed", "arrived", "settle_failed", "life_event", "wish_granted",
-                    "goal_claimed", "commission_done", "commissions_refreshed", "bought", "routine_set"}:
+                    "goal_claimed", "commission_done", "commissions_refreshed", "bought", "routine_set",
+                    "trip_returned", "guest_arrived", "guest_left", "merchant_arrived"}:
             self.refresh()
 
     def _on_save_failed(self, error: str) -> None:
@@ -1012,6 +1014,8 @@ class PetHomePage(SettingPage):
     def refresh_live(self) -> None:
         """Cheap per-tick update of the numbers and the drawing."""
         self._refresh_status()
+        if self.service.world is not None:
+            self.art.expect_callers(self.service.world)
         self.residents.refresh_live()
         self.trips.refresh_live()
         self.work.refresh_live()
