@@ -134,10 +134,10 @@ results = []
 
 
 def overlays():
-    # Speech bubbles and home pets out for a walk are windows that come and go by themselves;
-    # counting them made unrelated steps flaky.
-    return [w for w in app.topLevelWidgets()
-            if w.isVisible() and w is not window and type(w).__name__ not in ('SpeechBubble', 'OutingPet')]
+    # Speech bubbles, home pets out for a walk and the home's weather are windows that come and go
+    # by themselves; counting them made unrelated steps flaky.
+    return [w for w in app.topLevelWidgets() if w.isVisible() and w is not window
+            and type(w).__name__ not in ('SpeechBubble', 'OutingPet', 'StripWeather')]
 
 
 def screenshot(name):
@@ -245,8 +245,7 @@ def pet_home_setup():
     page.create_home()                      # the starter kit is set out by itself
     page.residents.new_pet()                # and the pet takes up work by itself in work hours
     world = page.service.world
-    resident = next(iter(world.residents.values()))
-    home_start.update(time=world.time_ms, x=resident.x_milli)
+    home_start.update(time=world.time_ms, places={key: pet.x_milli for key, pet in world.residents.items()})
     assert page.service.running, 'home did not start'
     return {'furniture': len(world.furniture), 'tasks': len(world.tasks), 'coins': world.ledger.coins}
 
@@ -282,7 +281,9 @@ def pet_home_running():
     resident = next(iter(world.residents.values()))
     task = next(iter(world.tasks.values()), None)
     assert world.time_ms > home_start['time'], 'home time did not advance'
-    assert resident.x_milli != home_start['x'], 'resident never moved'
+    # A pet may rest a while before it first sets off: wait for any of them instead of looking once.
+    wait_until(lambda: any(pet.x_milli != home_start['places'].get(key, pet.x_milli)
+                           for key, pet in world.residents.items()), 'no resident ever moved', 60000)
     return {'elapsed_ms': world.time_ms - home_start['time'], 'activity': resident.activity and resident.activity.kind,
             'progress_ms': task and task.progress_ms, 'status': page.status.text()}
 

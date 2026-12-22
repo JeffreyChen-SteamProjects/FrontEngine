@@ -32,22 +32,28 @@ def activity_text(resident: Resident, world: World | None = None) -> str:
     elif resident.parked:
         text = result_text("parked")
     else:
-        activity = resident.activity
-        kind = activity.kind if activity is not None else "idle"
-        text = translate("pet_home_activity_" + kind, kind)
-        if activity is not None and activity.dish is not None and world is not None:
-            text = translate("pet_home_eating_dish", "Eating: {dish}").format(dish=item_label(world, activity.dish))
-        if activity is not None and activity.reason:
-            reason = translate("pet_home_reason_" + activity.reason, activity.reason)
-            text = translate("pet_home_activity_line", "{activity} ({reason})").format(
-                activity=text, reason=reason)
-        left = time_left_ms(world, resident) if world is not None else None
-        if left:
-            text += " · " + translate("pet_home_time_left", "about {minutes} min left").format(
-                minutes=max(1, round(left / 60000)))
+        text = _doing_text(resident, world)
     if resident.last_refusal:
         text += "\n" + translate("pet_home_refused", "Declined: {reason}").format(
             reason=result_text(resident.last_refusal))
+    return text
+
+
+def _doing_text(resident: Resident, world: World | None) -> str:
+    """What a pet at home is doing, why, and for how much longer."""
+    activity = resident.activity
+    if activity is None:
+        return translate("pet_home_activity_idle", "idle")
+    text = translate("pet_home_activity_" + activity.kind, activity.kind)
+    if activity.dish is not None and world is not None:
+        text = translate("pet_home_eating_dish", "Eating: {dish}").format(dish=item_label(world, activity.dish))
+    if activity.reason:
+        text = translate("pet_home_activity_line", "{activity} ({reason})").format(
+            activity=text, reason=translate("pet_home_reason_" + activity.reason, activity.reason))
+    left = time_left_ms(world, resident) if world is not None else None
+    if left:
+        text += " · " + translate("pet_home_time_left", "about {minutes} min left").format(
+            minutes=max(1, round(left / 60000)))
     return text
 
 

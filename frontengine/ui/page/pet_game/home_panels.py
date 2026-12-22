@@ -350,15 +350,19 @@ class LayoutPanel:
         for name, definition in sorted(world.catalog.themes.items()):
             self.theme.addItem(definition.name, name)
         self.theme.setCurrentIndex(self.theme.findData(theme))
+        look = world.zones[zone].decor() if zone else {}
         for surface, combo in self.patterns.items():
-            combo.clear()
-            combo.addItem(translate("pet_home_pattern_none", "Same as the theme"), None)
-            for name, pattern in world.catalog.patterns.items():
-                if pattern.surface == surface:
-                    label = translate(pattern.label_key, pattern.fallback) if pattern.label_key else pattern.fallback
-                    combo.addItem(swatch(pattern), label, name)
-            chosen = getattr(world.zones[zone], surface) if zone else None
-            combo.setCurrentIndex(max(0, combo.findData(chosen)) if chosen is not None else 0)
+            self._fill_patterns(combo, [(name, pattern) for name, pattern in world.catalog.patterns.items()
+                                        if pattern.surface == surface], look.get(surface))
+
+    @staticmethod
+    def _fill_patterns(combo, patterns: list, chosen: str | None) -> None:
+        combo.clear()
+        combo.addItem(translate("pet_home_pattern_none", "Same as the theme"), None)
+        for name, pattern in patterns:
+            label = translate(pattern.label_key, pattern.fallback) if pattern.label_key else pattern.fallback
+            combo.addItem(swatch(pattern), label, name)
+        combo.setCurrentIndex(max(0, combo.findData(chosen)) if chosen is not None else 0)
 
     def _refresh_zones(self) -> None:
         self.area_tag.blockSignals(True)
@@ -746,27 +750,40 @@ class ShopPanel:
 
     def refresh_lists(self) -> None:
         world, zone = self.page.service.world, self.page.zone
-        theme = world.zones[zone].theme if world is not None and zone else "warm_home"
-        self.merchant.setVisible(world is not None and not world.sandbox)
-        self.merchant.setText(merchant_text(world) if world is not None else "")
-        things = self._from_the_cart(world, theme) if world is not None else []
-        for definition in (world.catalog.furniture.values() if world else ()):
-            if not definition.essential and (world.sandbox or not definition.merchant):
-                name = translate(definition.label_key, definition.fallback)
-                if goals.unlocked(world, definition.unlock_level):
-                    text = translate("pet_home_price", "{name} — {price} coins").format(
-                        name=name, price=world.coin_amount(definition.price))
-                else:
-                    text = name + " — " + translate("pet_home_unlock_level", "home level {level}").format(
-                        level=definition.unlock_level)
-                things.append((FURNITURE_PREFIX + definition.identifier,
-                               thing_icon(FURNITURE_PREFIX + definition.identifier, theme), text))
-        for item in (world.catalog.items.values() if world else ()):
-            if item.buy_price:
-                things.append((item.identifier, thing_icon(item.identifier),
-                               translate("pet_home_price", "{name} — {price} coins").format(
-                                   name=translate(item.label_key, item.fallback), price=world.coin_amount(item.buy_price))))
-        self.items.set_things(things)
+        if world is None:
+            self.merchant.hide()
+            self.items.set_things([])
+            return
+        theme = world.zones[zone].theme if zone else "warm_home"
+        self.merchant.setVisible(not world.sandbox)
+        self.merchant.setText(merchant_text(world))
+        self.items.set_things([*self._from_the_cart(world, theme), *self._furniture(world, theme),
+                               *self._goods(world)])
+
+    @staticmethod
+    def _furniture(world, theme: str) -> list:
+        """What the shop always sells, with the price or the home level a piece still needs."""
+        things = []
+        for definition in world.catalog.furniture.values():
+            if definition.essential or (definition.merchant and not world.sandbox):
+                continue
+            name = translate(definition.label_key, definition.fallback)
+            if goals.unlocked(world, definition.unlock_level):
+                text = translate("pet_home_price", "{name} — {price} coins").format(
+                    name=name, price=world.coin_amount(definition.price))
+            else:
+                text = name + " — " + translate("pet_home_unlock_level", "home level {level}").format(
+                    level=definition.unlock_level)
+            key = FURNITURE_PREFIX + definition.identifier
+            things.append((key, thing_icon(key, theme), text))
+        return things
+
+    @staticmethod
+    def _goods(world) -> list:
+        return [(item.identifier, thing_icon(item.identifier),
+                 translate("pet_home_price", "{name} — {price} coins").format(
+                     name=translate(item.label_key, item.fallback), price=world.coin_amount(item.buy_price)))
+                for item in world.catalog.items.values() if item.buy_price]
 
     @staticmethod
     def _from_the_cart(world, theme: str) -> list:

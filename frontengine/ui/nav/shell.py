@@ -323,7 +323,8 @@ class OverlayStatusBar(QWidget):
         colors = palette_for(_tone(self))
         self.lamp.setPixmap(_lamp(colors["accent"] if self.visible_count else colors["faint"]))
         summary, count = self._summary(), self.visible_count or self.hidden_count
-        self.text.setText((str(count) if count else "") if self._compact else summary)
+        number = str(count) if count else ""
+        self.text.setText(number if self._compact else summary)
         self.setToolTip(summary if self._compact else "")
         self.setAccessibleName(summary)
         hides = bool(self.visible_count or not self.hidden_count)

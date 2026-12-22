@@ -286,8 +286,9 @@ def show_macos_capabilities(ui) -> None:
                  'microphone', 'midi', 'media_keys', 'global_hotkey', 'foreign_opacity',
                  'foreign_topmost', 'spaces', 'capture_exclusion'):
         capability = backend.capability(name)
-        status = ('available' if capability.available else
-                  'unavailable' if capability.supported else 'unsupported')
+        status = 'unavailable' if capability.supported else 'unsupported'
+        if capability.available:
+            status = 'available'
         lines.append(f"{translate('macos_' + name, name)}: {translate('macos_status_' + status, status)}"
                      + (f"\n  {capability.reason}" if capability.reason else ''))
     QMessageBox.information(ui, translate('macos_permissions', 'macOS permissions and capabilities'), '\n'.join(lines))

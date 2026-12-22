@@ -14,7 +14,7 @@ REFRESH_MS = 500             # overlays also go away by hotkey, from the Control
 
 def alive(overlays) -> list[QWidget]:
     """Those of a page's list that Qt has not deleted yet."""
-    return [widget for widget in list(overlays) if isValid(widget)]
+    return [widget for widget in overlays if isValid(widget)]
 
 
 def close_all(overlays: list) -> None:

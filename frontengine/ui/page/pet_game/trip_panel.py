@@ -82,7 +82,8 @@ class TripPanel:
         travelling = resident is not None and resident.trip is not None
         self.hint.setText(self._hint(world, resident))
         self.details.setVisible(place is not None)
-        self.details.setText(place_details(world, None if travelling else resident, place) if place is not None else "")
+        traveller = None if travelling else resident
+        self.details.setText(place_details(world, traveller, place) if place is not None else "")
         self.send_button.setEnabled(place is not None and resident is not None and not travelling)
         self.send_button.setVisible(not travelling)
         self.recall_button.setVisible(travelling)

@@ -1350,17 +1350,21 @@ def frame_and_render(width_cells: int, target: Path) -> None:
     bpy.ops.render.render(write_still=True)
 
 
+def _chosen(arguments: list[str], position: int, everything) -> set[str]:
+    """The comma-separated names given at ``position``; all of them when it is left out."""
+    return set(arguments[position].split(",")) if len(arguments) > position else set(everything)
+
+
 def main() -> None:
     arguments = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     if arguments and arguments[0] == "--items":           # -- --items <folder> [names]
-        render_items(Path(arguments[1]).resolve(), set(arguments[2].split(",")) if len(arguments) > 2 else set(ITEMS))
+        render_items(Path(arguments[1]).resolve(), _chosen(arguments, 2, ITEMS))
         return
     if arguments and arguments[0] == "--postcards":       # -- --postcards <folder> [names]
-        render_postcards(Path(arguments[1]).resolve(),
-                         set(arguments[2].split(",")) if len(arguments) > 2 else set(POSTCARDS))
+        render_postcards(Path(arguments[1]).resolve(), _chosen(arguments, 2, POSTCARDS))
         return
     output = Path(arguments[0] if arguments else "furniture").resolve()
-    only = set(arguments[1].split(",")) if len(arguments) > 1 else set(PIECES)
+    only = _chosen(arguments, 1, PIECES)
     for theme, colors in THEMES.items():
         for name, (width, build) in PIECES.items():
             if name not in only:

@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261222-14 | 2026-12-22 | 拆開過於複雜的函式；桌面驗收改在受支援的 Python 上確認 | #cleanup #test | [2026-12.md](2026-12.md) |
 | U-20261222-13 | 2026-12-22 | 最大化啟動時側欄不再一直收合 | #fix #ui | [2026-12.md](2026-12.md) |
 | U-20261222-12 | 2026-12-22 | 寵物家園：每一區可換壁紙與地板，家具包也能帶 | #done #pets #ui | [2026-12.md](2026-12.md) |
 | U-20261222-11 | 2026-12-22 | 寵物家園：鄰居來作客，行商帶來限定家具 | #done #pets #ui #fix | [2026-12.md](2026-12.md) |
@@ -508,7 +509,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | File | Period | Entries |
 |---|---|---:|
-| [2026-12.md](2026-12.md) | 2026-12 | 15 |
+| [2026-12.md](2026-12.md) | 2026-12 | 16 |
 | [2026-11-b.md](2026-11-b.md) | 2026-11 | 23 |
 | [2026-11.md](2026-11.md) | 2026-11 | 265 |
 | [2026-10.md](2026-10.md) | 2026-10 | 129 |
