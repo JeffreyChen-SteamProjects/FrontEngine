@@ -120,7 +120,7 @@ image_page.choose_image = lambda *a, **k: str(fixtures / 'picture.png')
 particle_page.choose_image = image_page.choose_image
 gif_page.choose_gif = lambda *a, **k: str(gif_path) if gif_path else ''
 video_page.choose_video = lambda *a, **k: str(VIDEO)
-sound_page.choose_wav_sound = lambda *a, **k: str(fixtures / 'quiet.wav')
+sound_page.choose_player_sound = lambda *a, **k: str(fixtures / 'quiet.wav')
 
 try:
     window = FrontEngineMainUI(main_app=app, debug=False, show_system_tray_ray=False)
@@ -129,14 +129,15 @@ except BaseException:
     (OUTPUT / 'result.json').write_text(json.dumps({'startup_failed': traceback.format_exc(), 'events': events},
                                                    indent=1, ensure_ascii=False), encoding='utf-8')
     raise
-window.show()
+window.startup_setting()          # as a real start does: the stylesheet, the quality tier, the window size
 results = []
 
 
 def overlays():
-    # Pet speech bubbles are their own short-lived windows; counting them made unrelated steps flaky.
-    return [w for w in app.topLevelWidgets()
-            if w.isVisible() and w is not window and type(w).__name__ != 'SpeechBubble']
+    # Speech bubbles, home pets out for a walk and the home's weather are windows that come and go
+    # by themselves; counting them made unrelated steps flaky.
+    return [w for w in app.topLevelWidgets() if w.isVisible() and w is not window
+            and type(w).__name__ not in ('SpeechBubble', 'OutingPet', 'StripWeather')]
 
 
 def screenshot(name):
@@ -244,8 +245,7 @@ def pet_home_setup():
     page.create_home()                      # the starter kit is set out by itself
     page.residents.new_pet()                # and the pet takes up work by itself in work hours
     world = page.service.world
-    resident = next(iter(world.residents.values()))
-    home_start.update(time=world.time_ms, x=resident.x_milli)
+    home_start.update(time=world.time_ms, places={key: pet.x_milli for key, pet in world.residents.items()})
     assert page.service.running, 'home did not start'
     return {'furniture': len(world.furniture), 'tasks': len(world.tasks), 'coins': world.ledger.coins}
 
@@ -281,9 +281,58 @@ def pet_home_running():
     resident = next(iter(world.residents.values()))
     task = next(iter(world.tasks.values()), None)
     assert world.time_ms > home_start['time'], 'home time did not advance'
-    assert resident.x_milli != home_start['x'], 'resident never moved'
+    # A pet may rest a while before it first sets off: wait for any of them instead of looking once.
+    wait_until(lambda: any(pet.x_milli != home_start['places'].get(key, pet.x_milli)
+                           for key, pet in world.residents.items()), 'no resident ever moved', 60000)
     return {'elapsed_ms': world.time_ms - home_start['time'], 'activity': resident.activity and resident.activity.kind,
             'progress_ms': task and task.progress_ms, 'status': page.status.text()}
+
+
+def pet_home_company():
+    """A neighbour and the travelling merchant at once, in a papered room, on the page and on the strip."""
+    from frontengine.utils.pet_game import merchant, simulation, visitors
+    from frontengine.utils.pet_game.schedule import HOUR_MS, game_day, game_hour
+    page = W.pet_home_ui
+    world = page.service.world
+
+    def both() -> bool:
+        call = visitors.expected(world.home, game_day(world.time_ms))
+        return call is not None and merchant.here(world) and game_hour(world.time_ms) == call.hour
+    while not both():
+        world.time_ms += HOUR_MS
+    for surface, pattern in (('wall', 'blue_checks'), ('floor', 'oak_planks')):
+        combo = page.layout_panel.patterns[surface]
+        combo.setCurrentIndex(combo.findData(pattern))
+        combo.activated.emit(combo.currentIndex())
+    page.service.run(lambda home: simulation.advance(home, 2 * visitors.CHECK_MS))
+    assert world.guest is not None, 'the neighbour did not come in'
+    page.tabs.select('pet_home_shop_section')
+    page.refresh()
+    wait_until(lambda: page.art.renderer(world.guest.identifier) is not None, 'the guest was never drawn')
+    screenshot('pet-home-company')
+    strip = page.strip_list[0]
+    strip.update_mask()
+    assert strip.mask().contains(strip.cart_rect().center().toPoint()), 'the cart takes no clicks'
+    strip.grab().save(str(OUTPUT / 'pet-home-strip-company.png'))
+    return {'guest': world.guest.name, 'on_the_cart': merchant.stock(world), 'decor': world.zones[page.zone].decor()}
+
+
+def pet_home_trip():
+    """Send the resident to the park with a dish, call it home, and get the dish back."""
+    from frontengine.utils.pet_game import trips
+    page = W.pet_home_ui
+    world = page.service.world
+    resident = next(iter(world.residents.values()))
+    world.ledger.apply('acceptance-soup', 'acceptance', 0, {'soup': 1})
+    resident.needs.update(energy=90, fullness=90)
+    sent = page.service.send_on_trip(resident.identifier, 'park')
+    assert sent == 'accepted', sent
+    page.refresh()
+    strip = page.strip_list[0]
+    strip.update_mask()
+    screenshot('pet-home-trip')
+    assert page.service.run(lambda home: trips.recall(home, resident.identifier)) == 'accepted'
+    return {'home_again': resident.trip is None, 'soup': world.ledger.count('soup')}
 
 
 def first_monitor(page):
@@ -294,25 +343,27 @@ def first_monitor(page):
 
 ACTIONS = [
     ('pet home: create (furnishes and works by itself)', pet_home_setup, 0),
-    ('image: choose then start', lambda: (W.image_setting_ui.choose_and_copy_file_to_cwd_image_dir_then_play(),
-                                          first_monitor(W.image_setting_ui), W.image_setting_ui.start_play_image()), 1),
-    ('gif: choose then start', lambda: (W.gif_setting_ui.choose_and_copy_file_to_cwd_gif_dir_then_play(),
-                                        first_monitor(W.gif_setting_ui), W.gif_setting_ui.start_play_gif()), 1),
+    ('image: choose then start', lambda: (W.image_setting_ui.choose_file(),
+                                          first_monitor(W.image_setting_ui), W.image_setting_ui.start()), 1),
+    ('gif: choose then start', lambda: (W.gif_setting_ui.choose_file(),
+                                        first_monitor(W.gif_setting_ui), W.gif_setting_ui.start()), 1),
     ('video (muted): choose then start', lambda: (W.video_setting_ui.volume_slider.setValue(0),
-                                                  W.video_setting_ui.choose_and_copy_file_to_cwd_video_dir_then_play(),
-                                                  first_monitor(W.video_setting_ui), W.video_setting_ui.start_play_video()), 1),
+                                                  W.video_setting_ui.choose_file(),
+                                                  first_monitor(W.video_setting_ui), W.video_setting_ui.start()), 1),
     ('web: open local page', lambda: (W.web_setting_ui.web_url_input.setText((fixtures / 'page.html').as_uri()),
-                                      first_monitor(W.web_setting_ui), W.web_setting_ui.start_open_web_with_url()), 1),
+                                      first_monitor(W.web_setting_ui), W.web_setting_ui.start()), 1),
     ('text: draw on screen', lambda: (W.text_setting_ui.line_edit.setText('FrontEngine GUI check'),
-                                      first_monitor(W.text_setting_ui), W.text_setting_ui.start_draw_text_on_screen()), 1),
+                                      first_monitor(W.text_setting_ui), W.text_setting_ui.start()), 1),
     ('sound (muted): play wav', lambda: (W.sound_player_setting_ui.volume_slider.setValue(0),
-                                         W.sound_player_setting_ui.choose_and_copy_wav_file_to_cwd_sound_dir_then_play()), 0),
-    ('particle: choose then start', lambda: (W.particle_setting_ui.choose_and_copy_file_to_cwd_image_dir_then_play(),
-                                             first_monitor(W.particle_setting_ui), W.particle_setting_ui.start_play_particle()), 1),
+                                         W.sound_player_setting_ui.choose_file()), 0),
+    ('particle: choose then start', lambda: (W.particle_setting_ui.choose_file(),
+                                             first_monitor(W.particle_setting_ui), W.particle_setting_ui.start()), 1),
     ('pet: built-in character', pet_builtin, 1),
     ('pet: is moving', pet_moved, 0),
     ('pet home: time passes and the resident works', pet_home_running, 0),
     ('pet home: the resident wears the built-in character', pet_home_dressed, 0),
+    ('pet home: a trip and back', pet_home_trip, 0),
+    ('pet home: a neighbour, the merchant and new wallpaper', pet_home_company, 0),
     ('wallpaper: choose folder and show', lambda: (W.wallpaper_setting_ui.choose_folder(),
                                                    W.wallpaper_setting_ui.toggle_wallpaper()), 1),
     ('widgets: spectrum', lambda: W.widgets_setting_ui.toggle_spectrum(), 1),

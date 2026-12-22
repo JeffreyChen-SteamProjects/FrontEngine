@@ -1,4 +1,4 @@
-"""Send a pet to make what a commission asks for.
+"""Send a pet to make what a commission asks for, or something the player asks for (``order``).
 
 A commission is handed in by itself once storage holds enough of its item. This turns
 "make it happen" into one work order: it works out how many units are still missing
@@ -19,6 +19,7 @@ from typing import TYPE_CHECKING
 from frontengine.utils.pet_game.behaviour import refusal
 from frontengine.utils.pet_game.goals import deliver, unlocked
 from frontengine.utils.pet_game.jobs import MAX_UNITS
+from frontengine.utils.pet_game.kitchen import queued
 from frontengine.utils.pet_game.resident import PROFESSION_TRAITS
 
 if TYPE_CHECKING:
@@ -46,22 +47,12 @@ def _recipe_for(world: World, item: str) -> Recipe | None:
     return min(makers, key=lambda recipe: (recipe.min_level, recipe.identifier)) if makers else None
 
 
-def _queued(world: World, item: str) -> int:
-    """How many of ``item`` the open work orders will still make."""
-    total = 0
-    for task in world.tasks.values():
-        if task.open:
-            outputs = world.catalog.recipes[task.recipe].outputs
-            total += (task.units - task.done) * outputs.get(item, 0)
-    return total
-
-
 def _has_station(world: World, resident: Resident, profession: str) -> bool:
     return any(definition.profession == profession for _piece, definition in world.in_zone(resident.zone))
 
 
 def _present(world: World, resident: Resident) -> bool:
-    return not (resident.parked or resident.away or resident.zone in world.offline_zones)
+    return resident.present and resident.zone not in world.offline_zones
 
 
 def _worker(world: World, recipe: Recipe) -> tuple[Resident | None, str | None]:
@@ -94,7 +85,7 @@ def plan(world: World, index: int) -> Dispatch:
     offer = _offer(world, index)
     if offer is None:
         return Dispatch("unknown")
-    need = offer["count"] - world.ledger.available(offer["item"]) - _queued(world, offer["item"])
+    need = offer["count"] - world.ledger.available(offer["item"]) - queued(world, offer["item"])
     if world.ledger.available(offer["item"]) >= offer["count"]:
         return Dispatch("deliverable")
     if need <= 0:
@@ -102,13 +93,15 @@ def plan(world: World, index: int) -> Dispatch:
     recipe = _recipe_for(world, offer["item"])
     if recipe is None:
         return Dispatch("no_recipe")
+    return _plan_recipe(world, recipe, min(MAX_UNITS, -(-need // recipe.outputs[offer["item"]])))
+
+
+def _plan_recipe(world: World, recipe: Recipe, units: int) -> Dispatch:
     if not unlocked(world, recipe.unlock_level):
         return Dispatch("locked", recipe=recipe.identifier)
     worker, reason = _worker(world, recipe)
     if worker is None:
         return Dispatch(reason, recipe=recipe.identifier)
-    per_unit = recipe.outputs[offer["item"]]
-    units = min(MAX_UNITS, -(-need // per_unit))
     missing = _shortfall(world, recipe, units)
     if missing:
         return Dispatch("missing_materials", worker.identifier, recipe.identifier, units, missing)
@@ -121,6 +114,18 @@ def dispatch(world: World, index: int) -> Dispatch:
     if planned.result == "deliverable":
         delivered = deliver(world, index)
         return Dispatch("delivered" if delivered in ("accepted", "duplicate") else delivered)
+    return _send(world, planned)
+
+
+def order(world: World, recipe: str, units: int = 1) -> Dispatch:
+    """Ask for something by its recipe, a dish from the cookbook for example, with the same choice of pet."""
+    found = world.catalog.recipes.get(recipe)
+    if found is None or not 1 <= units <= MAX_UNITS:
+        return Dispatch("no_recipe")
+    return _send(world, _plan_recipe(world, found, units))
+
+
+def _send(world: World, planned: Dispatch) -> Dispatch:
     if planned.result != "accepted":
         return planned
     result, _task = world.create_task(planned.recipe, planned.resident, planned.units, priority=PRIORITY)

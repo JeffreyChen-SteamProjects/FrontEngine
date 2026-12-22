@@ -8,14 +8,14 @@ from pathlib import Path
 from typing import Any, Dict, Optional, Type
 
 from PySide6.QtCore import QByteArray, QEvent, QTimer
-from PySide6.QtGui import QGuiApplication, QIcon, QPainter, Qt, QAction, QKeySequence, QShortcut
+from PySide6.QtGui import QGuiApplication, QIcon, QPainter, Qt, QAction, QKeySequence, QResizeEvent, QShortcut
 from PySide6.QtWidgets import (
     QMainWindow, QApplication, QGridLayout, QHBoxLayout, QStackedWidget, QStyle,
     QMenuBar, QWidget, QMessageBox, QLayout, QVBoxLayout,
 )
 
 from frontengine.ui.nav.sidebar import NavigationSidebar
-from frontengine.ui.nav.shell import FOLD_SHORTCUT, NavigationPanel, OverlayStatusBar
+from frontengine.ui.nav.shell import FOLD_SHORTCUT, NARROW_STATUS, NavigationPanel, OverlayStatusBar
 from frontengine.ui.style.backdrop import Backdrop
 from frontengine.ui.style.glass import tone_of
 from frontengine.ui.style.app_style import apply_app_style
@@ -25,14 +25,16 @@ from frontengine.show.shortcuts.shortcut_sheet import build_sheet
 from frontengine.show.toast.toast_widget import show_toast
 from frontengine.system_tray.extend_system_tray import ExtendSystemTray
 from frontengine.ui.menu.help_menu import build_help_menu
-from frontengine.ui.menu.how_to_menu import build_how_to_menu
 from frontengine.ui.menu.language_menu import build_language_menu
 from frontengine.ui.menu.preset_menu import (
     apply_named_preset, apply_startup_preset, build_preset_menu, restore_last_session,
-    save_last_session,
+    save_last_session, save_preset,
 )
+from frontengine.ui import media_routes
+from frontengine.ui.menu.settings_entries import GROUPS as SETTINGS_GROUPS, shown as setting_shown
 from frontengine.ui.menu.settings_menu import build_settings_menu
 from frontengine.ui.page.control_center.control_center_ui import ControlCenterUI, capture_report_message
+from frontengine.ui.page.control_center.overlay_entries import OverlayKind
 from frontengine.ui.page.focus.focus_setting_ui import FocusSettingUI
 from frontengine.ui.page.gif.gif_setting_ui import GIFSettingUI
 from frontengine.ui.page.image.image_setting_ui import ImageSettingUI
@@ -43,13 +45,16 @@ from frontengine.ui.menu.features_menu import build_features_menu, open_page
 from frontengine.ui.page.scene_setting.scene_setting_ui import SceneSettingUI
 from frontengine.ui.page.presentation.presentation_setting_ui import PresentationSettingUI
 from frontengine.ui.page.screen_care.screen_care_setting_ui import ScreenCareSettingUI
+from frontengine.ui.page.settings.settings_page import SettingsPage
 from frontengine.ui.page.sound_player.sound_player_setting_ui import SoundPlayerSettingUI
+from frontengine.ui.page.start.start_page import HomeSummary, RecentFile, StartPage, StartSources
 from frontengine.ui.page.text.text_setting_ui import TextSettingUI
 from frontengine.ui.page.tools.tools_setting_ui import ToolsSettingUI
 from frontengine.ui.page.video.video_setting_ui import VideoSettingUI
 from frontengine.ui.page.wallpaper.wallpaper_setting_ui import WallpaperSettingUI
 from frontengine.ui.page.web.web_setting_ui import WEBSettingUI
 from frontengine.ui.page.widgets.widgets_setting_ui import WidgetsSettingUI
+from frontengine.user_setting.preset_repository import PresetRepository
 from frontengine.user_setting.user_setting_file import (
     import_waits_for_restart,
     get_hotkey_bindings,
@@ -120,8 +125,10 @@ def tray_can_restore_window(window: Any) -> bool:
                 and tray is not None and tray.isVisible())
 
 
-# A window shorter than this gives the overlay status bar's height to the page.
-STATUS_BAR_FROM_HEIGHT = 560
+# Where the menus are not in the window (macOS), the overlay status is a row under the page, and a
+# window shorter than this gives that row's height to the page.
+STATUS_ROW_FROM_HEIGHT = 560
+LAST_PAGE_KEY = "last_page"            # setting: the stable ID of the page the window was left on
 
 
 class FrontEngineMainUI(QMainWindow):
@@ -216,10 +223,6 @@ class FrontEngineMainUI(QMainWindow):
         content.setSpacing(0)
         content.addWidget(self.page_stack, 1)
         self.overlay_status = OverlayStatusBar(self._live_overlays)
-        status_row = QHBoxLayout()
-        status_row.setContentsMargins(24, 4, 24, 0)
-        status_row.addWidget(self.overlay_status)
-        content.addLayout(status_row)
         central_layout.addLayout(content, 1)
         self.lifetime.connect_owned(self.overlay_status.toggle_requested, self._toggle_overlays)
         self.lifetime.connect_owned(self.overlay_status.close_requested, self._close_overlays)
@@ -260,7 +263,9 @@ class FrontEngineMainUI(QMainWindow):
             lifetime=self.lifetime,
         )
         self._register_extra_overlays()
-        self.control_center_ui.register_overlay_source(lambda: self.pet_home_ui.strip_list)
+        self.start_page = StartPage(self._start_sources(), lifetime=self.lifetime)
+        self.settings_page = SettingsPage(lifetime=self.lifetime)
+        self.lifetime.connect_owned(self.control_center_ui.page_requested, self.sidebar.select_page_id)
         self.lifetime.connect_owned(self.pet_home_ui.open_requested, self._open_pet_home)
         self.lifetime.connect_owned(self.pet_home_ui.desktop_requested, self.step_aside)
         self.lifetime.connect_owned(self.control_center_ui.performance_changed, self.scene_setting_ui.apply_performance_policy)
@@ -270,6 +275,7 @@ class FrontEngineMainUI(QMainWindow):
         # Menu Bar
         self.menu_bar = QMenuBar()
         self.setMenuBar(self.menu_bar)
+        self._place_overlay_status(content)
 
         # 使用者明確開啟時才載入外掛（外掛與本程式同權限，無法沙箱化）
         # Plugins load only when explicitly enabled; they run with our privileges.
@@ -292,11 +298,12 @@ class FrontEngineMainUI(QMainWindow):
         self.lifetime.connect_owned(self.scene_setting_ui.scene_manager_ui.workshop_requested, lambda: self.open_workshop("scene"))
         self.lifetime.connect_owned(self.pet_setting_ui.focus_phase, self.pet_home_ui.focus_phase_changed)
         self.lifetime.connect_owned(self.pet_setting_ui.workshop_requested, lambda: self.open_workshop("preset"))
-        build_language_menu(self)
-        build_help_menu(self)
-        build_how_to_menu(self)
         build_preset_menu(self)
         build_settings_menu(self)
+        build_language_menu(self)
+        build_help_menu(self)
+        self.settings_page.populate(self, SETTINGS_GROUPS, setting_shown)
+        self._register_setting_commands()
         self._setup_command_palette()
         build_features_menu(self)
 
@@ -482,7 +489,18 @@ class FrontEngineMainUI(QMainWindow):
         apply_startup_preset(self)
         # Once the window and the home are up: the pets on the desktop at the last close come back.
         QTimer.singleShot(0, self.pet_setting_ui, self.pet_setting_ui.bring_pets_back)
-        self._open_first_pet_page()
+        if not self._open_last_page():
+            self._open_first_pet_page()
+        self.lifetime.connect_owned(self.sidebar.page_requested, self._remember_page)
+
+    def _open_last_page(self) -> bool:
+        """Come back to the page the last session was on, if it still exists."""
+        page = user_setting_dict.get(LAST_PAGE_KEY)
+        return isinstance(page, str) and self.sidebar.select_page_id(page)
+
+    @owned_callback
+    def _remember_page(self, index: int) -> None:
+        user_setting_dict[LAST_PAGE_KEY] = self.sidebar.page_id(index)
 
     def _open_first_pet_page(self) -> None:
         """Nobody has a pet or a home yet: start where one click puts a pet on the desktop."""
@@ -509,97 +527,114 @@ class FrontEngineMainUI(QMainWindow):
         focus - to the control center, so the batch actions (hide all, lock,
         quality tier) reach them too.
         """
-        sources = (
-            (self.screen_care_setting_ui, ("filter_widget_list", "ruler_widget_list",
-                                           "break_overlay_list", "color_vision_widget_list")),
-            (self.presentation_setting_ui, ("annotation_widget_list", "cursor_widget_list",
-                                            "keystroke_widget_list", "magnifier_widget_list",
-                                            "whiteboard_widget_list", "freeze_widget_list")),
-            (self.focus_setting_ui, ("dim_widget_list", "mask_widget_list")),
-        )
-        for page, attributes in sources:
-            for attribute in attributes:
-                self.control_center_ui.register_overlay_source(
-                    lambda page=page, attribute=attribute: getattr(page, attribute, []))
+        centre = self.control_center_ui
+        for page, page_id, icon, lists in self._extra_overlay_lists():
+            for attribute, key, fallback, stop in lists:
+                centre.register_overlay_source(
+                    lambda page=page, attribute=attribute: getattr(page, attribute, []),
+                    OverlayKind(key, fallback, icon, page_id, stop))
         # 桌布是以螢幕編號為鍵的 dict，取它的值
         # The wallpaper page keys its widgets by monitor, so hand over the values.
-        self.control_center_ui.register_overlay_source(
-            lambda: list(self.wallpaper_setting_ui.wallpaper_widgets.values()))
+        centre.register_overlay_source(
+            lambda: list(self.wallpaper_setting_ui.wallpaper_widgets.values()),
+            OverlayKind("tab_wallpaper_text", "Wallpaper", "wallpaper", "tab_wallpaper_text",
+                        self.wallpaper_setting_ui.stop_wallpaper))
         cleanup = getattr(self.wallpaper_setting_ui, 'release_overlay_resources', None)
         if callable(cleanup):
-            self.control_center_ui.register_cleanup(cleanup)
-        self.control_center_ui.register_overlay_source(
-            lambda: getattr(self.web_setting_ui, "dashboard_widgets", []))
+            centre.register_cleanup(cleanup)
         # 批次關閉之後，沒有覆蓋層在聽就把全域輸入監聽收掉
         # After a batch close nothing is listening, so drop the global input hook.
-        self.control_center_ui.register_cleanup(
-            self.presentation_setting_ui.release_input_watch)
-        self.control_center_ui.register_before_close(self.widgets_setting_ui.keep_open_notes)
+        centre.register_cleanup(self.presentation_setting_ui.release_input_watch)
+        centre.register_before_close(self.widgets_setting_ui.keep_open_notes)
         for page in (self.widgets_setting_ui, self.presentation_setting_ui, self.screen_care_setting_ui,
                      self.focus_setting_ui, self.tools_setting_ui):
-            self.control_center_ui.register_cleanup(page.stop_overlays)
-        for attribute in ("spectrum_widget_list", "monitor_widget_list",
-                          "now_playing_widget_list", "note_widget_list", "todo_widget_list"):
-            self.control_center_ui.register_overlay_source(
-                lambda attribute=attribute: getattr(self.widgets_setting_ui, attribute, []))
-        for attribute in ("measure_widget_list", "capture_widget_list", "camera_widget_list",
-                          "pinned_widget_list", "ocr_widget_list", "replica_widget_list"):
-            self.control_center_ui.register_overlay_source(
-                lambda attribute=attribute: getattr(self.tools_setting_ui, attribute, []))
-        # 參考圖板也要進控制中心，否則「全部關閉」關不掉它
-        # The reference boards belong here too, or "close all" cannot reach them
-        self.control_center_ui.register_overlay_source(
-            lambda: getattr(self.image_setting_ui, "board_widget_list", []))
+            centre.register_cleanup(page.stop_overlays)
 
-    # 螢幕保護能顯示哪些分頁：來源名稱 -> (頁面屬性, 啟動方法, 覆蓋層清單屬性)
-    # What the screensaver can show: source -> (page attribute, start method,
-    # the page's overlay list).
+    def _start_sources(self) -> StartSources:
+        """What the Start page shows and does, without it knowing any other page."""
+        return StartSources(
+            overlays=self.control_center_ui.overlay_entries,
+            open_page=self.sidebar.select_page_id,
+            file_types=media_routes.SUFFIXES,
+            show_file=lambda path, category=None: media_routes.show_file(self, path, category),
+            recent=lambda limit: [
+                RecentFile(route.icon, translate(route.label_key), path, route.category)
+                for route, path in media_routes.recent_media(limit)],
+            presets=lambda: PresetRepository().list_presets(),
+            apply_preset=lambda name: apply_named_preset(self, name),
+            save_preset=lambda: save_preset(self),
+            home=lambda: HomeSummary(*self.pet_home_ui.summary()))
+
+    def _extra_overlay_lists(self) -> tuple:
+        """(page, page ID, icon, ((list, label key, fallback, the page's own stop), ...)).
+
+        With a ``stop`` the live list shows one entry for the whole list and closes it through the
+        page; without one every overlay is an entry of its own.
+        """
+        care, present, focus = self.screen_care_setting_ui, self.presentation_setting_ui, self.focus_setting_ui
+        widgets, tools = self.widgets_setting_ui, self.tools_setting_ui
+        return (
+            (care, "tab_screen_care_text", "eye", (
+                ("filter_widget_list", "screen_filter_label", "Screen filter", care.stop_filter),
+                ("ruler_widget_list", "reading_ruler_label", "Reading ruler", care.stop_ruler),
+                ("break_overlay_list", "overlay_eye_break", "Eye break", care.end_break),
+                ("color_vision_widget_list", "color_vision_label", "Colour vision", care.stop_color_vision))),
+            (present, "tab_presentation_text", "present", (
+                ("annotation_widget_list", "annotate_label", "Screen annotation", present.stop_annotation),
+                ("cursor_widget_list", "cursor_effect_label", "Cursor emphasis", present.stop_cursor_effects),
+                ("keystroke_widget_list", "keystroke_label", "Keystroke display", present.stop_keystrokes),
+                ("magnifier_widget_list", "magnifier_label", "Magnifier", present.stop_magnifier),
+                ("whiteboard_widget_list", "whiteboard_start", "Whiteboard", present.stop_whiteboard),
+                ("freeze_widget_list", "presentation_freeze_label", "Freeze screen", present.unfreeze))),
+            (focus, "tab_focus_text", "focus", (
+                ("dim_widget_list", "focus_dim_label", "Dim background windows", focus.stop_dim),
+                ("mask_widget_list", "focus_mask_label", "Cover a distraction", focus.stop_mask))),
+            (widgets, "tab_widgets_text", "widgets", (
+                ("spectrum_widget_list", "widgets_spectrum_label", "Audio spectrum", widgets.stop_spectrum),
+                ("monitor_widget_list", "widgets_monitor_label", "System monitor", widgets.stop_monitor),
+                ("now_playing_widget_list", "overlay_now_playing", "Now playing", widgets.stop_now_playing),
+                ("note_widget_list", "widgets_note_label", "Sticky note", None),
+                ("todo_widget_list", "todo_title", "Tasks and calendar", None))),
+            (tools, "tab_tools_text", "tools", (
+                ("measure_widget_list", "tools_measure_label", "Measure", tools.stop_measure),
+                ("capture_widget_list", "tools_capture_label", "Region capture", None),
+                ("camera_widget_list", "tools_camera_label", "Camera", tools.stop_camera),
+                ("pinned_widget_list", "overlay_pinned_capture", "Pinned capture", None),
+                ("ocr_widget_list", "live_ocr_title", "Live OCR window", None),
+                ("replica_widget_list", "overlay_window_copy", "Window copy", None))),
+            (self.web_setting_ui, "tab_web_text", "web", (
+                ("dashboard_widgets", "overlay_web_dashboard", "Web dashboard",
+                 self.web_setting_ui.close_dashboard),)),
+            # 參考圖板也要進控制中心，否則「全部關閉」關不掉它
+            # The reference boards belong here too, or "close all" cannot reach them
+            (self.image_setting_ui, "tab_image_text", "image", (
+                ("board_widget_list", "image_board_label", "Reference board", None),)),
+            (self.pet_home_ui, "tab_pet_home_text", "home", (
+                ("strip_list", "tab_pet_home_text", "Pet home", self.pet_home_ui.hide_from_desktop),)),
+        )
+
+    # 螢幕保護能顯示哪些分頁：來源名稱 -> 頁面屬性
+    # What the screensaver can show: source -> page attribute.
     _SCREENSAVER_SOURCES = {
-        "video": ("video_setting_ui", "start_play_video", "video_widget_list"),
-        "image": ("image_setting_ui", "start_play_image", "image_widget_list"),
-        "gif": ("gif_setting_ui", "start_play_gif", "gif_widget_list"),
-        "particle": ("particle_setting_ui", "start_play_particle", "particle_list"),
-        "web": ("web_setting_ui", "start_open_web_with_url", "web_widget_list"),
+        "video": "video_setting_ui", "image": "image_setting_ui", "gif": "gif_setting_ui",
+        "particle": "particle_setting_ui", "web": "web_setting_ui",
     }
-
-    @staticmethod
-    def _screensaver_ready(source: str, page: Any) -> bool:
-        """
-        這一頁現在按下開始會不會出東西。
-
-        非問不可：每個分頁在沒選檔案時都會跳一個 modal 訊息框，而螢幕保護正好是
-        在沒有人的時候啟動的——那個對話框會擋在畫面上直到有人回來按掉。
-        Whether pressing start on this page would actually show something.
-
-        This has to be asked: every page opens a modal message box when no file
-        is chosen, and the screensaver fires precisely when nobody is there - the
-        dialog would sit on screen until someone came back and dismissed it.
-        """
-        if source == "web":
-            field = getattr(page, "web_url_input", None)
-            return bool(field is not None and field.text().strip())
-        has_source = getattr(page, "has_playable_source", None)
-        if callable(has_source):
-            return bool(has_source())
-        return bool(getattr(page, "ready_to_play", False))
 
     def _start_screensaver(self, source: str) -> None:
         """閒置夠久了：把選定分頁的覆蓋層放上來，並記住是哪幾個。"""
-        entry = self._SCREENSAVER_SOURCES.get(source)
-        if entry is None:
+        attribute = self._SCREENSAVER_SOURCES.get(source)
+        page = getattr(self, attribute, None) if attribute is not None else None
+        if page is None:
             return
-        attribute, start_method, list_name = entry
-        page = getattr(self, attribute, None)
-        overlays = getattr(page, list_name, None) if page is not None else None
-        if page is None or overlays is None:
-            return
-        if not self._screensaver_ready(source, page):
+        overlays = page.overlays
+        # Asked first: with nothing set up, start opens a file dialog, and nobody is there to close it.
+        if not page.has_playable_source():
             front_engine_logger.info(
                 f"[FrontEngineMainUI] screensaver source '{source}' has nothing set up")
             return
         before = len(overlays)
         try:
-            getattr(page, start_method)()
+            page.start()
         except Exception as error:  # pragma: no cover - defensive boundary
             front_engine_logger.warning(f"[FrontEngineMainUI] screensaver start failed: {error!r}")
             return
@@ -658,8 +693,10 @@ class FrontEngineMainUI(QMainWindow):
         self.command_pages = []
         self.plugin_pages = {}
         groups = [
-            ("nav_group_home", "Home", [
+            ("nav_group_home", "", [
+                (self.start_page, "tab_start_text", "start"),
                 (self.pet_home_ui, "tab_pet_home_text", "home"),
+                (self.pet_setting_ui, "tab_pet_text", "pet"),
             ]),
             ("nav_group_on_screen", "On screen", [
                 (self.video_setting_ui, "tab_video_text", "video"),
@@ -670,9 +707,6 @@ class FrontEngineMainUI(QMainWindow):
                 (self.sound_player_setting_ui, "tab_sound_text", "sound"),
                 (self.scene_setting_ui, "tab_scene_text", "scene"),
                 (self.particle_setting_ui, "tab_particle_text", "particle"),
-            ]),
-            ("nav_group_desktop", "Desktop", [
-                (self.pet_setting_ui, "tab_pet_text", "pet"),
                 (self.wallpaper_setting_ui, "tab_wallpaper_text", "wallpaper"),
                 (self.widgets_setting_ui, "tab_widgets_text", "widgets"),
             ]),
@@ -682,17 +716,9 @@ class FrontEngineMainUI(QMainWindow):
                 (self.presentation_setting_ui, "tab_presentation_text", "present"),
                 (self.tools_setting_ui, "tab_tools_text", "tools"),
             ]),
-            ("nav_group_control", "Control", [
-                (self.control_center_ui, "tab_control_center_text", "control"),
-            ]),
         ]
-
-        for group_key, group_fallback, entries in groups:
-            self.sidebar.add_group(group_key, group_fallback)
-            for widget, lang_key, icon_name in entries:
-                index = self.page_stack.addWidget(widget)
-                self.sidebar.add_page(lang_key, index, icon_name=icon_name)
-                self.command_pages.append((widget, lang_key, index))
+        for group in groups:
+            self._add_page_group(*group)
 
         # 外掛註冊的分頁自成一組，使用者才看得出哪些不是內建的
         # Plugin tabs get their own group, so it is visible which pages did not
@@ -702,12 +728,29 @@ class FrontEngineMainUI(QMainWindow):
             for widget_name, widget in FrontEngine_EXTEND_TAB.items():
                 self._add_plugin_tab(widget_name, widget)
 
-        self.sidebar.select_page(0)
+        # Last, whatever plugins added: the pages about everything else.
+        self._add_page_group("nav_group_control", "", [
+            (self.control_center_ui, "tab_control_center_text", "control"),
+            (self.settings_page, "tab_settings_text", "settings"),
+        ])
+
+        self.sidebar.select_page_id("tab_pet_home_text")
         collapsed = user_setting_dict.get("sidebar_collapsed_groups")
         for group in collapsed if isinstance(collapsed, list) else []:
-            if isinstance(group, str):
+            if isinstance(group, str) and self.sidebar.has_group(group):
                 self.sidebar.set_group_collapsed(group, True)
         self.lifetime.connect_owned(self.sidebar.collapsed_changed, self._remember_collapsed_groups)
+
+    def _add_page_group(self, group_key: str, group_fallback: str, entries: list) -> None:
+        """One sidebar group and its pages; a group without a name is only set off by a line."""
+        if group_fallback:
+            self.sidebar.add_group(group_key, group_fallback)
+        else:
+            self.sidebar.add_divided_group(group_key)
+        for widget, lang_key, icon_name in entries:
+            index = self.page_stack.addWidget(widget)
+            self.sidebar.add_page(lang_key, index, icon_name=icon_name)
+            self.command_pages.append((widget, lang_key, index))
 
     @owned_callback
     def _remember_sidebar_compact(self, compact: bool) -> None:
@@ -715,11 +758,18 @@ class FrontEngineMainUI(QMainWindow):
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
-        self.navigation.set_window_width(event.size().width())
-        # After this layout pass, and only while the bar lives: a short window keeps its height for the page.
-        room = event.size().height() >= STATUS_BAR_FROM_HEIGHT
-        bar = self.overlay_status
-        QTimer.singleShot(0, bar, lambda: bar.setVisible(room))
+        if self.lifetime.closed:                     # its parts are already being deleted
+            return
+        # Not event.size(): shown maximised, Windows delivers one event that still carries the size from
+        # before, and no other after it, which left the sidebar folded on a full screen.
+        size = self.size()
+        self.navigation.set_window_width(size.width())
+        self.overlay_status.set_compact(size.width() < NARROW_STATUS)
+        if self._status_row:
+            # After this layout pass, and only while the row lives.
+            room = size.height() >= STATUS_ROW_FROM_HEIGHT
+            bar = self.overlay_status
+            QTimer.singleShot(0, bar, lambda: bar.setVisible(room))
 
     def paintEvent(self, event) -> None:
         painter = QPainter(self)
@@ -738,6 +788,20 @@ class FrontEngineMainUI(QMainWindow):
         user_setting_dict["wallpaper_backdrop"] = bool(use)
         if self.backdrop.set_use_wallpaper(use):
             self.update()
+
+    def _place_overlay_status(self, content: QVBoxLayout) -> None:
+        """At the end of the menu bar; under the page where the system shows the menus itself (macOS)."""
+        self._status_row = self.menu_bar.isNativeMenuBar()
+        if self._status_row:
+            content.addWidget(self.overlay_status)
+            return
+        self.menu_bar.setCornerWidget(self.overlay_status, Qt.Corner.TopRightCorner)
+        self.lifetime.connect_owned(self.overlay_status.relabelled, self._fit_menu_corner)
+
+    def _fit_menu_corner(self) -> None:
+        """The menu bar measures its corner only when it is resized itself."""
+        size = self.menu_bar.size()
+        QApplication.sendEvent(self.menu_bar, QResizeEvent(size, size))
 
     def _live_overlays(self) -> list:
         centre = getattr(self, "control_center_ui", None)
@@ -983,8 +1047,16 @@ class FrontEngineMainUI(QMainWindow):
         action.setShortcuts([QKeySequence("Ctrl+K"), QKeySequence("Ctrl+Shift+P")])
         action.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
         self.lifetime.connect_owned(action.triggered, self.open_command_palette)
-        self.menu_bar.addAction(action)
+        self.addAction(action)              # the shortcut; the sidebar's search field is the visible way in
         self.command_palette_action = action
+
+    def _register_setting_commands(self) -> None:
+        """Every setting is found by its name in the palette too, and runs through the menu's own action."""
+        for entry in (entry for group in SETTINGS_GROUPS for entry in group.entries):
+            action = self.settings_actions.get(entry.name)
+            if action is not None:
+                self.action_registry.register(Action("setting." + entry.name, entry.key, entry.fallback,
+                                                     lambda _value, run=action.trigger: run()))
 
     def bring_to_front(self) -> None:
         """Show the window the way it was left: a maximised one stays maximised."""

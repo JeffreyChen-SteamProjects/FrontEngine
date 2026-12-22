@@ -26,7 +26,10 @@ from PySide6.QtGui import QImage
 
 from frontengine.show.pet.inkside.library import install_builtin, upgrade_builtin
 from frontengine.show.pet_game.picture_renderer import load_picture
+from frontengine.utils.pet_game import merchant
 from frontengine.utils.pet_game.catalog import wanted_poses
+from frontengine.utils.pet_game.schedule import game_day
+from frontengine.utils.pet_game.visitors import expected, guest_identity
 from frontengine.utils.logging.loggin_instance import front_engine_logger
 from frontengine.utils.work_lifetime import WorkLifetime, owned_callback
 
@@ -38,7 +41,7 @@ USING_ACTIONS = {"sleep": "sleep", "nap": "sleep", "eat": "feed", "snack": "feed
                  "come": "greet", "tag": "play", "wash": "sit", "tidy": "idle"}
 # Work shown with the profession's own pose when the character has it (built-in characters
 # undressed, as whole-body frames); everyone else keeps sitting at the station.
-PROFESSION_ACTIONS = {"writing": "write", "gardening": "garden", "crafting": "craft"}
+PROFESSION_ACTIONS = {"writing": "write", "gardening": "garden", "crafting": "craft", "cooking": "craft"}
 
 
 def semantic_action(resident, world=None, renderer=None) -> str:
@@ -192,6 +195,7 @@ class ResidentArt(QObject):
         self.closed = False
         self._renderers: dict[str, tuple[str, object]] = {}
         self._pending: set[str] = set()
+        self._called: tuple[str, int] | None = None    # the home and day whose callers were asked for
         self._looks: dict[str, tuple] = {}             # identifier -> session, its renderer, when, appearance
         self._portraits: dict[str, tuple] = {}
         self._unusable: set[str] = set()          # own looks that failed to load: the stand-in it is
@@ -285,10 +289,27 @@ class ResidentArt(QObject):
         cached = self._renderers.get(identifier)
         if cached is not None and cached[0] == key:
             return cached[1]
+        ready = _STAND_INS.get(key.removeprefix(FALLBACK_PREFIX))
+        if ready is not None:                 # built for another pet: no need to queue behind the next one
+            self._renderers[identifier] = (key, ready)
+            return ready
         if key not in self._pending:
             self._pending.add(key)
             self.pool.start(_PrepareFallback(self, identifier, key))
         return None
+
+    def expect_callers(self, world) -> None:
+        """Have today's guest and the merchant ready to draw before they come in: building a character
+        takes seconds, and until then a pet is only a coloured dot."""
+        today = (world.home, game_day(world.time_ms))
+        if self._called == today:
+            return
+        self._called = today
+        call = expected(*today)
+        callers = ([call.neighbour] if call is not None else []) + (
+            [merchant.MERCHANT] if merchant.here(world) else [])
+        for caller in callers:
+            self.renderer(guest_identity(caller))
 
     def shutdown(self) -> None:
         """Discard new results; the lifetime retains running work until it finishes."""

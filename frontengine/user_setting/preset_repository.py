@@ -44,6 +44,10 @@ def _portable_fields(page: str, section: Dict[str, Any]) -> Tuple[str, ...]:
     return _PORTABLE_MEDIA_FIELDS.get(page, ())
 
 
+# The page settings kept on exit for "Restore last session": a preset file, but not one of the user's.
+LAST_SESSION_PRESET = "__last_session__"
+
+
 def _default_dir() -> Path:
     return Path(getcwd()) / "presets"
 
@@ -70,9 +74,11 @@ class PresetRepository:
         return self._dir
 
     def list_presets(self) -> List[str]:
+        """The presets the user saved, without the one kept for the last session."""
         if not self._dir.exists():
             return []
-        return sorted(path.stem for path in self._dir.glob("*.json"))
+        kept_apart = _sanitize(LAST_SESSION_PRESET)
+        return sorted(path.stem for path in self._dir.glob("*.json") if path.stem != kept_apart)
 
     def _path_for(self, name: str) -> Path:
         return self._dir / f"{_sanitize(name)}.json"

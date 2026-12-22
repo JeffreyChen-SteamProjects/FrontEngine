@@ -1,126 +1,56 @@
-How to use
-----------
+Getting started
+---------------
 
 .. image:: ../image/main/FrontEngine.png
 
-.. note::
-
-    Python 3.11+ is supported, except 3.14.0 through 3.14.4. For Python 3.14, use 3.14.5 or later.
-
-    A native Qt crash was reproduced on Windows with Python 3.14.4; earlier 3.14 patches are excluded as a precaution. Recreate existing virtual environments with a compatible interpreter, and use that interpreter for source runs. EXEs that embed an excluded version need a rebuild with a compatible interpreter. Updating the FrontEngine package does not upgrade Python.
-
-FrontEngine puts things on top of your screen - a video, an image, a web page,
-some text, a desktop pet - and keeps them there while you carry on working.
-Each of those is called an overlay. You can run as many as you like at once,
-from different pages, on different monitors.
+FrontEngine puts things on your screen and keeps them there while you work: a video, a picture, a web page, a note, a small pet.
+Each of these is called an overlay. You can have as many as you like, on every monitor.
 
 Your first overlay
 ==================
 
-1. In the list on the left, pick the page for the kind of thing you want:
-   Video, Image, Web, Text and so on. The list is grouped by what each page is
-   for, so related pages sit together.
-2. Choose the file or type the address.
-3. Press the start button at the bottom of that page.
+1. Open the :doc:`start` page and drop a file on it. Or choose a page on the left, such as *Video*, and pick a file there.
+2. It is on your screen. Change how see-through it is, its size or its volume, and you see the change at once.
+3. Press *Close* on the same page to take it away.
 
-It appears above everything else and stays there until you close it. Nothing
-else you do puts it away by accident.
+Clicks go through
+=================
 
-Settings every page shares
-==========================
+An overlay does not get in your way: clicks reach the window below it. To move an overlay, tick *Overlays take the mouse, so they can be dragged*
+on the :doc:`control_center` page first, or press ``Ctrl+Shift+L``. It remembers where you put it.
 
-Most pages carry the same handful of controls, and they mean the same thing
-everywhere:
+Clear the screen
+================
 
-* **Opacity** - how much of the desktop shows through. Overlays default to
-  fairly translucent so they sit over your work rather than hide it.
-* **Target monitor** - which screen to use. *This screen* (the default) is the one
-  FrontEngine's window is on, so starting never stops to ask.
+* The buttons at the top right of the window hide, show or close all overlays, and tell you how many there are.
+* ``Ctrl+Shift+F12`` does it from any program.
+* ``F12`` quits FrontEngine at once, if anything ever stops responding.
 
-  With more than one screen there is also **Span all screens**, which puts a
-  single overlay across the whole desktop rather than one on each.
-* **Show on all screen** - put a copy on every monitor rather than one.
-* **Show on all window bottom** - drop the overlay beneath your windows, so it
-  behaves like a backdrop instead of something in front.
-* **Recent** - files you used before, to save finding them again.
+What every page shares
+======================
 
-Choosing a file shows it at once, so does dropping one onto the page, and *Start* without a file opens the chooser; an empty text or address field is pointed at instead of a warning dialog, and Enter in it starts.
+* **Opacity**: how much of your desktop shows through.
+* **Show on**: which screen. The one with the FrontEngine window is already chosen.
+* **Where**: the whole screen, a corner, or your own size and position. Used the next time you start.
+* **Behind other windows**: behind your windows instead of in front of them.
+* **Recent**: the files you used last.
 
-Overlays do not get in the way
-==============================
+The window
+==========
 
-Clicks pass straight through an overlay to whatever is underneath, so the
-window below keeps working normally. Two things need the mouse and so are
-exceptions: the pet, and the drawing layer on the Presenting page while drawing
-is switched on.
+The pages are on the left. ``Ctrl+B`` folds the list to icons. ``Ctrl+K`` finds any function or setting by a word. The menus on top are:
 
-Managing several at once
-========================
+* *Features*: every function, grouped by what it is for.
+* *Presets*: keep a setup and bring it back. See :doc:`presets`.
+* *Settings*: language, look, shortcuts. See :doc:`settings`.
+* *Help*: a short guide, this documentation, and a place to report problems.
 
-The **Control Center** page reaches every overlay, whichever page opened it. It
-can hide them all for a moment, mute them, lock them, reset where they sit, or
-drop the quality when the battery matters. Unlock them first if you want to
-drag one somewhere else - it remembers where you dropped it.
+Where to find what
+==================
 
-Clearing the screen
-===================
-
-*Close all* in the Control Center closes everything at once, and a global
-shortcut can be bound to it under Settings, Hotkeys. If anything ever stops
-responding, pressing **F12** shuts FrontEngine down immediately.
-
-The menu bar
-============
-
-* **Language** - seven languages: English, 繁體中文, 简体中文, Deutsch,
-  Русский, Français, Italiano. The interface changes immediately; no restart,
-  and whatever you have open stays open.
-
-  On the very first launch, if Steam is installed and set to one of those
-  seven, FrontEngine starts in that language instead of English. It only
-  happens once: after you pick a language here, yours is the one that is
-  used. Steam is read locally - no account, no network, nothing is sent.
-* **UI Style** - the colour theme, optionally on a day/night schedule.
-* **Presets** - save how every page is set up under a name and bring it back
-  later. See :doc:`menus`.
-* **Settings** - hotkeys, autostart, smart pause, app profiles, reminders,
-  signage mode, phone remote, screen-sharing privacy, screen time and clipboard
-  history. Also :doc:`menus`.
-* **Help** - *How to use...* opens a short guide inside the application, the
-  same ground this page covers. It also holds the issue tracker and a reminder
-  of the F12 shortcut.
-* **Doc** - opens this documentation in a browser.
-
-The pages
-=========
-
-Putting something on screen
-
-* :doc:`video`, :doc:`image`, :doc:`web`, :doc:`gif_and_webp`, :doc:`sound`,
-  :doc:`text` - one kind of thing each.
-* :doc:`scene` - several of them together, saved as a file.
-* :doc:`particle` - a particle effect over the desktop.
-* :doc:`pet` - a companion that walks, climbs and reacts to you.
-
-Working more comfortably
-
-* :doc:`screen_care` - screen filter, reading ruler, break reminders,
-  colour-vision simulation.
-* :doc:`focus` - dim the background or cover something distracting.
-* :doc:`wallpaper` - an animated wallpaper below every window.
-
-Showing your screen to other people
-
-* :doc:`presentation` - annotation, cursor emphasis, keystroke display,
-  magnifier, whiteboard.
-* :doc:`tools` - measure, capture, read text, record, virtual camera, camera,
-  window pinning.
-* :doc:`widgets` - audio spectrum, system monitor, now playing, sticky notes.
-
-And :doc:`control_center` to command all of them at once.
-
-Target-monitor choices and the Recent placeholder update when you change the interface language. Monitor targets, recent file names and paths, and selected values stay unchanged. Recent lists retain this behavior after reloading.
-
-Pet interaction feedback appears above Perform interaction so it remains near the keyboard focus. In narrow windows, section headings and their details buttons wrap; pet identity and interaction fields keep a readable minimum width and move below their labels when needed. Selected pets, field values and commands are preserved.
-
-The window folds. The button at the bottom of the sidebar, or Ctrl+B, folds the sidebar to a rail of icons; a narrow window folds it by itself and opens it again when it widens. Every section folds from its heading, and pages with several sections have a Fold all / Open all button; both choices are remembered. On a short window the page header gives up its subtitle. A status bar at the bottom of every page says how many overlays are on screen and hides, shows or closes them all. The picture behind the window is your desktop wallpaper, read on this computer and blurred; *Settings → Theme → Background from the desktop wallpaper* turns that off.
+* On the screen: :doc:`video`, :doc:`image`, :doc:`web`, :doc:`gif_and_webp`, :doc:`sound`, :doc:`text`, :doc:`particle`, :doc:`wallpaper`,
+  :doc:`widgets`, and several of them together as a :doc:`scene`.
+* Company: :doc:`pet` and :doc:`pet_home`.
+* At work: :doc:`focus`, :doc:`screen_care`, :doc:`presentation`, :doc:`tools`.
+* Everything at once: :doc:`control_center` and :doc:`presets`.
+* Good to know: :doc:`privacy`, :doc:`platforms`, :doc:`add_ons`.

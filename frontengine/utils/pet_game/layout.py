@@ -12,6 +12,7 @@ import re
 from dataclasses import dataclass, field
 
 from frontengine.utils.pet_game.catalog import CELL_PIXELS, Catalog, FurnitureDefinition
+from frontengine.utils.pet_game.decor import SURFACES, known_pattern
 
 THEMES = ("warm_home", "green_studio", "night_studio")
 # A content pack's theme: <pack>__<id>. Saves and blueprints keep one even while its pack is
@@ -65,6 +66,8 @@ class Zone:
     restricted: tuple[int, ...] = ()
     areas: tuple[tuple[int, int, str], ...] = ()      # (first cell, last cell, tag), sorted, apart
     link: str | None = None          # the zone its entrance leads to, a crossing point between screens
+    wall: str | None = None          # wallpaper and flooring, see decor; None shows the theme's own
+    floor: str | None = None
 
     def area_at(self, cell: int) -> str | None:
         return next((tag for first, last, tag in self.areas if first <= cell <= last), None)
@@ -93,13 +96,20 @@ class Zone:
         return {"id": self.identifier, "screen": self.screen, "x": self.x, "y": self.y,
                 "width_cells": self.width_cells, "theme": self.theme,
                 "entrance": self.entrance, "restricted": list(self.restricted),
-                "areas": [list(area) for area in self.areas], "link": self.link}
+                "areas": [list(area) for area in self.areas], "link": self.link, **self.decor()}
+
+    def decor(self) -> dict[str, str]:
+        """The wallpaper and flooring chosen for it; nothing for a surface that follows the theme."""
+        return {surface: chosen for surface in SURFACES if (chosen := getattr(self, surface)) is not None}
 
     @classmethod
     def from_dict(cls, data: object) -> Zone:
         keys = {"id", "screen", "x", "y", "width_cells", "theme", "entrance", "restricted", "areas", "link"}
-        if not isinstance(data, dict) or set(data) != keys:
+        if not isinstance(data, dict) or not keys <= set(data) <= keys | set(SURFACES):
             raise ValueError("Invalid zone fields")
+        decor = {surface: data[surface] for surface in SURFACES if surface in data}
+        if not all(known_pattern(pattern, surface) for surface, pattern in decor.items()):
+            raise ValueError("Unknown zone wallpaper or floor")
         if not isinstance(data["screen"], str) or len(data["screen"]) > 128:
             raise ValueError("Invalid zone screen")
         if not known_theme(data["theme"]):
@@ -113,7 +123,7 @@ class Zone:
                    width, data["theme"], _int(data["entrance"], 0, width - 1, "zone entrance"),
                    tuple(sorted({_int(cell, 0, width - 1, "restricted cell") for cell in restricted})),
                    _checked_areas(data["areas"], width),
-                   None if data["link"] is None else check_local_id(data["link"], "z"))
+                   None if data["link"] is None else check_local_id(data["link"], "z"), **decor)
 
 
 def _checked_areas(value: object, width: int) -> tuple[tuple[int, int, str], ...]:

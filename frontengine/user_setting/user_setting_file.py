@@ -1,7 +1,7 @@
 from copy import deepcopy
 from math import isfinite
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from frontengine.utils.exception.exceptions import FrontEngineJsonFileException
 from frontengine.utils.json.json_repository import JsonRepository
@@ -44,6 +44,9 @@ _DEFAULT_SETTINGS: Dict[str, Any] = {
     # 啟動時自動套用的預設集名稱（空字串表示停用）
     # Preset auto-applied on launch (empty string disables it)
     "startup_preset": "",
+    "last_page": "",
+    # [category, path] of the files shown last, newest first, for the Start page
+    "recent_media": [],
     "command_palette": {"favorites": [], "recent": []},
     # 偵測到全螢幕程式時自動隱藏覆蓋層
     # Auto-hide overlays while a fullscreen app is running
@@ -356,3 +359,22 @@ def add_recent_file(category: str, path: str, limit: int = 10) -> None:
     entries = [p for p in get_recent_files(category) if p != path]
     entries.insert(0, path)
     recents[category] = entries[: max(1, int(limit))]
+    latest = [entry for entry in get_recent_media() if entry != (category, path)]
+    user_setting_dict["recent_media"] = [[category, path]] + [list(entry) for entry in latest[:RECENT_MEDIA_KEPT - 1]]
+
+
+RECENT_MEDIA_KEPT = 20
+
+
+def get_recent_media() -> List[Tuple[str, str]]:
+    """``(category, path)`` across every category, newest first; malformed entries are skipped.
+
+    Files remembered before this list existed follow, each category's newest first."""
+    stored = user_setting_dict.get("recent_media")
+    found = [(entry[0], entry[1]) for entry in (stored if isinstance(stored, list) else [])
+             if isinstance(entry, (list, tuple)) and len(entry) == 2
+             and all(isinstance(part, str) and part for part in entry)]
+    recents = user_setting_dict.get("recent_files")
+    for category in recents if isinstance(recents, dict) else ():
+        found += [(category, path) for path in get_recent_files(category) if (category, path) not in found]
+    return found

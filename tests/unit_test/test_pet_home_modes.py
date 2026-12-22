@@ -156,7 +156,6 @@ def test_inbox_history_keeps_names_and_rewards_from_when_the_event_arrived(page)
 
 @pytest.mark.parametrize('mark_read', [False, True])
 def test_paused_home_pending_list_follows_inbox_changes(page, mark_read):
-    from PySide6.QtCore import Qt
     from PySide6.QtWidgets import QPushButton
     from frontengine.utils.multi_language.retranslate import translate
 
@@ -168,11 +167,11 @@ def test_paused_home_pending_list_follows_inbox_changes(page, mark_read):
         button = next(button for button in page.inbox.section.findChildren(QPushButton)
                       if button.text() == translate('pet_home_inbox_read'))
         button.click()
-    keys = [page.pending_list.item(i).data(Qt.ItemDataRole.UserRole)
-            for i in range(page.pending_list.count())]
+    keys = [key for _text, key in page.pending_bar.items]
     assert ('pet_home_inbox_section' in keys) is not mark_read
     assert page.inbox.unread == (0 if mark_read else 1)
-    assert page.pending_box.isHidden() is mark_read
+    assert len(page.pending_bar.buttons) == len(keys)
+    assert page.pending_bar.caption.isHidden() is (not keys)
 
 
 @pytest.mark.parametrize("event, expected", [

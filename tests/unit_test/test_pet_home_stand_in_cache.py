@@ -38,3 +38,46 @@ def test_the_same_stand_in_is_built_once_and_shared(monkeypatch):
     assert len(delivered) == 4
     assert delivered[0] is not None
     assert all(renderer is delivered[0] for renderer in delivered)
+
+
+class _Service:
+    sessions: dict = {}
+
+    class profiles:
+        @staticmethod
+        def look_for(_identifier):
+            return None
+
+
+def test_a_character_built_for_one_pet_is_used_for_the_next_at_once(monkeypatch, lifetime_factory):
+    pet = "b" * 32
+    renderer = object()
+    monkeypatch.setattr(resident_art, "_STAND_INS", {resident_art.fallback_character(pet): renderer})
+    art = resident_art.ResidentArt(_Service(), lifetime=lifetime_factory())
+    monkeypatch.setattr(art.pool, "start", lambda _job: (_ for _ in ()).throw(AssertionError("nothing to build")))
+    assert art.renderer(pet) is renderer
+    assert art.renderer(pet) is renderer
+    art.shutdown()
+
+
+def test_every_neighbour_is_a_different_character_and_is_ready_before_it_comes(monkeypatch, lifetime_factory):
+    from frontengine.show.pet.inkside.library import builtin_names
+    from frontengine.utils.pet_game import merchant, visitors
+    from frontengine.utils.pet_game.catalog import builtin_catalog
+    from frontengine.utils.pet_game.schedule import DAY_MS
+    from frontengine.utils.pet_game.world import World
+    looks = {resident_art.fallback_character(visitors.guest_identity(name)) for name in visitors.NEIGHBOURS}
+    assert len(looks) == min(len(visitors.NEIGHBOURS), len(builtin_names()))
+    world = World(builtin_catalog(), "a" * 32, seed=1)
+    art = resident_art.ResidentArt(_Service(), lifetime=lifetime_factory())
+    asked = []
+    monkeypatch.setattr(art, "renderer", asked.append)
+    for day in range(1, 13):
+        art.expect_callers(world)
+        art.expect_callers(world)                 # asked for once a day
+        call = visitors.expected(world.home, day)
+        wanted = [visitors.guest_identity(call.neighbour)] if call else []
+        assert asked == wanted + ([visitors.guest_identity(merchant.MERCHANT)] if merchant.here(world) else [])
+        asked.clear()
+        world.time_ms += DAY_MS
+    art.shutdown()

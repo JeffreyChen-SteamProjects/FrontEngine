@@ -288,15 +288,16 @@ def test_f12_native_dispatch_refusal_then_retry_keeps_embedded_app(make_main_win
     assert window.lifetime.closed
 
 
-@pytest.mark.parametrize('module_name,class_name,method_name,widget_name', [
-    ('video.video_setting_ui', 'VideoSettingUI', '_create_video_widget', 'VideoWidget'),
-    ('gif.gif_setting_ui', 'GIFSettingUI', '_create_gif_widget', 'GifWidget'),
-    ('image.image_setting_ui', 'ImageSettingUI', '_create_image_widget', 'ImageWidget'),
-    ('particle.particle_setting_ui', 'ParticleSettingUI', '_create_particle_widget', 'ParticleOpenGLWidget'),
-    ('web.web_setting_ui', 'WEBSettingUI', '_create_web_widget', 'WebWidget'),
-    ('text.text_setting_ui', 'TextSettingUI', '_create_text_widget', 'TextWidget'),
+@pytest.mark.parametrize('module_name,class_name,setting,widget_name', [
+    ('video.video_setting_ui', 'VideoSettingUI', 'video_path', 'VideoWidget'),
+    ('gif.gif_setting_ui', 'GIFSettingUI', 'gif_image_path', 'GifWidget'),
+    ('image.image_setting_ui', 'ImageSettingUI', 'image_path', 'ImageWidget'),
+    ('particle.particle_setting_ui', 'ParticleSettingUI', 'image_path', 'ParticleOpenGLWidget'),
+    ('sound_player.sound_player_setting_ui', 'SoundPlayerSettingUI', 'player_sound_path', 'SoundPlayer'),
+    ('web.web_setting_ui', 'WEBSettingUI', 'url', 'WebWidget'),
+    ('text.text_setting_ui', 'TextSettingUI', 'text', 'TextWidget'),
 ])
-def test_page_allocation_rejected_before_widget_creation(module_name, class_name, method_name,
+def test_page_allocation_rejected_before_widget_creation(module_name, class_name, setting,
                                                         widget_name, tmp_path, monkeypatch):
     import importlib
     from PySide6.QtWidgets import QWidget
@@ -311,7 +312,10 @@ def test_page_allocation_rejected_before_widget_creation(module_name, class_name
             super().__init__()
             allocated.append(self)
     monkeypatch.setattr(module, widget_name, Widget)
-    action = getattr(page, method_name)
+    source = tmp_path / 'source'
+    source.write_bytes(b'')
+    page.set_state({setting: str(source)})
+    action = page.start
     lifetime.begin_prepare()
     action()
     lifetime.cancel_prepare()
@@ -335,10 +339,10 @@ def test_retiring_video_raw_signal_and_file_drop_do_not_open_or_mutate(tmp_path,
     lifetime = DefaultSettingsLifetime.open()
     page = VideoSettingUI(lifetime=lifetime)
     opened = []
-    monkeypatch.setattr(page, 'choose_and_copy_file_to_cwd_video_dir_then_play', lambda: opened.append(True))
+    monkeypatch.setattr(page, 'choose_file', lambda: opened.append(True))
     lifetime.close()
     page.start_button.click()
-    page._on_file_dropped('retired.mp4')
+    page.show_file('retired.mp4')
     assert opened == []
     assert page.video_path is None
     for _ in range(10):
@@ -347,6 +351,7 @@ def test_retiring_video_raw_signal_and_file_drop_do_not_open_or_mutate(tmp_path,
 
 
 def test_modal_video_choice_cannot_resume_after_owner_retires(lifetime_factory, monkeypatch):
+    from frontengine.ui.page import media_page
     from frontengine.ui.page.video import video_setting_ui as module
     lifetime = lifetime_factory()
     page = module.VideoSettingUI(lifetime=lifetime)
@@ -355,10 +360,9 @@ def test_modal_video_choice_cannot_resume_after_owner_retires(lifetime_factory, 
         lifetime.close()
         return 'late.mp4'
     monkeypatch.setattr(module, 'choose_video', choose)
-    monkeypatch.setattr(module, 'add_recent_file', lambda *args: writes.append(args))
-    page.choose_and_copy_file_to_cwd_video_dir_then_play()
+    monkeypatch.setattr(media_page, 'add_recent_file', lambda *args: writes.append(args))
+    page.choose_file()
     assert page.video_path is None
-    assert not page.ready_to_play
     assert writes == []
     assert page.video_widget_list == []
 

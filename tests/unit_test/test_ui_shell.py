@@ -80,8 +80,8 @@ def test_every_built_in_page_has_its_own_icon_and_the_search_opens_commands(make
     window = make_main_window()
     pages = [item for item in _rows(window.sidebar) if item.data(ROLE_KIND) == KIND_PAGE]
     names = [item.data(ROLE_ICON) for item in pages]
-    assert len(names) == 17
-    assert len(set(names)) == 17
+    assert len(names) == 19
+    assert len(set(names)) == 19
     assert "extension" not in names
     assert window.command_search_button.caption.text() == "Commands"
     opened = []
@@ -90,6 +90,4 @@ def test_every_built_in_page_has_its_own_icon_and_the_search_opens_commands(make
     window.command_search_button.clicked.connect(window.open_command_palette)
     window.command_search_button.click()
     assert opened
-    titles = [action.text() for action in window.menu_bar.actions()]
-    assert "Help" in titles
-    assert "Docs" in titles
+    assert [action.text() for action in window.menu_bar.actions()] == ["Features", "Presets", "Settings", "Help"]

@@ -1,32 +1,49 @@
-Präsentieren-Seite
-------------------
+Präsentieren
+------------
 
-* Bildschirm-Annotation - über alles zeichnen, was zu sehen ist.
+.. image:: ../image/presentation/presentation.png
 
-    * Stift, Textmarker, Radierer, mit Farbe und Breite.
-    * Rückgängig nimmt den letzten Strich zurück, Löschen alle.
-    * Während gezeichnet wird, beansprucht diese Ebene die Maus. Alles andere
-      hier lässt Klicks durch.
+Werkzeuge, um anderen Ihren Bildschirm zu zeigen.
 
-* Cursor hervorheben - Hervorhebung legt einen Ring um den Zeiger, Klick-Welle
-  zeigt, wo geklickt wurde, Spotlight dunkelt alles andere ab.
-* Tastenanzeige - zeigt die gedrückten Tasten und die geklickten Maustasten,
-  für Aufnahmen und Vorführungen. Position und Schriftgröße sind wählbar,
-  Mausklicks lassen sich einzeln abschalten.
-* Lupe - folgt dem Cursor, von 1,5x bis 6x.
-* Whiteboard - eine endlose Fläche.
-* Bild einfrieren - den gewählten Bildschirm mit einer Aufnahme seiner selbst
-  überdecken, damit das Projizierte oder Geteilte stehen bleibt, während Sie etwas
-  anderes öffnen. Erneut die Schaltfläche oder das Kürzel drücken hebt es auf; jede
-  Taste und ein Doppelklick auf das Standbild ebenfalls.
+Bildschirm-Annotation
+=====================
 
-    * Mit der mittleren Maustaste ziehen verschiebt, Scrollen zoomt.
-    * Striche liegen in Flächenkoordinaten, Verschieben und Zoomen lässt sie
-      also dort, wo sie hingehören.
-    * „Whiteboard speichern“ schreibt ein Bild genau des bemalten Bereichs.
+Mit *Zeichnen starten* zeichnen Sie auf allem, was zu sehen ist. Eine kleine Leiste bietet Stift, Textmarker, Radierer, Farben,
+*Rückgängig* und *Löschen*. Ist sie im Weg, ziehen Sie sie an der linken Kante zur Seite.
 
-Präsentation → Tafel hat unabhängige editierbare Seiten, Zeichen/Auswahlmodus, Shift-Mehrfachauswahl, Strichbewegung/Löschen und insgesamt 20 Undo-Zustände. Mittlere Taste verschiebt, Rad zoomt; Auswahl/Bewegung in Canvas-Koordinaten, eigene Ansicht je Seite. Speichern/Öffnen nutzt versioniertes .fewhiteboard JSON mit Vektorstrichen/Ansichten zum Weiterbearbeiten. Ein Hintergrundworker validiert und liest/schreibt; Fehler erhalten Tafel/Datei. Seiten-PNG zeigt nur die gewählte Seite ohne Bedienelemente/Auswahl/Ansichtstransform, mit vollständigen Stifträndern. Grenzen: 50 Seiten, 2000 Striche/Seite, 100000 Punkte, acht MiB JSON; PNG 8192 Pixel/Seite, 16 Megapixel. Schließen/Escape bricht Schreiben ab und ignoriert späte Lesergebnisse.
+Beim Zeichnen nimmt der Bildschirm Ihre Klicks entgegen. Mit Esc oder *Fertig (Esc)* bekommen Sie sie zurück.
 
-Beim Wechsel des Renderers bleiben die Whiteboard-Bedienelemente über der Zeichenfläche und gut lesbar.
+Cursor hervorheben
+==================
 
-Beim Zeichnen auf dem Bildschirm bietet eine Leiste auf der Zeichnung selbst Stift, Textmarker, Radierer, Farben, Rückgängig, Löschen und Fertig; am linken Rand lässt sie sich verschieben. Auch Esc beendet, Strg+Z macht rückgängig. Die intelligente Pause hält FrontEngines eigene Vollbildebenen nicht mehr für ein Vollbildprogramm und lässt die gerade benutzten Werkzeuge stehen (Zeichnen, Whiteboard, Cursoreffekte, Tastenanzeige, Lupe, eingefrorener Bildschirm, Messen, Bereichsauswahl und Simulation des Farbensehens), sodass eine Zeichnung nicht mehr mittendrin verschwindet.
+* *Hervorhebung* legt einen Ring um den Zeiger.
+* *Klick-Welle* zeigt, wo Sie klicken.
+* *Spotlight* dunkelt alles andere ab.
+
+Tastenanzeige
+=============
+
+Zeigt die gedrückten Tasten und auf Wunsch die Mausklicks. Platz und Größe sind wählbar. Alles, was Sie tippen, erscheint;
+schalten Sie die Anzeige aus, bevor Sie ein Passwort eingeben.
+
+Lupe
+====
+
+Eine Lupe, die dem Zeiger folgt.
+
+Bild einfrieren
+===============
+
+Bedeckt den Bildschirm mit einem Bild von sich selbst. Ihr Publikum sieht weiter dieses Bild, während Sie dahinter etwas anderes
+öffnen. Eine beliebige Taste, ein Doppelklick oder ``Strg+Umschalt+F7`` gibt den Bildschirm wieder frei.
+
+Whiteboard
+==========
+
+Eine Zeichenfläche ohne Rand.
+
+* **Bewegen**: mit der mittleren Maustaste ziehen, mit dem Rad zoomen.
+* **Gezeichnetes ändern**: auf Auswählen umschalten, eine Linie anklicken, dann verschieben oder löschen. Mit Umschalt wählen
+  Sie mehrere.
+* **Seiten**: so viele Sie brauchen, bis zu 50.
+* **Behalten**: als Datei speichern, die Sie weiter bearbeiten können, oder eine Seite als Bild.

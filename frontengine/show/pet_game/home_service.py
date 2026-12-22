@@ -3,7 +3,8 @@
 One shared 200 ms timer drives the world; no furniture or resident has its own
 timer. Elapsed time comes from a monotonic clock and gaps longer than a few
 seconds (sleep, hibernation, a stalled event loop, a clock jump) are dropped,
-not caught up, matching the pets' existing "no offline care" rule.
+not caught up, matching the pets' existing "no offline care" rule. Only a trip
+goes on meanwhile: it ends by the player's own clock (``trips.catch_up``).
 
 Each resident holds the ordinary ``PetProfileSession`` lease for its identity,
 so the same pet cannot also run as a desktop pet, but the session's own care
@@ -18,7 +19,7 @@ import secrets
 import uuid
 from concurrent.futures import Executor, Future
 from dataclasses import replace
-from time import monotonic
+from time import monotonic, time
 from typing import Callable, TypeVar
 
 from PySide6.QtCore import QObject, Qt, QTimer, Signal
@@ -29,7 +30,7 @@ from frontengine.user_setting.pet_profiles import PetProfiles
 from frontengine.user_setting.storage_session import StorageBusy
 from frontengine.utils.logging.loggin_instance import front_engine_logger
 from frontengine.utils.multi_language.retranslate import translate
-from frontengine.utils.pet_game import simulation, snapshot
+from frontengine.utils.pet_game import simulation, snapshot, trips
 from frontengine.utils.pet_game.behaviour import cancel_activity
 from frontengine.utils.pet_game.world import MODES, World
 
@@ -38,7 +39,7 @@ MAX_GAP_MS = 5000             # longer gaps are not simulated
 SAVE_DELAY_MS = 800           # coalesces drags and bursts of commands
 PERIODIC_SAVE_MS = 30000
 RETRY_MS = 5000
-_SAVE_EVENTS = {"settled", "placed", "arrived", "settle_failed"}
+_SAVE_EVENTS = {"settled", "placed", "arrived", "settle_failed", "trip_returned", "guest_left"}
 _T = TypeVar("_T")
 
 
@@ -135,9 +136,9 @@ class HomeService(QObject):
     def __init__(self, parent: QObject | None, store: HomeSaveStore, profiles: PetProfiles,
                  clock: Callable[[], float] = monotonic,
                  session_factory: Callable[..., PetProfileSession] = PetProfileSession,
-                 executor: Executor | None = None) -> None:
+                 executor: Executor | None = None, wall: Callable[[], float] = time) -> None:
         super().__init__(parent)
-        self.store, self.profiles = store, profiles
+        self.store, self.profiles, self._wall = store, profiles, wall
         if isinstance(store, HomeSaveStore):
             store._attach_service(self)
         try:
@@ -421,6 +422,10 @@ class HomeService(QObject):
         self.schedule_save()
         return result
 
+    def send_on_trip(self, identifier: str, destination: str) -> str:
+        """The one command that needs the player's clock: when the pet is due back, whatever the home does."""
+        return self.run(lambda world: trips.depart(world, identifier, destination, int(self._wall())))
+
     def _require_mutable(self) -> None:
         if self._closed or self._prepared_close is not None:
             raise ValueError("Home is closing or closed")
@@ -446,6 +451,7 @@ class HomeService(QObject):
         should_run = (self.world is not None and not self.pause_reasons
                       and not self._closed and self._prepared_close is None)
         if should_run and not self.timer.isActive():
+            trips.catch_up(self.world, int(self._wall()))       # trips go on while the home stands still
             self._last = self._clock()
             self.timer.start()
             self.periodic.start()
@@ -466,6 +472,8 @@ class HomeService(QObject):
         if 0 < elapsed <= MAX_GAP_MS and self.world is not None:
             simulation.advance(self.world, elapsed)
             self._dirty = True
+        elif elapsed > MAX_GAP_MS and self.world is not None:
+            trips.catch_up(self.world, int(self._wall()))
         self._publish()
 
     def _publish(self) -> None:

@@ -1,16 +1,15 @@
-Page Confort visuel
--------------------
+Confort visuel
+--------------
 
-* Filtre d'écran - un voile chaud, ambre, rosé, jaune, vert, bleu ou gris sur
-  l'écran, d'intensité réglable.
-* Règle de lecture - une bande qui suit le curseur pour garder sa ligne.
-* Pauses visuelles (min / s) - au bout de tant de minutes l'écran s'assombrit
-  pendant tant de secondes, puis vous le rend.
-* Vision des couleurs - simuler protanopie, deutéranopie, tritanopie ou
-  achromatopsie, pour vérifier qu'une maquette reste lisible.
-* Tous les écrans / Écran cible - comme ailleurs.
+.. image:: ../image/screen_care/screen_care.png
 
-Ces calques laissent passer les clics : tout ce qui est dessous continue de
-fonctionner.
+Quatre aides pour les longues journées devant l'écran. Les clics passent au travers de toutes.
 
-La simulation de vision des couleurs ne scintille plus et ses couleurs ne dérivent plus. Sous Windows, le calque est exclu de la capture d’écran et suit l’écran depuis un fil d’arrière-plan, en ne redessinant que ce qui a changé ; les captures et le partage d’écran ne le montrent donc pas. Ailleurs, c’est une image fixe, prise au démarrage et à chaque changement de réglage.
+* **Filtre d'écran** pose une couleur douce sur l'écran. *Intensité* en règle l'intensité.
+* **Règle de lecture** est une bande qui suit le pointeur, pour ne pas perdre la ligne dans un texte.
+* **Pauses visuelles (min / s)** assombrit l'écran après les minutes choisies, pendant les secondes choisies, puis vous le rend.
+* **Vision des couleurs** montre l'écran tel que le voient les personnes daltoniennes. Utile pour vérifier que ce que vous
+  créez reste lisible.
+
+Sous Windows, cette vue suit l'écran en direct et n'apparaît ni dans les captures ni dans le partage d'écran. Ailleurs, c'est
+une image fixe ; désactivez-la puis réactivez-la pour la rafraîchir.

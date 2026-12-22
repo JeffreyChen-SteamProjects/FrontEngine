@@ -1,13 +1,20 @@
-Fokus-Seite
------------
+Fokus
+-----
 
-* Hintergrundfenster abdunkeln - alles außer dem benutzten Fenster verdunkeln,
-  mit einstellbarer Stärke.
-* Störendes abdecken - einen Teil des Bildschirms verbergen: den unteren
-  Streifen mit der Taskleiste, die Ecke unten rechts, den oberen Streifen, eine
-  der beiden Seitenkanten oder den ganzen Bildschirm.
-* Zielbildschirm - welcher Bildschirm; ohne Nachfrage standardmäßig der, auf dem FrontEngine ist.
+.. image:: ../image/focus/focus.png
 
-Beide lassen Klicks durch: Was sie abdecken, funktioniert weiter, es lenkt nur
-nicht mehr ab. Eine Abdeckung bleibt außerdem in einer Bildschirmfreigabe
-sichtbar, denn etwas zu verdecken ist genau ihr Zweck.
+Zwei Wege, den Bildschirm ruhiger zu machen. Klicks gehen durch beide hindurch, alles darunter funktioniert weiter.
+
+Hintergrundfenster abdunkeln
+============================
+
+Dunkelt alles ab, nur nicht das Fenster, das Sie benutzen. *Stärke* bestimmt, wie dunkel. Wechseln Sie das Fenster,
+wandert der helle Bereich mit.
+
+Störendes abdecken
+==================
+
+Verdeckt einen Teil des Bildschirms: den Streifen mit der Taskleiste, eine Ecke, einen Rand oder alles.
+
+Beim Teilen des Bildschirms bleibt die Abdeckung für andere sichtbar, auch wenn Ihre übrigen Overlays verborgen sind. Etwas zu
+verdecken ist ja ihr Zweck.

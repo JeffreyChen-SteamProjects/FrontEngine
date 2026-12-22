@@ -14,8 +14,10 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Callable
 
 from frontengine.utils.pet_companion.stats import MAX_AFFECTION
+from frontengine.utils.pet_game import kitchen
 from frontengine.utils.pet_game.environment import sky, weather
 from frontengine.utils.pet_game.layout import RESIDENT_ID, checked_int
+from frontengine.utils.pet_game.merchant import MERCHANT
 from frontengine.utils.pet_game.schedule import DAY_MS, game_day
 
 if TYPE_CHECKING:
@@ -105,15 +107,22 @@ MILESTONES = (
     lambda w: len(w.furniture) >= 10,
     lambda w: any(value >= 20 for value in w.relations.values()),
     lambda w: w.progress.goals.get("celebration") == "claimed",
+    lambda w: kitchen.dishes_known(w) >= DISHES_FOR_LEVEL,
+    lambda w: len(w.progress.postcards) >= POSTCARDS_FOR_LEVEL,
 )
+DISHES_FOR_LEVEL, POSTCARDS_FOR_LEVEL = 3, 3
 COMMISSIONS = (("herb", 3, 18), ("herb", 5, 30), ("flower", 2, 24), ("toy", 1, 40), ("toy", 2, 85),
                ("furniture:stool", 1, 70))
+# Only asked of a home with a kitchen, and only for dishes its level already allows.
+KITCHEN_COMMISSIONS = (("vegetable", 3, 20), ("bread", 2, 34), ("salad", 2, 38), ("soup", 1, 30), ("pancakes", 2, 52),
+                       ("flower_tea", 1, 30), ("veggie_pie", 1, 58), ("hot_pot", 1, 78))
 WISHES = {
     "plant": lambda w, r: placed(w, "decoration"),
     "friend_meal": None,
     "new_leisure": lambda w, r: placed(w, "leisure"),
     "play_time": None,
     "cozy_bed": lambda w, r: sum(1 for p in w.furniture.values() if p.definition == "bed_cozy"),
+    "home_cooking": None,
 }
 
 
@@ -130,6 +139,26 @@ def _checked_upgrades(value: object) -> dict[str, int]:
     return dict(value)
 
 
+def _checked_visits(value: object, fields: set[str]) -> dict[str, dict]:
+    """How often and when last: places pets went to, and neighbours who came."""
+    if not isinstance(value, dict) or len(value) > 64:
+        raise ValueError("Invalid visits")
+    for key, card in value.items():
+        if not isinstance(key, str) or not 1 <= len(key) <= 48 or not isinstance(card, dict) or set(card) != fields:
+            raise ValueError("Invalid visit")
+        checked_int(card["count"], 1, 10 ** 9, "visit count")
+        checked_int(card["day"], 1, 10 ** 7, "visit day")
+    return {key: dict(card) for key, card in value.items()}
+
+
+def _checked_postcards(value: object) -> dict[str, dict]:
+    cards = _checked_visits(value, {"count", "day", "resident"})
+    if any(not isinstance(card["resident"], str) or not RESIDENT_ID.fullmatch(card["resident"])
+           for card in cards.values()):
+        raise ValueError("Invalid postcard sender")
+    return cards
+
+
 @dataclass
 class Progress:
     stats: dict[str, int] = field(default_factory=dict)
@@ -140,6 +169,8 @@ class Progress:
     events: list[dict] = field(default_factory=list)
     event_days: dict[str, dict[str, int]] = field(default_factory=dict)
     upgrades: dict[str, int] = field(default_factory=dict)       # workstation kind -> level 2..3
+    postcards: dict[str, dict] = field(default_factory=dict)     # destination -> {count, day, resident}: the last visit
+    guests: dict[str, dict] = field(default_factory=dict)        # neighbour or the merchant -> {count, day}: the last visit
     next_check_ms: int = 0                                       # runtime only
 
     def count(self, key: str) -> None:
@@ -152,13 +183,15 @@ class Progress:
                 "wishes": {key: dict(value) for key, value in sorted(self.wishes.items())},
                 "arrivals": dict(sorted(self.arrivals.items())), "events": [dict(e) for e in self.events],
                 "upgrades": dict(sorted(self.upgrades.items())),
+                "postcards": {key: dict(value) for key, value in sorted(self.postcards.items())},
+                "guests": {key: dict(value) for key, value in sorted(self.guests.items())},
                 "event_days": {kind: dict(sorted(scopes.items())) for kind, scopes in sorted(self.event_days.items())}}
 
     @classmethod
     def from_dict(cls, data: object, version: int = 8) -> Progress:
         keys = {"stats", "goals", "commissions", "wishes", "arrivals", "events"}
         required = keys | ({"event_days"} if version >= 8 else set())
-        if not isinstance(data, dict) or not required <= set(data) <= keys | {"upgrades", "event_days"}:
+        if not isinstance(data, dict) or not required <= set(data) <= keys | {"upgrades", "event_days", "postcards", "guests"}:
             raise ValueError("Invalid home progress")
         progress = cls()
         progress.stats = _checked_counts(data["stats"], MAX_STATS)
@@ -170,9 +203,18 @@ class Progress:
         progress.events = _checked_events(data["events"])
         progress.upgrades = _checked_upgrades(data.get("upgrades", {}))
         progress.event_days = _checked_event_days(data.get("event_days", {}))
+        progress.postcards = _checked_postcards(data.get("postcards", {}))
+        progress.guests = _checked_visits(data.get("guests", {}), {"count", "day"})
         for event in progress.events:
             progress.record_event_day(event["kind"], event["resident"], event["day"])
         return progress
+
+    def record_postcard(self, destination: str, resident: str, day: int) -> None:
+        count = self.postcards.get(destination, {}).get("count", 0)
+        self.postcards[destination] = {"count": min(10 ** 9, count + 1), "day": day, "resident": resident}
+
+    def record_guest(self, guest: str, day: int) -> None:
+        self.guests[guest] = {"count": min(10 ** 9, self.guests.get(guest, {}).get("count", 0) + 1), "day": day}
 
     def record_event_day(self, kind: str, resident: str | None, day: int) -> None:
         scope = resident if LIFE_EVENT_RULES[kind].per_resident else ""
@@ -224,7 +266,7 @@ def _checked_commissions(value: object) -> dict:
     offers = []
     for offer in value["offers"]:
         if not isinstance(offer, dict) or set(offer) != {"item", "count", "coins", "done"} \
-                or (offer["item"], offer["count"], offer["coins"]) not in COMMISSIONS \
+                or (offer["item"], offer["count"], offer["coins"]) not in COMMISSIONS + KITCHEN_COMMISSIONS \
                 or not isinstance(offer["done"], bool):
             raise ValueError("Invalid commission")
         offers.append(dict(offer))
@@ -356,12 +398,19 @@ def _seeded(world: World, *parts: object) -> int:
     return int.from_bytes(hashlib.sha256(text.encode("ascii")).digest()[:8], "big")
 
 
+def _commission_pool(world: World) -> list[tuple[str, int, int]]:
+    if not kitchen.has_kitchen(world):
+        return list(COMMISSIONS)
+    levels = {item: recipe.unlock_level for recipe in world.catalog.recipes.values() for item in recipe.outputs}
+    return list(COMMISSIONS) + [offer for offer in KITCHEN_COMMISSIONS if unlocked(world, levels.get(offer[0], 1))]
+
+
 def refresh_commissions(world: World) -> None:
     """Three offers per game day; unfinished ones are simply replaced, never punished."""
     day = game_day(world.time_ms)
     if world.progress.commissions["day"] == day:
         return
-    seed, pool = _seeded(world, "commissions", day), list(COMMISSIONS)
+    seed, pool = _seeded(world, "commissions", day), _commission_pool(world)
     offers = []
     for index in range(3):
         item, count, coins = pool.pop((seed >> (index * 8)) % len(pool))
@@ -421,6 +470,8 @@ LIFE_EVENT_RULES = {
     "green_home": EventRule(False, 0), "full_house": EventRule(False, 0), "celebration": EventRule(False, 0),
     "friends_dinner": EventRule(False, 1), "rainy_day": EventRule(False, 1), "starry_night": EventRule(False, 1),
     "new_friend": EventRule(True, 0), "skilled": EventRule(True, 0), "birthday": EventRule(True, 1),
+    "first_dish": EventRule(False, 0), "first_trip": EventRule(False, 0),
+    "first_guest": EventRule(False, 0),
 }
 LIFE_EVENTS = tuple(LIFE_EVENT_RULES)
 FRIEND_LEVEL, SKILLED_LEVEL, GREEN_HOME_DECORATIONS, FULL_HOUSE, HARVEST_UNITS = 20, 3, 5, 4, 10
@@ -450,6 +501,9 @@ def _once_events(world: World) -> None:
         "harvest": _stat(world, SETTLED_HERBS, SETTLED_FLOWERS) >= HARVEST_UNITS,
         "green_home": placed(world, "decoration") >= GREEN_HOME_DECORATIONS,
         "full_house": len(world.residents) >= FULL_HOUSE,
+        "first_dish": kitchen.dishes_known(world) > 0,
+        "first_trip": bool(world.progress.postcards),
+        "first_guest": bool(set(world.progress.guests) - {MERCHANT}),
     }
     for kind, happened_now in reached.items():
         if happened_now and due(world, kind):
@@ -458,7 +512,7 @@ def _once_events(world: World) -> None:
 
 def _daily_events(world: World) -> None:
     """Moments that can come back on another day: dinners and the sky."""
-    awake = [r for r in world.residents.values() if not r.parked and not r.away
+    awake = [r for r in world.residents.values() if r.present
              and (r.activity is None or r.activity.kind not in ("sleep", "nap"))]
     eating = [r for r in awake if r.activity is not None and r.activity.kind == "eat" and r.activity.phase == "using"]
     diners_by_zone = Counter(resident.zone for resident in eating)
@@ -523,7 +577,7 @@ def update(world: World) -> None:
     _automate(world)
     for identifier in sorted(world.residents):
         resident = world.residents[identifier]
-        if not resident.parked and not resident.away:
+        if resident.present:
             _update_wish(world, resident)
     for identifier in [key for key in world.progress.wishes if key not in world.residents]:
         del world.progress.wishes[identifier]

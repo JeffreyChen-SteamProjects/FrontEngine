@@ -1,25 +1,22 @@
-Widgets-Seite
--------------
+Widgets
+-------
 
-* Audio-Spektrum - Balken oder ein Ring, die sich zum Ton der Lautsprecher
-  bewegen, mit einstellbarer Bänderzahl. Dies nimmt tatsächlich Ton auf, nur im
-  Arbeitsspeicher, um Frequenzen zu berechnen; nichts wird aufgezeichnet oder
-  gesendet, und die Aufnahme endet mit dem Spektrum. Windows und macOS (macos-Extra und Berechtigung; native macOS-Prüfung steht aus).
-* Systemmonitor - CPU, Speicher, Festplatte, Akku und Netzwerkdurchsatz als
-  kleine, stets sichtbare Anzeige. Die gewünschten Linien sind ankreuzbar; eine
-  ausgeblendete Linie zeichnet weiter auf und zeigt beim Einblenden, was
-  inzwischen geschah.
-* Aktuelle Wiedergabe anzeigen - der Titel, bei dem Ihr Player gerade ist.
-* Notizzettel - „Neue Notiz“ legt eine auf den Desktop, „Notizen schließen“
-  räumt sie weg. „Meine Notizen beim Start wieder öffnen“ holt sie beim
-  nächsten Mal zurück.
+.. image:: ../image/widgets/widgets.png
 
-Widgets → Aufgaben und Kalender bietet Häkchen, optionale lokale Fälligkeit und lokalen UTF-8-.ics-Import einzelner VEVENT/VTODO. Heute zeigt unvollständige undatierte/fällige/überfällige Aufgaben und überlappende Ereignisse; ganztägige/Mitternacht-Enden exklusiv. Bekannte IANA-TZID über Qt, UTC lokal angezeigt, flottierende Zeiten lokal, Datum bleibt Datum. DST: erste Wiederholung, Offset vor Lücke; DURATION-Tage bleiben nominal lokal. UID+RECURRENCE-ID aktualisiert, niedrigere SEQUENCE überschreibt nicht, Häkchen bleiben, CANCELLED entfernt. Faltung/TEXT-Escapes; keine Links/Alarme/Anhänge geöffnet. RRULE/RDATE/EXDATE/eigene unbekannte Zonen atomar abgelehnt, einzelne Vorkommen exportieren. tasks.json neben Einstellungen: 500 Einträge/vier MiB, Titel 1000/Beschreibung 2000 Zeichen, atomar mit Erhalt bei Fehlern. Import vier MiB/Zeile 8192 Zeichen, kein Netz/Sync/Alarm. Lazy Worker serialisiert Datei-I/O, Schluss stoppt Timer/späte Ergebnisse. Heute ist in Batch-Schließen/Verbergen registriert und startet nur explizit; Daten bleiben, Widget wird nicht automatisch wiederhergestellt.
+Kleine Dinge, die auf dem Desktop bleiben. Hier schalten Sie sie ein; schließen können Sie sie hier oder im
+:doc:`control_center`.
 
-Abbruchdatensätze zählen zur 500er-Grenze und verhindern Wiederherstellung durch alte Importe. Alles leeren fragt nach und entfernt Aufgaben, Termine und Abbruchdaten. Heute nutzt normale Qt-Softwarezeichnung, damit der Compositor die Bedienung nicht verdeckt.
+* **Notizzettel**: *Neue Notiz* legt eine Notiz auf den Desktop. Schreiben Sie hinein und ziehen Sie sie an ihren
+  Platz. Mit *Meine Notizen beim Start von FrontEngine wieder öffnen* sind Ihre Notizen beim nächsten Mal wieder da.
+* **Aufgaben und Kalender**: eine Liste mit Aufgaben, auf Wunsch mit Uhrzeit. *Lokale .ics importieren* übernimmt Termine aus einer Kalenderdatei.
+  *Heute-Widget anzeigen* zeigt auf dem Desktop, was heute fällig und was überfällig ist.
+* **Systemmonitor**: Prozessor, Speicher, Festplatte, Akku und Netzwerk. Haken Sie an, was Sie sehen möchten.
+* **Audio-Spektrum**: Balken oder ein Ring, die sich zum Ton Ihres Computers bewegen. Der Ton wird nur im Speicher
+  ausgewertet und nie aufgenommen.
+* **Aktuelle Wiedergabe anzeigen**: der Titel, den Ihr Musikprogramm gerade spielt. Nur Windows.
 
-Der Text von Haftnotizen bleibt beim Wechsel des globalen Renderers sichtbar und bearbeitbar.
+Serientermine lassen sich nicht als Serie übernehmen; exportieren Sie die einzelnen Termine. Dieselbe Datei noch einmal
+eingelesen aktualisiert die Termine, Ihre Haken bleiben. Die Liste fasst 500 Einträge, erinnert Sie nicht und verlässt Ihren
+Computer nie. Erinnerungen finden Sie unter :doc:`presets`.
 
-Beim Wechsel der Oberflächensprache werden auch die Auswahltexte für Qualität, Messmodus, Texterfassung, Kamerarahmen und Spektrumstil aktualisiert. Die ausgewählten Werte bleiben erhalten; der Sprachwechsel wendet keine andere Werkzeugeinstellung an.
-
-Wird der Aufgabeneditor während der Kalenderauswahl oder der Bestätigung zum Leeren geschlossen, verwirft er die zurückgegebene Auswahl und behält gespeicherte Aufgaben bei. Wird nur die Auswahl oder Bestätigung abgebrochen, ist ein weiterer Versuch möglich. Nach dem erneuten Öffnen bleibt der Editor mit der gemeinsamen Aufgabenliste verbunden.
+Das Spektrum läuft unter Windows, und unter :doc:`macOS und Linux mit einem Zusatz <platforms>`.

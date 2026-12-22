@@ -1,17 +1,18 @@
-Hintergrund-Seite
------------------
+Hintergrund
+-----------
 
-Ein Hintergrund liegt unter allen Fenstern und steht damit nie im Weg.
+.. image:: ../image/wallpaper/wallpaper.png
 
-* Bildschirm - jeder Bildschirm kann einen eigenen Ordner nutzen.
-* Ordner wählen… - wo Bilder oder Videos liegen.
-* Wechseln alle - wie lange jedes bleibt, von 30 Sekunden bis zu einer Stunde.
-* Zufällig - gemischte Reihenfolge.
-* Unterordner einbeziehen.
-* Auf Audio reagieren - der Hintergrund folgt dem, was die Lautsprecher
-  wiedergeben. Gelesen wird ein Pegel, nicht der Ton selbst. Windows und macOS (macos-Extra und Berechtigung; native macOS-Prüfung steht aus).
-* Ruhezeiten - zwischen den beiden angegebenen Zeiten den Ruhe-Ordner nehmen,
-  für etwas Ruhigeres während der Arbeit.
-* Hintergrund starten / Nächster Hintergrund.
+Ein Hintergrund, der von selbst wechselt und hinter allen Fenstern liegt.
 
-Hintergrundordner dürfen Bilder, animierte GIF- oder WebP-Dateien und Videos (MP4, WebM, AVI) enthalten: Videos laufen ohne Ton in Schleife, pausieren, solange sie ausgeblendet sind, und was sich nicht anzeigen lässt, wird übersprungen.
+1. Klicken Sie auf *Ordner wählen …* und wählen Sie einen Ordner mit Bildern, GIFs oder Videos.
+2. Legen Sie unter *Wechseln alle* fest, wie lange jedes bleibt.
+3. Klicken Sie auf *Hintergrund starten*. *Nächster Hintergrund* schaltet sofort weiter.
+
+Videos laufen ohne Ton, und was sich nicht anzeigen lässt, wird übersprungen. Bei mehreren Bildschirmen wählen Sie zuerst
+unter *Bildschirm* einen aus: Jeder kann einen eigenen Ordner haben.
+
+* *Zufällig* mischt die Reihenfolge. *Unterordner einbeziehen* sucht auch in den Ordnern darin.
+* *Auf Audio reagieren*: Der Hintergrund bewegt sich zur Musik. Gelesen wird nur die Lautstärke. Das geht unter Windows,
+  und unter :doc:`macOS und Linux mit einem Zusatz <platforms>`.
+* *Ruhezeiten* verwendet zwischen zwei Uhrzeiten einen anderen Ordner, etwa ruhigere Bilder zum Arbeiten.

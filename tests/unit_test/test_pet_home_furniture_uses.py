@@ -14,13 +14,15 @@ from frontengine.utils.pet_pack.layered import HOME_POSES
 
 PET = "b" * 32
 # Lights, plants and the rug are looked at; the stairs help pets climb onto raised pieces.
-LOOK_ONLY = {"plant_pot", "wall_lamp", "rug", "string_lights", "floor_lamp", "hanging_plants", "pet_stairs"}
-OWN_POSES = {"bookshelf": "read", "piano": "music", "easel": "paint", "aquarium": "watch",
+LOOK_ONLY = {"bonsai", "paper_lantern", "wind_chime", "plant_pot", "wall_lamp", "rug", "string_lights",
+             "floor_lamp", "hanging_plants", "pet_stairs"}
+OWN_POSES = {"gramophone": "music", "koi_pond": "watch",
+             "bookshelf": "read", "piano": "music", "easel": "paint", "aquarium": "watch",
              "grandfather_clock": "watch", "tv_set": "watch", "fireplace": "watch", "telescope": "watch",
              "bath_tub": "bathe", "shower": "bathe", "wardrobe_closet": "dress"}
 
 
-def test_only_lights_plants_rug_and_stairs_have_no_use():
+def test_only_pieces_to_look_at_have_no_use():
     catalog = builtin_catalog()
     assert {name for name, definition in catalog.furniture.items() if definition.activity is None} == LOOK_ONLY
 

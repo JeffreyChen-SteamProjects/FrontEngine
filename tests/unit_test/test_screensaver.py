@@ -181,11 +181,11 @@ def test_it_closes_only_what_it_opened(tmp_path, monkeypatch, make_main_window):
 
         mine = Sentinel()
         page.video_widget_list.append(mine)          # 使用者離開前就開著的
-        page.ready_to_play = True
-        page.video_path = "whatever.mp4"
+        (tmp_path / "clip.mp4").write_bytes(b"not really")
+        page.video_path = str(tmp_path / "clip.mp4")
 
         theirs = Sentinel()
-        monkeypatch.setattr(page, "start_play_video",
+        monkeypatch.setattr(page, "start",
                             lambda: page.video_widget_list.append(theirs))
 
         window._start_screensaver("video")
@@ -213,10 +213,9 @@ def test_a_page_with_nothing_set_up_is_never_started(tmp_path, monkeypatch, make
     try:
         window = make_main_window({"language": "English"})
         page = window.video_setting_ui
-        page.ready_to_play = False
 
         started = []
-        monkeypatch.setattr(page, "start_play_video", lambda: started.append(True))
+        monkeypatch.setattr(page, "start", lambda: started.append(True))
 
         window._start_screensaver("video")
         assert started == []

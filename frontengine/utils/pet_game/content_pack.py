@@ -28,6 +28,7 @@ from frontengine.utils.pet_game.catalog import (
     ACTIVITIES, CATEGORIES, NEEDS, POSES, PROFESSIONS, Catalog, FurnitureDefinition, ThemeDefinition,
     builtin_catalog, check_furniture,
 )
+from frontengine.utils.pet_game.decor import STYLES, SURFACES, PatternDefinition
 from frontengine.utils.pet_game.layout import THEMES
 
 PACK_FOLDER = "pet-home-packs"
@@ -38,6 +39,7 @@ MAX_MANIFEST_BYTES = 64 * 1024
 MAX_PACKS = 32
 MAX_PACK_FURNITURE = 64
 MAX_PACK_THEMES = 8
+MAX_PACK_PATTERNS = 16
 MAX_PICTURE_BYTES = 2 * 1024 * 1024
 MAX_PACK_FILES = 400
 # Anything that could run is refused outright, whatever it claims to be.
@@ -46,8 +48,9 @@ FORBIDDEN_SUFFIXES = {".py", ".pyc", ".pyw", ".js", ".mjs", ".exe", ".dll", ".so
 _PACK_ID = re.compile(r"[a-z][a-z0-9_]{0,23}")
 _LOCAL_ID = re.compile(r"[a-z][a-z0-9_]{0,21}")
 _PACK_FIELDS = {"format", "version", "id", "name", "source", "license", "furniture"}
-_OPTIONAL_PACK_FIELDS = {"themes"}
+_OPTIONAL_PACK_FIELDS = {"themes", "patterns"}
 _THEME_FIELDS = {"id", "name", "base", "floor", "day", "night"}
+_PATTERN_FIELDS = {"id", "name", "surface", "style", "color", "accent"}
 _PIECE_FIELDS = {"id", "name", "category", "width", "solid", "points", "activity", "effects", "price", "comfort",
                  "poses", "profession", "art"}
 _OPTIONAL_PIECE_FIELDS = {"points", "activity", "effects", "price", "comfort", "poses", "profession", "art"}
@@ -63,6 +66,7 @@ class ContentPack:
     furniture: list[FurnitureDefinition] = field(default_factory=list)
     pictures: dict[str, dict[str, Path]] = field(default_factory=dict)    # furniture id -> theme -> png
     themes: list[ThemeDefinition] = field(default_factory=list)
+    patterns: list[PatternDefinition] = field(default_factory=list)
 
 
 def _text(value: object, limit: int, label: str) -> str:
@@ -158,7 +162,7 @@ def _piece(raw: object, pack: str) -> tuple[FurnitureDefinition, str]:
 
 def _color(value: object) -> tuple[int, int, int]:
     if not isinstance(value, list) or len(value) != 3 or any(type(c) is not int or not 0 <= c <= 255 for c in value):
-        raise ValueError("Invalid pack theme colour")
+        raise ValueError("Invalid pack colour")
     return value[0], value[1], value[2]
 
 
@@ -169,6 +173,17 @@ def _theme(raw: object, pack: str) -> ThemeDefinition:
         raise ValueError("Invalid pack theme id or base")
     return ThemeDefinition(f"{pack}__{raw['id']}", _text(raw["name"], 64, "theme name"), raw["base"],
                            _color(raw["floor"]), _color(raw["day"]), _color(raw["night"]))
+
+
+def _pattern(raw: object, pack: str) -> PatternDefinition:
+    if not isinstance(raw, dict) or set(raw) != _PATTERN_FIELDS:
+        raise ValueError("Invalid pack pattern fields")
+    if not isinstance(raw["id"], str) or not _LOCAL_ID.fullmatch(raw["id"]):
+        raise ValueError("Invalid pack pattern id")
+    if raw["surface"] not in SURFACES or raw["style"] not in STYLES:
+        raise ValueError("Invalid pack pattern surface or style")
+    return PatternDefinition(f"{pack}__{raw['id']}", "", _text(raw["name"], 64, "pattern name"), raw["surface"],
+                             raw["style"], _color(raw["color"]), _color(raw["accent"]))
 
 
 def parsed(text: str) -> object:
@@ -205,6 +220,16 @@ def _add_themes(pack: ContentPack, raw_themes: list) -> None:
         pack.themes.append(theme)
 
 
+def _add_patterns(pack: ContentPack, raw_patterns: object) -> None:
+    if not isinstance(raw_patterns, list) or len(raw_patterns) > MAX_PACK_PATTERNS:
+        raise ValueError("A pack holds up to 16 wallpapers and floors")
+    for raw in raw_patterns:
+        pattern = _pattern(raw, pack.identifier)
+        if any(other.identifier == pattern.identifier for other in pack.patterns):
+            raise ValueError(f"Duplicate pattern id in pack: {pattern.identifier}")
+        pack.patterns.append(pattern)
+
+
 def _add_furniture(pack: ContentPack, raw_furniture: list) -> None:
     for raw in raw_furniture:
         definition, art = _piece(raw, pack.identifier)
@@ -226,11 +251,12 @@ def load_pack(root: Path) -> ContentPack:
         raise ValueError("A pack holds up to 64 pieces of furniture")
     if not isinstance(raw_themes, list) or len(raw_themes) > MAX_PACK_THEMES:
         raise ValueError("A pack holds up to 8 themes")
-    if not raw_furniture and not raw_themes:
-        raise ValueError("A pack brings at least one piece of furniture or one theme")
+    if not raw_furniture and not raw_themes and not data.get("patterns"):
+        raise ValueError("A pack brings at least one piece of furniture, theme, wallpaper or floor")
     pack = ContentPack(identifier, _text(data["name"], 64, "name"), _text(data["source"], 200, "source"),
                        _text(data["license"], 64, "license"), root)
     _add_themes(pack, raw_themes)
+    _add_patterns(pack, data.get("patterns", []))
     _add_furniture(pack, raw_furniture)
     return pack
 
@@ -258,4 +284,5 @@ def catalog_with_packs(packs: list[ContentPack]) -> Catalog:
     base = builtin_catalog()
     furniture = list(base.furniture.values()) + [piece for pack in packs for piece in pack.furniture]
     themes = [theme for pack in packs for theme in pack.themes]
-    return Catalog(furniture, list(base.recipes.values()), list(base.items.values()), themes)
+    patterns = [*base.patterns.values(), *(pattern for pack in packs for pattern in pack.patterns)]
+    return Catalog(furniture, list(base.recipes.values()), list(base.items.values()), themes, patterns)

@@ -1,17 +1,20 @@
-WEB Page
---------
+Web
+---
 
 .. image:: ../image/web/web.png
 
-* Open web with url - show the address in the box.
-* Open local file - treat the box as a path to a local html file.
-* Enable input - let the page receive clicks and typing.
-* Opacity - how see-through the page is.
-* Zoom - page zoom, from 50% to 200%.
-* Auto refresh - reload every 30 seconds up to every 15 minutes.
-* Dashboard URLs - one address per line; lines starting with # are ignored.
+Keeps a web page over everything else: a chat, a stream, a train board.
 
-    * Start dashboard - rotate through those addresses.
-    * Next page - move to the next one now.
+1. Type the address and press ``Enter``. ``example.com`` is enough; YouTube links open as a player.
+   For a web page on this computer, drop the ``.html`` file on the page or press *Choose a web page file...*.
+2. Set *Opacity*, *Zoom* and *Load it again every*. The page on screen follows.
+3. Press *Close* when you are done.
 
-* Show on all screen / Show on all window bottom / Target monitor - as on the other pages.
+Clicks go through the web page to the window below. Turn on *Let me click and type in it* before you open it if you
+want to use the page itself.
+
+Dashboard
+=========
+
+Type several addresses, one per line, and press *Start the dashboard*. They all open, and one is shown at a time.
+*Next page*, or the hotkey for it, moves on. Lines starting with ``#`` are ignored.

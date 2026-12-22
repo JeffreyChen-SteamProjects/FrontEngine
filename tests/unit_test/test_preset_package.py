@@ -10,7 +10,7 @@ from frontengine.ui.menu.preset_menu import apply_state_transaction, package_too
 from frontengine.user_setting.preset_repository import PresetRepository
 from frontengine.utils.imervue import puppet_asset
 from frontengine.utils.imervue.puppet_asset import ArchiveBudgetError
-from frontengine.utils.multi_language.language_wrapper import language_wrapper
+from frontengine.utils.multi_language.retranslate import translate
 
 
 def _files(tmp_path, **contents):
@@ -144,16 +144,15 @@ def test_the_export_error_names_the_shared_limits():
 def _page(kind, lifetime):
     if kind == "video":
         from frontengine.ui.page.video.video_setting_ui import VideoSettingUI
-        return VideoSettingUI(lifetime=lifetime), "video_setting_ui", "video_path", "ready_to_play", "ready_label"
+        return VideoSettingUI(lifetime=lifetime), "video_setting_ui", "video_path"
     if kind == "image":
         from frontengine.ui.page.image.image_setting_ui import ImageSettingUI
-        return ImageSettingUI(lifetime=lifetime), "image_setting_ui", "image_path", "ready_to_play", "ready_label"
+        return ImageSettingUI(lifetime=lifetime), "image_setting_ui", "image_path"
     if kind == "gif":
         from frontengine.ui.page.gif.gif_setting_ui import GIFSettingUI
-        return GIFSettingUI(lifetime=lifetime), "gif_setting_ui", "gif_image_path", "ready_to_play", "ready_label"
+        return GIFSettingUI(lifetime=lifetime), "gif_setting_ui", "gif_image_path"
     from frontengine.ui.page.sound_player.sound_player_setting_ui import SoundPlayerSettingUI
-    return (SoundPlayerSettingUI(lifetime=lifetime), "sound_player_setting_ui", "wav_sound_path",
-            "wav_ready_to_play", "wav_ready_label")
+    return SoundPlayerSettingUI(lifetime=lifetime), "sound_player_setting_ui", "player_sound_path"
 
 
 class _FailingPage:
@@ -164,41 +163,45 @@ class _FailingPage:
         raise ValueError("bad page")
 
 
-def _assert_cleared(page, field, flag, label):
-    assert getattr(page, field) is None and getattr(page, flag) is False
-    assert getattr(page, label).text() == language_wrapper.language_word_dict.get("Not Ready")
+def _assert_cleared(page, field):
+    assert getattr(page, field) is None and not page.has_playable_source()
+    assert page.ready_label.text() == translate(*page.source_kind.missing)
 
 
 @pytest.mark.parametrize("kind", ["video", "image", "gif", "sound"])
 def test_an_empty_preset_clears_the_previous_media(tmp_path, kind, *, lifetime_factory):
     lifetime_factory()
-    page, attribute, field, flag, label = _page(kind, lifetime_factory())
+    page, attribute, field = _page(kind, lifetime_factory())
     ui = SimpleNamespace(**{attribute: page})
     section = {"video": "video", "image": "image", "gif": "gif"}.get(kind, "sound")
     try:
         empty = page.get_state()
         demo = str(tmp_path / "demo.mp4")
         apply_state_transaction(ui, {section: dict(empty, **{field: demo})})
-        assert getattr(page, field) == demo and getattr(page, flag) is True
+        assert getattr(page, field) == demo and page.missing() is None
         page.set_state({})                                  # an older preset without the field keeps the file
         assert getattr(page, field) == demo
         apply_state_transaction(ui, {section: empty})
-        _assert_cleared(page, field, flag, label)
+        _assert_cleared(page, field)
         failing = SimpleNamespace(**{attribute: page, "text_setting_ui": _FailingPage()})
         with pytest.raises(RuntimeError, match="bad page"):
             apply_state_transaction(failing, {section: dict(empty, **{field: demo}), "text": {}})
-        _assert_cleared(page, field, flag, label)           # the rollback restored the empty snapshot
+        _assert_cleared(page, field)           # the rollback restored the empty snapshot
     finally:
         page.close()
 
 
-def test_an_empty_music_field_clears_the_music_too(tmp_path, *, lifetime_factory):
+def test_a_preset_with_a_wav_file_apart_still_fills_the_one_sound(tmp_path, *, lifetime_factory):
+    """Presets from when the page had a place for WAV files and one for music."""
     lifetime_factory()
     page = _page("sound", lifetime_factory())[0]
+    song, effect = str(tmp_path / "song.mp3"), str(tmp_path / "effect.wav")
     try:
-        page.set_state({"player_sound_path": str(tmp_path / "song.mp3")})
-        page.set_state({"player_sound_path": None})
+        page.set_state({"player_sound_path": None, "wav_sound_path": effect})
+        assert page.player_sound_path == effect
+        page.set_state({"player_sound_path": song, "wav_sound_path": effect})
+        assert page.player_sound_path == song
+        page.set_state({"player_sound_path": None, "wav_sound_path": None})
         assert page.player_sound_path is None
-        assert page.player_ready_label.text() == language_wrapper.language_word_dict.get("Not Ready")
     finally:
         page.close()

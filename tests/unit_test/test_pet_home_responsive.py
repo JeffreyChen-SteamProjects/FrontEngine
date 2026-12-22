@@ -1,7 +1,7 @@
 """A narrow home page keeps its welcome text and creation controls readable."""
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QLabel
+from PySide6.QtWidgets import QApplication
 
 from frontengine.ui.menu.language_menu import LANGUAGES, set_language
 from frontengine.ui.page.wrapping_buttons import WrappingCheckBox
@@ -29,6 +29,7 @@ def test_created_home_fits_actual_narrow_window_with_arial(windows_arial, make_m
                     QApplication.processEvents()
                 assert window.width() == 536, (language, key, window.width())
                 assert page._scroll.horizontalScrollBar().maximum() == 0, (language, key)
+                assert page.tabs.currentWidget().horizontalScrollBar().maximum() == 0, (language, key)
     finally:
         set_language('English', window)
 
@@ -39,8 +40,6 @@ def test_empty_home_fits_narrow_window_in_every_language(make_main_window):
     window.resize(536, 500)
     window.show()
     page = window.pet_home_ui
-    intro = next(label for label in page.intro_section.findChildren(QLabel)
-                 if label.wordWrap() and label is not page.intro_section.title_label)
     try:
         for _label, language in LANGUAGES:
             assert set_language(language, window)
@@ -48,8 +47,7 @@ def test_empty_home_fits_narrow_window_in_every_language(make_main_window):
                 QApplication.processEvents()
             viewport = page._scroll.viewport()
             assert page._scroll.horizontalScrollBar().maximum() == 0, language
-            for control in (page.intro_section.title_label, intro, page.status,
-                            page.create_button, page.sandbox_button):
+            for control in (page.status, page.create_button, page.sandbox_button):
                 left = control.mapTo(viewport, QPoint(0, 0)).x()
                 assert left >= 0, (language, control.objectName())
                 assert left + control.width() <= viewport.width(), (language, control.objectName())
@@ -76,6 +74,7 @@ def test_created_home_does_not_widen_the_whole_page(make_main_window):
                 for _ in range(3):
                     QApplication.processEvents()
                 assert page._scroll.horizontalScrollBar().maximum() == 0, (language, key, window.width())
+                assert page.tabs.currentWidget().horizontalScrollBar().maximum() == 0, (language, key)
                 for check in page.tabs.findChildren(WrappingCheckBox):
                     if check.isVisible():
                         assert check.height() >= check.heightForWidth(check.width()), (language, key)
@@ -109,7 +108,7 @@ def test_work_recovery_keeps_toolbar_below_home(make_main_window):
     page.tabs.select("pet_home_residents_section")
     page.select_resident(pet)
     QTest.qWait(200)
-    before = page.pending_list.height()
+    before = len(page.pending_bar.buttons)
     world.furnish(zone)
     behaviour.cancel_activity(world, world.residents[pet], "fixture")
     assert world.command(pet, "work") == "accepted"
@@ -117,7 +116,7 @@ def test_work_recovery_keeps_toolbar_below_home(make_main_window):
     page.refresh()
     QTest.qWait(200)
     assert world.residents[pet].activity.kind == "work"
-    assert page.pending_list.height() < before
+    assert len(page.pending_bar.buttons) < before
     view = QRect(page.view_area.mapTo(page, QPoint()), page.view_area.size())
     toolbar = QRect(page.shortcuts.mapTo(page, QPoint()), page.shortcuts.size())
     assert toolbar.top() > view.bottom(), (view.getRect(), toolbar.getRect())

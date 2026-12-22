@@ -32,8 +32,8 @@ on Steam (app 2793470) with Workshop import. JEditor embeds its main window as a
 | `frontengine/__init__.py` | Public API: overlay widgets, setting pages, `ControlCenterUI`, `FrontEngineMainUI`, `FrontEngine_EXTEND_TAB`, `start_front_engine`, `language_wrapper`, `RedirectManager`. It imports `ui/main_ui.py`, so `import frontengine` loads the whole UI |
 | `frontengine/__main__.py` | `python -m frontengine` → `main()` |
 | `frontengine/ui/main_ui.py` | `FrontEngineMainUI`: assembles pages, menus and tray; owns the background services; dispatches hotkey, remote and MIDI actions; handles shutdown. Also holds `start_front_engine()` and `main()` |
-| `frontengine/ui/page/` | Feature pages share card sections, wrapping form fields, collapsible details and a persistent footer in `layout_kit.py`. `flow_layout.py` wraps inline controls and respects height-for-width captions; `wrapping_buttons.py` provides native checkbox and push-button behavior with wrapped, accessible captions; `action_menu.py` mirrors secondary button commands and live state into compact menus. `control_center/` provides batch control; the scene editor places its canvas beside a tabbed inspector. `utils.py` handles multi-monitor dispatch |
-| `frontengine/ui/nav/`, `menu/`, `dialog/`, `style/` | Grouped sidebar (`NavigationPanel`: brand, command search, the pages, fold to a rail of icons by hand, Ctrl+B or a narrow window); application menus and dialogs; FrontEngine's own design system (`style/tokens.py` light and dark token sets, layered glass over the blurred desktop wallpaper (`style/backdrop.py`, painted by the opaque main window) with panels from `style/glass.py`, and a warm tint and the rounded jf open huninn typeface on the pet pages that `app_style.mark_ink` marks; `nav/shell.py` also holds the overlay status bar under every page; `style/app_style.py` builds the whole stylesheet and palette, the pet rules scoped under `inkStyle`; theme system / light / dark, chosen in Settings → Theme or by the day/night schedule without replacing the user's choice). Command search retains failed input for retry and clears arguments when changing commands |
+| `frontengine/ui/page/` | Feature pages share card sections, wrapping form fields, collapsible details and a persistent footer in `layout_kit.py`. `flow_layout.py` wraps inline controls and respects height-for-width captions; `wrapping_buttons.py` provides native checkbox and push-button behavior with wrapped, accessible captions; `action_menu.py` mirrors secondary button commands and live state into compact menus. `control_center/` provides batch control; the scene editor places its canvas beside a tabbed inspector. `overlay_page.py` and `media_page.py` are the bases of the pages that put something on the screen: one source card, one question for where, live settings for the overlays started last, and a footer button that closes what the page opened. `utils.py` handles multi-monitor dispatch |
+| `frontengine/ui/nav/`, `menu/`, `dialog/`, `style/` | Grouped sidebar (`NavigationPanel`: brand, command search, the pages, fold to a rail of icons by hand, Ctrl+B or a narrow window); application menus and dialogs; FrontEngine's own design system (`style/tokens.py` light and dark token sets, layered glass over the blurred desktop wallpaper (`style/backdrop.py`, painted by the opaque main window) with panels from `style/glass.py`, and a warm tint and the rounded jf open huninn typeface on the pet pages that `app_style.mark_ink` marks; `nav/shell.py` also holds the overlay status at the end of the menu bar; `style/app_style.py` builds the whole stylesheet and palette, the pet rules scoped under `inkStyle`; theme system / light / dark, chosen in Settings → Theme or by the day/night schedule without replacing the user's choice). Command search retains failed input for retry and clears arguments when changing commands |
 | `frontengine/show/` | Overlay widgets. Shared base `base_widget.py` (`BaseWidget`), `window_helpers.py`, and `overlay_factory.py` (scene JSON → widget) |
 | `frontengine/show/compositor/` | Shared layers, real OpenGL shader/texture renderer, software fallback and RGBA output; BaseWidget caches CPU raster content |
 | `frontengine/utils/imervue/`, `scene_format/` | Validated puppet container, optional upstream runtime, scene envelopes and portable package extraction leases |
@@ -99,15 +99,16 @@ frontengine | python -m frontengine → main() → start_front_engine() → QApp
       [read_user_setting() → language_wrapper.reset_language() → sidebar + page stack
        → ControlCenterUI + _register_extra_overlays()
        → load_plugins(FrontEngine_EXTEND_TAB, enabled=user_setting_dict["load_plugins"])
-       → _add_tabs() (Pet home first; pages also carry stable IDs) → menus → CriticalExit + HotkeyService + background services
-       → restore last session / sticky notes → apply_startup_preset()]
+       → _add_tabs() (Pet home first; pages also carry stable IDs) → menus (Features, Presets, Settings, Help) → CriticalExit + HotkeyService + background services
+       → restore last session / sticky notes → apply_startup_preset() → the page the last session was left on]
   → apply_named_preset() if --preset → startup_setting() → sys.exit(app.exec())
 ```
 
 **Show an overlay**
 
 ```
-feature page (ui/page/<kind>/) → dispatch_to_monitors() (ui/page/utils.py)
+feature page (ui/page/<kind>/; OverlayPage.present(), MediaPage for pages that show a file)
+  → dispatch_to_monitors() (ui/page/utils.py)
   → show/<kind> widget(s) on the chosen monitor(s)
   → BaseWidget: direct paint → draw_content() (always for see-through windows on `auto` and for
     `software_only` layers); compositor paint/update → queued layer submission (explicit `gpu`, or an
@@ -136,7 +137,7 @@ background repository persistence retain their existing shutdown contracts.
   `plugins/<name>.py` under the working directory. A module exposes
   `FRONTENGINE_TABS = {name: QWidget subclass}` and/or `register(registry)`; both fill
   `FrontEngine_EXTEND_TAB`. Loading is off by default (`load_plugins` setting, toggled in
-  `ui/menu/settings_menu.py`) because plugins run with full app privileges. A versioned permission declaration (or explicit legacy full-trust approval) is checked before import; grants are bound to plugin content and location. See `docs/formats/interoperability.md`.
+  `ui/menu/settings_entries.py`) because plugins run with full app privileges. A versioned permission declaration (or explicit legacy full-trust approval) is checked before import; grants are bound to plugin content and location. See `docs/formats/interoperability.md`.
 - **Host-supplied tabs**: add to `FrontEngine_EXTEND_TAB` before start
   (see `tests/unit_test/start/extend_front_engine.py`).
 - **Control-center registry**: `ControlCenterUI.register_overlay_source(provider)` and
@@ -152,6 +153,9 @@ background repository persistence retain their existing shutdown contracts.
   - an `__init__.py` in each new folder.
 - **Scene kinds**: `show/overlay_factory.py` plus `ui/page/scene_setting/scene_page/registry.py`.
 - **Languages**: `language_wrapper.register(name, word_dict)` (`utils/multi_language/language_wrapper.py`).
+- **Settings**: one `SettingsEntry` in `ui/menu/settings_entries.py`; the Settings menu, the Settings
+  page and the command palette are all built from that list.
+- **Media types**: one `MediaRoute` in `ui/media_routes.py`, whose page has `show_file(path)`.
 - **Hotkey actions**: `default_hotkeys` (`user_setting/user_setting_file.py`) plus
   `main_ui._handle_hotkey()`.
 
@@ -234,7 +238,7 @@ Application actions: `utils/actions/action_registry.py` owns stable built-in IDs
 
 `utils/actions/command_history.py` validates bounded recent/favorite stable IDs in user settings and searches localized labels plus English/IDs with Unicode folding. `ui/dialog/command_palette_dialog.py` provides keyboard search/selection/value input and queued-free GUI-thread dispatch through ActionRegistry. MainUI registers built-in and loaded-plugin page commands plus tool commands, owns one persistent dialog, installs Ctrl+K/Ctrl+Shift+P application shortcuts and closes the palette on shutdown. Arguments/search queries are not persisted. Loaded plugin pages use `plugin:<name>` sidebar IDs and `page.plugin:<name>` command IDs. The Features menu uses the same sidebar IDs; plugin names and preset namespaces remain unchanged. This keeps plugin names distinct from built-in translation keys and command IDs.
 
-`utils/text_source/local_file_source.py` reads bounded regular UTF-8 TXT/JSON/CSV files with a single pending QRunnable per QObject feed, explicit queued delivery, metadata cache and recoverable status codes. LocalFileTextSource owns its polling timer; TextWidget adopts its lifetime and stops it on replacement/close. TextSettingUI exposes file/field/interval and bounded previews; MainUI stops page previews during shutdown. Scene text factories accept the same local source fields; scene asset normalization/packages include text_file explicitly. Preset state preserves source configuration. No file I/O occurs on the GUI thread.
+`utils/text_source/local_file_source.py` reads bounded regular UTF-8 TXT/JSON/CSV files with a single pending QRunnable per QObject feed, explicit queued delivery, metadata cache and recoverable status codes. LocalFileTextSource owns its polling timer; TextWidget adopts its lifetime and stops it on replacement/close. `ui/page/text/file_source.py` exposes file/field/interval and bounded previews; MainUI stops page previews during shutdown. Scene text factories accept the same local source fields; scene asset normalization/packages include text_file explicitly. Preset state preserves source configuration. No file I/O occurs on the GUI thread.
 
 `utils/measure/color_palette.py` validates and persists bounded named/grouped RGB swatches and recent samples, rejects duplicate group/name identities, rolls back failed saves and atomically exports JSON/CSS with unique slugs. `MeasureWidget.color_sampled` emits canonical hex on clicks only. ToolsSettingUI collects only when enabled and owns `ui/dialog/color_palette_dialog.py`; the manager edits/searches/exports the model, and MainUI registers its command and closes it during shutdown. Palette settings are separate from overlay preset state.
 

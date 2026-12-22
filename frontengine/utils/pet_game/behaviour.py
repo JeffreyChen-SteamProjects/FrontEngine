@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from frontengine.utils.pet_game.catalog import CELL_PIXELS, Recipe
+from frontengine.utils.pet_game import kitchen
 from frontengine.utils.pet_game.goals import complete_wish, unlocked
 from frontengine.utils.pet_game.layout import AREA_FOR_ACTIVITY
 from frontengine.utils.pet_game.resident import PROFESSION_TRAITS, Activity, Resident
@@ -230,9 +231,10 @@ def auto_task(world: World, resident: Resident) -> str | None:
     """A resident with nothing to do takes a job it can do here, without anyone setting it up.
 
     Only recipes with a matching workstation in its zone, a high enough skill and
-    every input already in storage are considered: its own trade first (the trait
-    that names it), then the trade it is best at, then what pays most. Returns the
-    new task's identifier, or None when nothing fits.
+    every input already in storage are considered: what the home's kitchen is short of
+    first, then its own trade (the trait that names it), then the trade it is best at,
+    then what pays most; cooks make the dish there is least of. Returns the new task's
+    identifier, or None when nothing fits.
     """
     trades = {definition.profession for _piece, definition in world.in_zone(resident.zone) if definition.profession}
     best = None
@@ -241,7 +243,8 @@ def auto_task(world: World, resident: Resident) -> str | None:
             continue
         if not _auto_recipe_available(world, recipe):
             continue
-        rank = (PROFESSION_TRAITS.get(recipe.profession) in resident.traits, resident.level(recipe.profession),
+        rank = (kitchen.wanted(world, recipe), PROFESSION_TRAITS.get(recipe.profession) in resident.traits,
+                resident.level(recipe.profession), -kitchen.dish_stock(world, recipe),
                 recipe.min_level, recipe.coins + recipe.experience, recipe.identifier)
         if best is None or rank > best[0]:
             best = (rank, recipe.identifier)
@@ -396,8 +399,7 @@ def decide(world: World, resident: Resident) -> None:
 # ----- residents together -------------------------------------------------------------
 
 def _available(other: Resident) -> bool:
-    return (not other.parked and not other.away
-            and (other.activity is None or other.activity.kind in ("wander", "idle")))
+    return other.present and (other.activity is None or other.activity.kind in ("wander", "idle"))
 
 
 def _greet_partner(world: World, resident: Resident) -> Resident | None:

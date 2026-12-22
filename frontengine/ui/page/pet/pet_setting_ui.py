@@ -852,6 +852,10 @@ class PetSettingUI(SettingPage):
         self._use_puppet(path)
         self.start_play_pet()  # a dropped model is shown at once
 
+    def show_file(self, path: str) -> None:
+        """Put a file on screen with this page's settings, as dropping it here does."""
+        self._on_file_dropped(path)
+
     def _audio_provider(self, geometry):
         """
         寵物要跟著什麼聲音動：喇叭（跟隨牠所在螢幕的輸出裝置）或麥克風

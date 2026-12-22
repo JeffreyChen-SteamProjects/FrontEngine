@@ -1,16 +1,15 @@
-Pagina Comfort visivo
----------------------
+Comfort visivo
+--------------
 
-* Filtro schermo - un velo caldo, ambra, rosa, giallo, verde, blu o grigio sullo
-  schermo, con intensità regolabile.
-* Righello di lettura - una fascia che segue il cursore per non perdere la riga.
-* Pause per gli occhi (min / sec) - dopo tot minuti lo schermo si attenua per
-  tot secondi, poi te lo restituisce.
-* Visione dei colori - simulare protanopia, deuteranopia, tritanopia o
-  acromatopsia, per controllare se un progetto resta leggibile.
-* Tutti gli schermi / Schermo di destinazione - come altrove.
+.. image:: ../image/screen_care/screen_care.png
 
-Questi overlay lasciano passare i clic: tutto ciò che sta sotto continua a
-funzionare.
+Quattro aiuti per le lunghe giornate davanti allo schermo. I clic li attraversano tutti.
 
-La simulazione della visione dei colori non sfarfalla più e i suoi colori non cambiano da soli. Su Windows il livello è escluso dalla cattura dello schermo e segue lo schermo da un thread in background, ridisegnando solo ciò che cambia; per questo le catture e la condivisione dello schermo non lo mostrano. Altrove è un’immagine fissa, presa all’avvio e a ogni cambio di impostazione.
+* **Filtro schermo** stende un colore tenue sullo schermo. *Intensità* decide quanto.
+* **Righello di lettura** è una fascia che segue il puntatore, per non perdere la riga in un testo.
+* **Pause per gli occhi (min / sec)** oscura lo schermo dopo i minuti scelti, per i secondi scelti, poi ve lo restituisce.
+* **Visione dei colori** mostra lo schermo come lo vedono le persone daltoniche. Serve a controllare che ciò che state
+  progettando si legga ancora.
+
+Su Windows questa vista segue lo schermo dal vivo e non compare negli screenshot né nella condivisione. Altrove è un'immagine
+ferma; spegnetela e riaccendetela per aggiornarla.

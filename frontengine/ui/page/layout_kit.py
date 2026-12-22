@@ -30,7 +30,7 @@ from __future__ import annotations
 
 from typing import Iterable, Optional
 
-from PySide6.QtCore import QEvent, QRectF, QSize, QTimer, Qt, Signal
+from PySide6.QtCore import QEvent, QRect, QRectF, QSize, QTimer, Qt, Signal
 from PySide6.QtGui import QPainter
 from PySide6.QtWidgets import (
     QComboBox, QFormLayout, QFrame, QGridLayout, QHBoxLayout, QLabel, QLayout, QLineEdit,
@@ -142,7 +142,7 @@ class _SectionShell(QWidget):
         self.title_label.setIndent(0)              # lines up with the fields below it
         set_hand(self.title_label)
         self.title_label.installEventFilter(self)
-        heading = FlowLayout(spacing=8, last_at_end=True)      # the chevron sits at the right edge
+        heading = self._heading = FlowLayout(spacing=8, last_at_end=True)     # the chevron sits at the right edge
         heading.addWidget(self.title_label)
         self.toggle_button = QToolButton()
         self.toggle_button.setObjectName("sectionToggle")
@@ -175,6 +175,7 @@ class _SectionShell(QWidget):
             set_hand(self.title_label)
         else:
             self.title_label.unsetCursor()
+            self.toggle_button.setChecked(True)        # nothing is left to open it again
 
     def set_collapsible(self, collapsed: bool = True) -> None:
         """A section of less-used settings: folded to start with, its toggle spelled out."""
@@ -233,6 +234,36 @@ class ContentSection(_SectionShell):
         self._contents.addWidget(widget)
         return widget
 
+    def set_row_inset(self, inset: int) -> None:
+        """For rows with a highlight of their own: they reach ``inset`` further out than the heading,
+        so their text lines up with it."""
+        left, top, right, bottom = self._column_layout.getContentsMargins()
+        self._column_layout.setContentsMargins(left - inset, top, right - inset, bottom)
+        self._heading.setContentsMargins(inset, 0, inset, 0)
+
+    def add_inline(self, *widgets: QWidget) -> QWidget:
+        """Buttons at their own size, side by side, wrapping when the page is narrow."""
+        holder = QWidget()
+        holder.setObjectName("inlineActions")
+        row = FlowLayout(holder, spacing=10, centred=True)
+        for widget in widgets:
+            row.addWidget(widget)
+        return self.add_widget(holder)
+
+
+class _SectionForm(QFormLayout):
+    """A form whose rows are always measured at the width they are drawn at.
+
+    Qt also measures the rows at the form's preferred width, and when several of them change at
+    once it can place them with those heights: a row that wraps there then covers its neighbour.
+    Asking about another width first makes it measure again.
+    """
+
+    def setGeometry(self, rect: QRect) -> None:  # NOSONAR - Qt override name
+        self.heightForWidth(rect.width() + 1)
+        self.heightForWidth(rect.width())
+        super().setGeometry(rect)
+
 
 class Section(_SectionShell):
     """Align labeled controls and wrap their labels when the form narrows."""
@@ -240,7 +271,7 @@ class Section(_SectionShell):
     def __init__(self, title: "str | QLabel", fallback: str = "",
                  parent: Optional[QWidget] = None, *, nested: bool = False):
         super().__init__(title, fallback, parent, nested=nested)
-        self._form = QFormLayout(self.content)
+        self._form = _SectionForm(self.content)
         self._form.setContentsMargins(0, 0, 0, 0)
         self._form.setHorizontalSpacing(14)
         self._form.setVerticalSpacing(ROW_SPACING)
@@ -281,7 +312,9 @@ class Section(_SectionShell):
         return note
 
     def set_row_visible(self, control: QWidget, visible: bool) -> None:
-        """Show or hide one row, label included."""
+        """Show or hide the row ``control`` is in, label included."""
+        while control.parentWidget() not in (None, self.content):
+            control = control.parentWidget()
         self._form.setRowVisible(control, visible)
 
     def add_slider_row(self, label: "str | QLabel", slider: QWidget, value_label: QWidget,
@@ -586,8 +619,9 @@ class SettingPage(QWidget):
                 # It wraps rather than holding the window at its full width: with the pet pages'
                 # wider rounded typeface, Italian "not ready" text kept a narrow window 3 px wider.
                 status.setWordWrap(True)
-            layout.addWidget(status)
-        layout.addStretch(1)
+            layout.addWidget(status, 1)
+        else:
+            layout.addStretch(1)
         for widget in extra or ():
             layout.addWidget(widget)
         if primary is not None:

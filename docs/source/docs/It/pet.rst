@@ -1,151 +1,57 @@
-Pagina Mascotte
----------------
+Mascotte
+--------
 
-Un compagno che vive sulla scrivania.
+.. image:: ../image/pet/pet.png
 
-La pagina si apre con *La tua mascotta*: fai clic su uno dei personaggi integrati e una mascotta vestita così compare subito sul desktop. Sotto sono elencate le mascotte sul desktop con *Guardaroba*, *Riporta l’animale* e *Metti via* (un doppio clic ne riporta una); tutte le altre impostazioni restano chiuse finché non apri la loro sezione. Al primo avvio, senza ancora un animale né una casa, FrontEngine si apre su questa pagina. Per una mascotta senza personaggio, *Guardaroba* si apre già con il personaggio integrato con cui appare sul desktop, così vesti la stessa mascotta; nulla viene salvato fino ad *Applica*.
+Un piccolo compagno che vive sul desktop. Cammina, si arrampica, si siede sulle finestre e risponde quando lo toccate.
 
-* Ogni mascotte del desktop è un personaggio a livelli: un personaggio INKSIDE
-  integrato o uno installato nel guardaroba. Immagini, GIF e cartelle di
-  pacchetti sprite non vengono usate; una mascotte avviata prima da una di esse
-  torna come il personaggio integrato che la casa mostra già per lei.
-* Scegli un modello Puppet… - avvia invece una mascotte Puppet (.puppet).
-* Scegli un suono (facoltativo) - ciò che riproduce.
-* Fai comparire la mascotte - metterla sullo schermo. Premendo di nuovo ne
-  compare un'altra.
-* Dimensione, velocità.
-* Comportamento - camminare sul pavimento, vagare liberamente, o inseguire il
-  cursore.
-* Arrampicarsi sui muri - lungo i bordi delle finestre.
-* Sedersi sulle finestre - posarsi sul bordo superiore delle altre finestre.
-* Fumetti - brevi battute secondo l'ora, quando le si dà da mangiare e così via.
-* Fermo mentre scrivi - l'animaletto si ferma mentre digiti e riparte un paio di
-  secondi dopo, così non attraversa la riga che stai leggendo.
-* Riporta gli animali all'avvio di FrontEngine - attivo per impostazione predefinita:
-  gli animali sul desktop alla chiusura tornano, così come sono, all'avvio successivo;
-  un animale messo via resta via.
-* Leggere ad alta voce - pronunciare quelle battute.
-* Giocare a rincorrersi - due o più mascotte si inseguono.
-* Reagire all'audio - la mascotte si muove a tempo. Può seguire gli
-  **altoparlanti** o il **microfono**; in entrambi i casi legge solo un livello,
-  un singolo numero, e non registra mai ciò che viene detto. Windows e macOS (opzione macos e permesso; macOS nativo non verificato qui).
-* Chat IA (serve una chiave API) - parlarle. Legge la variabile d'ambiente
-  ANTHROPIC_API_KEY; la chiave non viene mai salvata.
-* Timer di concentrazione (min) - un timer di lavoro che la mascotte tiene per
-  te, con le pause.
+Prendere un animale
+===================
 
-Trascina un file sulla mascotte per darle da mangiare, oppure un link perché lo
-vada a prendere.
+Fate clic su un personaggio in *La tua mascotta*, ed è sul desktop. Quelli che sono fuori sono elencati sotto, con i pulsanti per vestirli,
+richiamarli o riporli. Al prossimo avvio di FrontEngine tornano da soli.
 
-Animali puppet: installa un runtime Rigora disponibile, poi scegli o trascina un file originale Rigora .puppet v1 sulla pagina Animale. I puppet usano canvas, movimenti ed espressioni di Rigora, si possono clonare o chiudere e seguono controlli delle sovrapposizioni e preset. Un .petscript.json facoltativo usa il motore di script esistente di Rigora. Versioni sconosciute, percorsi di archivio pericolosi e risorse invalide sono rifiutati prima del caricamento.
+Ognuno viene ricordato: nome, vestiti, umore e quanto vi conoscete.
 
-Gli animali Puppet passeggiano anche da soli: dopo qualche secondo di riposo camminano per un breve tratto a sinistra o a destra alla loro altezza attuale con il movimento di camminata, restano nell'area di lavoro dello schermo e poi si riposano di nuovo. Trascinamento, carezze, Vieni qui e giocattoli, la calma durante la digitazione e le modalità che non consentono di agire da soli hanno la precedenza.
+Passare il tempo insieme
+========================
 
-L'impostazione predefinita del menu Comportamento, Ciclo di tutte le azioni (casuale), fa scegliere a caso a un animale libero la prossima azione fra tutte le sue azioni; Cammina sul pavimento si limita a camminare e stare fermo. Un animale a livelli sceglie fra camminare, stare fermo, sedersi, giocare, pulirsi, arrampicarsi sul muro più vicino, salutare, dormire, festeggiare e mostrare l'abito; un animale Puppet sceglie fra una passeggiata e sedersi, giocare, pulirsi, salutare o festeggiare sul posto. Un animale evocato si mette subito a camminare. Le pose restano sul posto e un animale senza animazione per una posa mostra la sua animazione di attesa.
+* **Fate clic** per salutarlo e **trascinatelo** per portarlo. Lasciatelo mentre vi muovete per lanciarlo.
+* **Clic destro** per tutto il resto: nutrirlo, accarezzarlo, spazzolarlo, una palla da riportare, un punto di luce da inseguire, *Vieni qui*, una
+  foto, i suoi vestiti.
+* **Rilasciate un file** su di lui per nutrirlo. Viene letto solo il nome, il file resta com'è. Un link web si apre nel browser.
 
-:doc:`runtime_interoperability`
+Le cure richiedono un momento, e un animale sazio o appena accarezzato lo dice. La vostra assenza non è mai punita.
+Vi avvicinate in quattro passi: *Appena conosciuti*, *Familiare*, *Legati*, *In sintonia*. Se non giocate non si perde nulla.
 
-Animale → Identità salva UUID, nome, umore, sazietà e affetto indipendenti per ogni animale a livelli o Puppet. Prima di crearlo seleziona un’identità salvata per riprendere dopo il riavvio; Nuovo animale ricomincia. Solo la prima identità migra una volta i vecchi valori comuni. La clonazione copia i valori attuali in una nuova identità; nutrire non modifica gli altri animali. Rinomina, aggiorna, esporta o importa singoli salvataggi JSON; l’importazione crea sempre una nuova identità. Ogni identità può essere attiva una sola volta. I salvataggi non includono file di risorse, script o chat; le preimpostazioni portatili escludono gli ID locali. Fino a 256 identità restano nelle impostazioni; le modifiche all’animale sul desktop vengono salvate dopo un breve ritardo e alla chiusura. Nutrire un puppet modifica solo i valori salvati, non i movimenti o le dimensioni Rigora.
+*Giocare insieme*, *Lavorare insieme* e *Riposare* decidono che cosa fa da solo. Al lavoro o a riposo resta tranquillo.
 
-Esporta i salvataggi degli animali con un nome di file diverso. L’esportazione rifiuta i nomi riservati a impostazioni, casa, copie di sicurezza, file temporanei e di blocco, nonché i file di destinazione collegati.
+Guardaroba
+==========
 
-Interazioni e stato salvato
-~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Scegliete vestiti per testa, collo, corpo e schiena, cambiate viso e colori, e salvate fino a 20 completi. L'animale indossa ciò che mostra
+l'anteprima quando premete *Applica*. Sono inclusi sei personaggi e 19 completi.
 
-I profili della versione 2 conservano UUID e statistiche della versione 1 e aggiungono energia, modalità scelta, preferenze e riferimenti di aspetto convalidati. 
+Regolare il comportamento
+=========================
 
-Il menu degli animali a livelli permette di salutare, accarezzare delicatamente e spazzolare, oltre a scegliere le modalità persistenti Giocare insieme, Lavorare insieme e Riposare. Termina l’interazione annulla l’azione in corso. Le azioni a tempo danno benefici solo al completamento; annullarle non dà ricompense. Un animale sazio rifiuta il cibo e occorre una pausa prima di ripetere un’azione. Trascinare l’animale o cambiarne l’aspetto non dà ricompense. Non è ancora presente un’interfaccia per i giocattoli.
+La pagina vale per tutti i nuovi animali; *Personalizza l’animale*, in *Identità degli animali*, vale per uno solo.
 
-La cura segue il tempo attivo, indipendentemente dai fumetti. Il tempo trascorso nascosto o offline non accumula cure o ricompense da recuperare. Gli animali a livelli usano la sessione di interazione condivisa per le azioni del menu e le modalità. Gli animali Puppet condividono la sessione e le regole di alimentazione; le loro risposte visive native dipendono dalle capacità del runtime e del modello.
+* **Comportamento**: un po' di tutto, camminare a terra, andare ovunque, o seguire il puntatore.
+* **Si arrampica sui muri** e **Siediti sulle finestre**.
+* **Fermo mentre scrivi** lo tiene fermo mentre scrivete.
+* **Fumetti** e **Chiacchiere**: quanto spesso parla di sua iniziativa. **Leggi ad alta voce** ve lo legge.
+* **Reagisci all'audio** lo fa muovere con la musica o la vostra voce. Legge solo il volume.
+* **Giocare a rincorrersi**: due o più si rincorrono.
+* **Timer di concentrazione (min)**: lavora accanto a voi e dice quando fare una pausa.
+* **Chat IA (serve una chiave API)**: parlare con lui. Ciò che scrivete va ad Anthropic; vedere :doc:`privacy`.
 
-Scegli un’identità nella pagina Animale e apri «Personalizza l’animale», disponibile anche nel menu dell’animale. Ogni identità conserva dimensione (16–512), velocità (1–20), comportamento a terra/girovagare/inseguire, arrampicata, sosta sulle finestre, fumetti, volume (0–100), calma durante la digitazione, riposo automatico, lanci e interazioni sociali. «Usa le impostazioni della pagina» eredita le impostazioni di presentazione della pagina; clonazione e importazione mantengono quelle individuali. «Applica» salva atomicamente prima di aggiornare l’animale attivo. «Annulla» non modifica nulla; il ripristino richiede «Applica». Errori di salvataggio o conflitti mantengono la bozza. Puppet disabilita i controlli non supportati e applica solo dimensione, fumetti e calma durante la digitazione tra le impostazioni di presentazione. Il guardaroba nativo e la grafica a livelli restano da completare.
+In *Identità degli animali* potete anche rinominare un animale, salvarlo in un file, caricarne uno o eliminarlo per sempre.
 
-Identità animali → Guardaroba apre un’anteprima animata separata dei personaggi installati. Installa cartella risorse verifica layered-pet.json e copia le risorse in pet-assets accanto alle impostazioni locali. Scegli testa, collo, corpo e schiena, azioni e direzione; salva fino a 20 completi per identità. Indossare un capo sostituisce ciò che occupa gli stessi spazi e lo indica; Annulla lo ripristina. Sono proposti solo capi per il corpo attuale, quelli senza tutte le animazioni appaiono disattivati. Provare un capo riproduce una breve sfilata e Fissa per confronto mostra l’aspetto attuale accanto alla bozza. Un animale trascinato o impegnato in un’interazione cambia abito al termine. Un animale ancora senza personaggio viene invitato a sceglierne uno prima. Applica salva e aggiorna l’animale sul desktop; Annulla scarta le modifiche dopo l’ultima applicazione. I riferimenti mancanti restano salvati: ripara le risorse e aggiorna. Puppet non supporta questi abiti a livelli. Aggiungi personaggio integrato disegna uno dei sei personaggi INKSIDE (MOCHI, MOSS, PIP, BOLT, INK o GILL) con trenta capi da quattordici completi adattati al suo corpo e li installa in background con la stessa convalida; chiudere il guardaroba annulla. Ogni personaggio offre varianti di occhi, bocca e tre parti del corpo, oltre a zone ricolorabili, e ogni capo segue tutte le animazioni. I nomi di parti e capi seguono la lingua dell’interfaccia. Il guardaroba integrato ha diciannove completi in 43 capi, tra cui Passeggiata d'inverno, Cucina, Festa, Giorno di scuola e Giorno al mare; ogni capo sta bene a tutti i corpi integrati. Aprire il guardaroba di una mascotta con un personaggio integrato aggiunge da solo gli abiti portati da un FrontEngine più recente.
+Altri modi per aggiungere una mascotta
+======================================
 
-I personaggi integrati camminano, si arrampicano e assumono ogni posa dai propri livelli, così vestiti, parti cambiate e colori restano sempre aderenti.
+Un animale Puppet è un modello ``.puppet`` fatto con Rigora e richiede il motore di Rigora. Cammina, gioca e mangia come gli altri, ma non può
+indossare i vestiti del guardaroba.
 
-Gli animali del desktop disegnano sempre con il normale disegno Qt, qualunque sia il rendering degli overlay: un animale sposta la sua finestra a ogni tick e sul percorso GPU i suoi fotogrammi smettevano di cambiare durante il movimento.
-
-Gli animali assumono pose adatte: in modalità Lavoro si siedono, entrare in Riposo riproduce una breve clip di addormentamento e uscirne una di risveglio. Giocare, palla, riporto e acchiapparello consumano un po’ di energia; sotto 20 un animale inattivo si siede anche senza riposo automatico e obbedisce comunque a ogni comando. Atterrare dopo un rilascio o un lancio, afferrare una palla lanciata e incontrare un altro animale mostrano brevi reazioni di atterraggio, presa e saluto senza interrompere movimento, giochi o comandi. I personaggi di terze parti senza queste clip usano l'animazione di attesa o sonno. La toelettatura finisce con uno stiracchiamento, e animali che si incontrano spesso si salutano al massimo una volta al minuto.
-
-Il legame cresce con l’affetto in quattro fasi: Appena conosciuti, Familiare (20), Legati (100) e In sintonia (250). La fase appare nello stato. Ogni fase ha il suo saluto, gli animali legati salutano con la mano e quelli in sintonia saltano di gioia; raggiungere una fase la festeggia una volta sola e nulla viene bloccato o perso. Un animale salvato richiamato dà il bentornato, e Chiudi dal suo menu saluta prima di chiudere la finestra. I Puppet distinguono ora clic e trascinamento come gli animali a livelli: un clic saluta al rilascio e solo uno spostamento oltre la distanza di sistema muove la finestra, senza premi.
-
-Personalizza animale imposta anche Chiacchiere (Spento, Raramente, Normale, Spesso) per le frasi che l’animale inizia da solo e Ampiezza animazioni (Calma, Normale, Vivace) per l’impulso audio e le brevi reazioni di atterraggio e presa, separatamente da fumetti e volume. Le risposte alle tue azioni compaiono anche con le chiacchiere spente. I Puppet applicano le Chiacchiere alle frasi programmate dello script. Le impostazioni salvate prima restano valide e usano Normale per entrambe.
-
-L’elenco interazioni del gestore offre anche i comandi di menu dell’animale attivo selezionato: foto, stato, promemoria, chat se è collegato un servizio, clona e chiudi, oltre a ogni movimento ed espressione di un modello Puppet. Tutto il menu contestuale è quindi raggiungibile da tastiera.
-
-Usa il personaggio integrato nella pagina Animale installa in background il personaggio INKSIDE scelto con il suo guardaroba e lo seleziona come sorgente. Avvia crea poi un animale con quel personaggio: si può vestire nel guardaroba e mantiene l'abito se indossa già quel personaggio. Usa il modello Puppet integrato, accanto, crea ancora la versione Rigora Puppet. Il personaggio viene installato per primo, quindi un animale creato da una scheda compare in un paio di secondi; i vestiti finiscono di installarsi in background e il guardaroba aggiunge all'apertura quelli che mancano.
-
-Usa il modello Puppet integrato nella pagina Animale disegna in background il personaggio INKSIDE scelto come modello Rigora .puppet: testa, braccia, coda e corpo con rig, dieci movimenti, tre espressioni e uno script che vi collega le azioni del compagno. Viene salvato in pet-assets/puppets e scelto come sorgente con il suo script, così Avvia lo crea come animale Puppet.
-
-Con più monitor a scale diverse, un animale trascinato o riportato su un altro monitor mantiene le sue dimensioni, resta nell’area di lavoro di quel monitor e cammina lì. I bordi delle finestre sui monitor scalati sono misurati nelle stesse coordinate dell’animale, che si posa quindi esattamente sulle finestre.
-
-Il guardaroba mostra le zone colore dichiarate dal personaggio o dall’abito. Scegli zona e colore oppure ripristina l’originale. Si colorano solo i livelli maschera designati; contorni e altri dettagli restano invariati. I colori si vedono prima di Applica e vengono salvati per identità e completo, anche nell’esportazione/importazione. Senza zone dichiarate i controlli sono disattivati.
-
-Se il salvataggio fallisce durante la chiusura, l’animale resta aperto con lo stato attuale e il timer di ripetizione. Chiudi tutto conserva gli animali non chiusi; l’uscita attende il salvataggio prima di liberare le risorse. L’affetto si ferma al limite supportato, evitando profili non salvabili dopo ulteriori premi.
-
-Saluti e inseguimenti richiedono entrambi gli animali visibili in modalità gioco, senza interazioni in corso, con socialità abilitata e senza trascinamento o pausa di digitazione. Gli animali non disponibili escono da bersagli e ruoli. Il gioco si ferma con meno di due partecipanti idonei e riprende al ritorno. Disattivare i fumetti nasconde solo il testo, non i premi sociali.
-
-Il timer di concentrazione porta gli animali visibili senza interazioni in modalità Lavoro, poi Riposo nelle pause. Stop ripristina i modi precedenti salvo modifiche manuali. Ogni ciclo completo dà una sola volta 3 affetto e 5 umore ai compagni visibili idonei; interruzione anticipata o animali nascosti non ricevono il premio. Lavoro/Riposo blocca le chiacchiere spontanee. Il timer usa tempo trascorso monotono, indipendente dall’orologio di sistema.
-
-All’avvio della concentrazione i compagni si dispongono in basso a destra nel proprio schermo se c’è spazio. Lo stop ripristina la posizione precedente solo senza spostamenti o cambi di modalità manuali.
-
-I personaggi a livelli possono offrire varianti del viso e del corpo. Il guardaroba le mostra per animale; Applica le salva e gli abiti conservano personaggio e parti. Ogni variante deve coprire tutti i fotogrammi. La grafica definitiva dei sei personaggi resta da realizzare.
-
-Il menu degli animali a livelli offre una foto: congela l’aspetto attuale o scegli una posa a livelli e salva un PNG trasparente. Desktop e fumetti sono esclusi. Le foto Puppet usano un renderer Rigora compatibile e inizializzato per un’immagine trasparente fissa, senza catturare il desktop. La verifica GL nativa resta da eseguire.
-
-Per gli animali a livelli scegli Accarezza e muovi il puntatore avanti e indietro. Tre movimenti netti avviano una reazione; piccoli tremori non contano. Trascinamento e gioco sociale si fermano. Uscire, nascondere, cambiare modalità o terminare annulla la carezza incompleta. I premi richiedono completamento e attesa.
-
-Gli animali a livelli possono lanciare e riporre una palla. Trascina e rilascia per rilanciarla, clic destro per rimuoverla. L’animale la riporta vicino alla partenza; il ritorno dà 1 affetto con 30 secondi attivi di attesa. Lavoro/riposo, altre interazioni, nascondere, pausa durante la digitazione o timeout annullano senza premio. Anche Puppet riporta la palla (vedi sotto).
-
-Gli animali a terra lasciano i bordi delle finestre per recuperare la palla. Le soste sulle finestre si sospendono durante il gioco e riprendono dopo; il ritorno avviene a terra vicino alla posizione orizzontale iniziale.
-
-Il punto luminoso è un piccolo bersaglio trascinabile a distanza limitata. Gli animali a terra lo seguono sul pavimento. Rilascia il bersaglio e lascia che venga raggiunto per avviare una breve reazione, premiata al completamento con l’attesa esistente. Clic destro o Riponi termina. Un solo giocattolo per animale.
-
-La clonazione usa personaggio/modello, aspetto, preferenze e libreria dell’animale originale, anche dopo una diversa scelta nelle impostazioni. Il clone ha una nuova identità; modifiche a vestiti o parti non alterano l’originale. I cloni Puppet mantengono script, parametri ed espressioni attive.
-
-Il completamento valido della concentrazione richiede celebrate e poi Riposo. Un cambio di guardaroba richiede outfit_show. Le reazioni durano due secondi attivi, senza premi aggiuntivi né salvataggio; azioni o modalità manuali le interrompono. Animazioni mancanti usano idle. Grafica finale e associazioni Puppet restano da fare.
-
-Seleziona un’identità attiva e Riporta l’animale per spostarla nell’area utile dello schermo scelto. Gli animali nascosti riappaiono, interazioni incomplete e giocattoli si fermano, i limiti fisici degli animali a livelli seguono lo schermo. Aspetto e valori restano invariati. Avvia gli inattivi e riduci quelli troppo grandi.
-
-Gli script Puppet possono usare frontengine_actions per associare stati a movimenti ed espressioni esistenti. I nomi sono verificati prima dell’avvio; nessuna animazione viene indovinata. Il completamento rilascia gli effetti della reazione e conserva le scelte manuali. Formato: docs/formats/puppet-companion-actions.md. Verifica visiva nativa in sospeso.
-
-Dopo la scelta di accarezzare, Puppet attende movimenti avanti e indietro del puntatore. Uscita, Esc, nascondimento, cambio modalità o quiete annullano la carezza incompleta. Il trascinamento è disabilitato durante la carezza. Verifica nativa dei gesti in sospeso.
-
-Il guardaroba offre sei colori rapidi per la zona dichiarata selezionata. Anteprima e poi Applica; Annulla conserva l’aspetto salvato. Restano disponibili scelta libera e ripristino del colore.
-
-I menu degli animali a livelli e Puppet offrono quattro spuntini immaginari senza trascinare file. Completamento, sazietà e attesa restano condivisi. Nutrire interrompe la carezza incompleta senza premio; i giocattoli degli animali a livelli vengono riposti.
-
-Ogni animale può salvare uno spuntino preferito e uno diverso sgradito. Cambia solo l’umore a pasto concluso; sazietà, affetto e attesa restano invariati. Modifiche durante il pasto valgono dal successivo. I vecchi profili sono neutrali. food_like e food_dislike sono opzionali; animazioni finali in sospeso.
-
-Gli animali a livelli seguono un segnaposto vicino trascinabile con Vieni qui. Il modo pavimento resta a terra; i modi liberi si muovono su due assi. L’arrivo avvia un saluto con l’attesa normale. Clic destro o Fine interazione annulla, così come lavoro/riposo, nascondimento, cibo o un nuovo gioco.
-
-La sezione identità offre scelta ed esecuzione delle interazioni per l’animale attivo selezionato. Da tastiera sono disponibili saluto, breve carezza, cura, spuntini, gioco/lavoro/riposo e annullamento. La carezza usa le regole temporizzate senza gesti del puntatore. Animali nascosti o inattivi non vengono avviati.
-
-Cambiare lingua con il guardaroba aperto aggiorna le opzioni Nessuno, Mancante e Ripristina predefiniti. Colori, parti, nomi degli abiti non applicati e posizione dell’anteprima restano invariati. I nomi delle risorse rimangono quelli originali.
-
-Per scegliere la destinazione da tastiera, seleziona Vieni qui nella gestione animali e inserisci gli scostamenti orizzontale/verticale in pixel logici. I valori negativi indicano sinistra/alto. La meta resta vicina; la modalità pavimento ignora lo scostamento verticale. Esegui avvia il richiamo, termina interazione lo annulla. Gli animali occupati o non supportati mantengono l’interazione attuale.
-
-Puppet supporta Vieni qui dal menu o dagli scostamenti da tastiera del gestore. Finestra e segnaposto restano nell’area di lavoro. Il centro raggiunge la meta per mezzo secondo prima del saluto comune. Trascinamento, cura, modalità, nascondimento, modifiche a dimensioni o area e comandi manuali annullano il richiamo. Viene usata la reazione walk dichiarata, altrimenti resta l’aspetto nativo. Il timer funziona solo durante il richiamo. Verifica GL/focus nativa in sospeso.
-
-Puppet può inseguire un punto luminoso trascinabile dal menu. Il gestore permette ad animali a livelli e Puppet di posizionarlo da tastiera. Rilasciato vicino all’animale per mezzo secondo avvia il gioco comune di tre secondi; l’affetto arriva solo al termine, con l’attesa normale. Richiamo e luce condividono una meta. Riporre, terminare, curare, trascinare, cambiare modalità o nascondere annulla.
-
-Anche il menu Puppet offre Lancia una palla, e i gestori degli animali a livelli e Puppet possono lanciarla per l’identità scelta. Fisica, rilancio trascinando, rimozione con clic destro, 1 affetto e 30 secondi di attesa sono condivisi con gli animali a livelli; la finestra Puppet insegue la palla, la raccoglie e la riporta al centro originale, restando nell’area di lavoro. Ogni rilancio riavvia il timeout. Palla, luce e Vieni qui condividono una meta: avviarne una sostituisce l’altra. Cura, trascinamento, cambio modalità o nascondere annullano senza premio. L’animazione di riporto dedicata è in sospeso.
-
-Quando aggiungi un personaggio integrato, una barra mostra i progressi della generazione e dell’installazione verificata del personaggio e dei vestiti. La percentuale indica i passaggi completati, non il tempo rimanente. La barra scompare al termine o in caso di errore. Chiudere il guardaroba annulla il lavoro ancora in corso.
-
-I messaggi delle interazioni appaiono sopra il pulsante di esecuzione, vicino al focus della tastiera. Nelle finestre strette, i titoli delle sezioni e i pulsanti dei dettagli vanno a capo. I campi di identità e interazione mantengono una larghezza minima leggibile e, se necessario, passano sotto le etichette. Selezione, valori e comandi restano invariati.
-
-I campi di personalizzazione espongono le etichette visibili tramite l’accessibilità Qt. I nomi di snack preferiti e sgraditi, dimensioni, velocità, volume, comportamento, loquacità e ampiezza delle animazioni seguono la lingua dell’interfaccia.
-
-I campi del guardaroba e delle foto espongono le etichette visibili tramite l’accessibilità Qt, inclusi gli slot degli abiti, i completi salvati, la posa e il relativo istante. I nomi seguono la lingua dell’interfaccia senza modificare la bozza o la foto.
-
-L’opzione «Posa acquisita» segue la lingua dell’interfaccia, mantenendo la posa selezionata, il relativo istante e la foto.
-
-Se la finestra della foto si chiude durante la scelta della destinazione, il percorso restituito viene ignorato. Non viene scritta una nuova foto e i file esistenti restano invariati. La finestra chiusa rifiuta anche le successive richieste di salvataggio.
-
-Chiudere il guardaroba durante la scelta di una cartella o di un colore scarta il risultato. Non viene avviata alcuna installazione e il colore non cambia. Anche le successive richieste di selezione del guardaroba chiuso vengono ignorate.
-
-La cena tra amici si verifica quando almeno tre abitanti mangiano nella stessa zona. I pasti in zone separate non contano come un unico incontro. L’evento viene registrato al massimo una volta per giorno della casa, anche dopo il salvataggio e la riapertura.
-
-Identità → Elimina identità rimuove per sempre un animale salvato, dopo la conferma; se è sullo schermo o nella casa va prima riposto o fatto uscire. Dal desktop un animale torna a casa con l’affetto guadagnato. «Fermo mentre scrivi» fa parte dei preset, e un personaggio incluso scelto per un animale non ne veste più un altro.
+I vostri animali possono anche vivere insieme: vedere :doc:`pet_home`.

@@ -615,6 +615,10 @@ class Scene3DView(QWidget):
     def set_muted(self, muted):
         self.runtime.set_muted(muted)
 
+    @property
+    def muted(self) -> bool:
+        return self.runtime.muted
+
     def output_frame(self):
         return self.viewport.output_frame()
 

@@ -1,15 +1,17 @@
-Video Page
-----------
+Video
+-----
 
 .. image:: ../image/video/video.png
 
-* Choose video file - pick the file to play.
-* Start Play Video - show it.
-* Opacity - how see-through the video is.
-* Play rate - playback speed.
-* Volume - sound level.
-* Fullscreen - stretch to the whole screen.
-* Show on all screen - one copy per monitor.
-* Show on all window bottom - place it beneath other windows.
-* Target monitor - which screen to use; by default the one FrontEngine is on, without asking.
-* Recent - files you played before.
+Plays a video over everything else, again and again, until you close it.
+
+1. Drop an ``.mp4`` file anywhere on the page, or press *Choose a video...*. It starts at once.
+2. Set *Opacity*, *Speed* and *Volume*. The video on screen follows while you drag.
+3. Press *Close*, beside the start button, when you are done.
+
+*Play the video* starts one more copy. From then on the sliders change that one, and the earlier copies
+stay as they are.
+
+With a copy on every screen, only the first one is heard.
+
+Choosing the file, the screen and the other shared settings: :doc:`ui`.

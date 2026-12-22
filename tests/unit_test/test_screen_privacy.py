@@ -203,7 +203,7 @@ def test_a_meeting_ending_keeps_the_users_own_hide(make_main_window, monkeypatch
         window._on_sharing_changed(False, "")
         assert told[id(existing)] is True
         assert centre.hidden_from_capture and capture_affinity.hidden()
-        assert centre.capture_button.text() == "Show in capture"
+        assert centre.capture_check.isChecked()
         later = _shown_overlay(window)
         assert told[id(later)] is True, "an overlay opened after the meeting is still hidden"
         centre.set_hide_from_capture(False)
@@ -220,7 +220,7 @@ def test_a_meeting_alone_hides_and_then_releases_the_overlays(make_main_window, 
     try:
         window._on_sharing_changed(True, "zoom")
         assert told[id(existing)] is True
-        assert window.control_center_ui.capture_button.text() == "Hide from capture"
+        assert not window.control_center_ui.capture_check.isChecked(), "the user did not ask for it"
         window._on_sharing_changed(False, "")
         assert told[id(existing)] is False and not window.control_center_ui.hidden_from_capture
     finally:

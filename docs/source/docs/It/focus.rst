@@ -1,14 +1,20 @@
-Pagina Concentrazione
----------------------
+Concentrazione
+--------------
 
-* Oscura le finestre sullo sfondo - attenuare tutto tranne la finestra in uso,
-  con intensità regolabile.
-* Copri una distrazione - nascondere una parte dello schermo: la striscia
-  inferiore con la barra delle applicazioni, l'angolo in basso a destra, la
-  striscia superiore, uno dei bordi laterali, o tutto lo schermo.
-* Schermo di destinazione - quale schermo usare; per impostazione predefinita quello di FrontEngine, senza chiedere.
+.. image:: ../image/focus/focus.png
 
-Entrambi lasciano passare i clic: ciò che coprono continua a funzionare,
-semplicemente smette di reclamare la tua attenzione. Una copertura inoltre resta
-visibile in una condivisione schermo, dato che coprire è la sua unica ragione
-d'essere.
+Due modi per calmare lo schermo. I clic li attraversano, e tutto ciò che sta sotto continua a funzionare.
+
+Oscura le finestre sullo sfondo
+===============================
+
+Scurisce tutto tranne la finestra che state usando. *Intensità* decide quanto. Passate a un'altra finestra e la parte
+chiara vi segue.
+
+Copri una distrazione
+=====================
+
+Nasconde una parte dello schermo: la striscia della barra delle applicazioni, un angolo, un bordo o tutto.
+
+Quando condividete lo schermo, la copertura resta visibile agli altri, anche se le altre sovrapposizioni sono nascoste.
+Coprire qualcosa è proprio il suo scopo.

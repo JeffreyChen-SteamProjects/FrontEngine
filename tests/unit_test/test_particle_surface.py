@@ -12,7 +12,7 @@ def test_particles_stop_and_the_page_says_why_when_the_surface_cannot_be_see_thr
 
     page = ParticleSettingUI(lifetime=lifetime_factory())
     page.image_path = ''
-    widget = page._create_particle_widget(64, 48)
+    widget = page._create(None)
     reasons = []
     widget.failed.connect(reasons.append)
     monkeypatch.setattr(particle_ui, 'see_through_problem', lambda gl: NO_ALPHA)
@@ -35,7 +35,7 @@ def test_particles_keep_running_on_a_surface_that_can_be_see_through(lifetime_fa
 
     page = ParticleSettingUI(lifetime=lifetime_factory())
     page.image_path = ''
-    widget = page._create_particle_widget(64, 48)
+    widget = page._create(None)
     reasons = []
     widget.failed.connect(reasons.append)
     monkeypatch.setattr(particle_ui, 'see_through_problem', lambda gl: '')

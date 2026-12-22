@@ -1,8 +1,10 @@
 FrontEngine
 -----------
 
+Choose your language.
+
 .. toctree::
-    :maxdepth: 4
+    :maxdepth: 2
 
     docs/Eng/eng_index.rst
     docs/Zh/zh_index.rst
@@ -12,12 +14,4 @@ FrontEngine
     docs/Fr/fr_index.rst
     docs/It/it_index.rst
 
-----
-
-RoadMap
-
-----
-
-* Project Kanban
-* https://github.com/orgs/Integration-Automation/projects/2/views/1
-
+The program, its source and a place to report problems: `FrontEngine on GitHub <https://github.com/JeffreyChen-SteamProjects/FrontEngine>`_.

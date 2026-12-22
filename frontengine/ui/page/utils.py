@@ -8,7 +8,7 @@ from PySide6.QtWidgets import QCheckBox, QComboBox, QDialog, QGridLayout, QLabel
 from frontengine.user_setting.user_setting_file import get_recent_files
 from frontengine.utils.logging.loggin_instance import front_engine_logger
 from frontengine.utils.multi_language.language_wrapper import language_wrapper
-from frontengine.utils.multi_language.retranslate import retranslator
+from frontengine.utils.multi_language.retranslate import retranslator, translate
 
 
 def create_monitor_selection_dialog(parent: QWidget, monitors: list) -> tuple[QDialog, QComboBox]:
@@ -73,20 +73,6 @@ def show_on_selected_monitor(widget: QWidget, fullscreen_checkbox: QCheckBox, mo
         # Show centered on screen
         center = monitor.availableGeometry().center()
         widget.move(center - widget.rect().center())
-        widget.show()
-
-
-def show_on_primary_screen(widget: QWidget, fullscreen_checkbox: QCheckBox) -> None:
-    """
-    在主要螢幕顯示視窗，並依據是否全螢幕顯示
-    Show the widget on the primary screen, fullscreen if checked
-
-    :param widget: 要顯示的視窗 (Widget to display)
-    :param fullscreen_checkbox: 是否全螢幕的勾選框 (Checkbox for fullscreen option)
-    """
-    if fullscreen_checkbox.isChecked():
-        widget.showFullScreen()
-    else:
         widget.show()
 
 
@@ -158,6 +144,7 @@ def dispatch_to_monitors(
 # 「橫跨所有螢幕」在下拉選單裡用這個值標記，和「第 N 個螢幕」的整數區分開。
 # The "span every screen" entry carries this instead of a monitor index.
 SPAN_ALL_DATA = "span"
+ALL_SCREENS_DATA = "all"            # one overlay on each screen
 
 
 def virtual_desktop_geometry(screens=None) -> QRect:
@@ -176,7 +163,31 @@ def virtual_desktop_geometry(screens=None) -> QRect:
     return geometry
 
 
-def build_target_monitor_combobox(screens=None) -> QComboBox:
+def _monitor_text(number: int, screen) -> str:
+    """"Screen 2 (1920 x 1080)": people know their screens by size, not by index."""
+    text = translate("target_monitor_number", "Screen {number}").format(number=number)
+    size = screen.size() if isinstance(screen, QScreen) else None
+    return f"{text} ({size.width()} × {size.height()})" if size is not None else text
+
+
+class _MonitorNames(QObject):
+    """Rewrites the numbered entries of one monitor list when the language changes."""
+
+    def __init__(self, combobox: QComboBox, monitors: list) -> None:
+        super().__init__(combobox)
+        self._monitors = list(monitors)
+        retranslator.bind_call(self.write)
+        self.write()
+
+    def write(self) -> None:
+        combobox = self.parent()
+        for index, screen in enumerate(self._monitors):
+            position = combobox.findData(index)
+            if position >= 0:
+                combobox.setItemText(position, _monitor_text(index + 1, screen))
+
+
+def build_target_monitor_combobox(screens=None, *, everywhere: bool = False) -> QComboBox:
     """
     Build a combobox listing the current monitors after a first "This screen"
     entry (data=None): the screen FrontEngine's window is on, so starting never
@@ -187,17 +198,42 @@ def build_target_monitor_combobox(screens=None) -> QComboBox:
     On a multi-monitor system there is also a "span every screen" entry. It is
     not offered on a single screen, where it would do exactly what the normal
     path does and only leave the user wondering what they missed.
+    ``everywhere`` adds "every screen, a copy on each" under the same condition.
     """
     monitors = QGuiApplication.screens() if screens is None else screens
     combobox = QComboBox()
     combobox.addItem("", None)
     retranslator.bind(combobox, "target_monitor_here", "This screen (where FrontEngine is)", "setItemText", 0)
     for index, _ in enumerate(monitors):
-        combobox.addItem(str(index), index)
+        combobox.addItem(str(index + 1), index)
+    combobox.monitor_names = _MonitorNames(combobox, monitors)
+    if everywhere and len(monitors) > 1:
+        _add_all_screens(combobox)
     if len(monitors) > 1:
         combobox.addItem("", SPAN_ALL_DATA)
         retranslator.bind(combobox, "target_monitor_span", "Span all screens", "setItemText", combobox.count() - 1)
     return combobox
+
+
+def _add_all_screens(combobox: QComboBox) -> int:
+    combobox.addItem("", ALL_SCREENS_DATA)
+    index = combobox.count() - 1
+    retranslator.bind(combobox, "target_monitor_all", "Every screen, a copy on each", "setItemText", index)
+    return index
+
+
+def select_all_screens(combobox: QComboBox, selected: bool) -> None:
+    """Choose "every screen", or leave it. With one screen the entry is added when a preset asks for
+    it, so a preset made at a desk with two screens is saved again as it was."""
+    index = combobox.findData(ALL_SCREENS_DATA)
+    if selected:
+        combobox.setCurrentIndex(index if index >= 0 else _add_all_screens(combobox))
+    elif index >= 0 and combobox.currentIndex() == index:
+        combobox.setCurrentIndex(0)
+
+
+def resolve_everywhere(combobox: QComboBox) -> bool:
+    return combobox.currentData() == ALL_SCREENS_DATA
 
 
 def target_monitor_state(combobox: QComboBox) -> str:
@@ -240,7 +276,7 @@ def resolve_preferred_monitor(combobox: Optional[QComboBox]) -> Optional[int]:
     data = combobox.currentData()
     if isinstance(data, int):
         return data
-    if data == SPAN_ALL_DATA:                 # spanning is not one monitor
+    if data in (SPAN_ALL_DATA, ALL_SCREENS_DATA):                 # not one monitor
         return None
     screens = QGuiApplication.screens()
     window = combobox.window()
@@ -255,10 +291,12 @@ class _DropFileFilter(QObject):
     ``on_file(path)`` with it. Installed via ``enable_file_drop``.
     """
 
-    def __init__(self, extensions, on_file: Callable[[str], None], parent: Optional[QObject] = None) -> None:
+    def __init__(self, extensions, on_file: Callable[[str], None], parent: Optional[QObject] = None,
+                 on_held: Optional[Callable[[bool], None]] = None) -> None:
         super().__init__(parent)
         self._extensions = {ext.lower() for ext in extensions}
         self._on_file = on_file
+        self._on_held = on_held or (lambda _held: None)
 
     def matching_path(self, mime_data) -> Optional[str]:
         if mime_data is None or not mime_data.hasUrls():
@@ -274,8 +312,12 @@ class _DropFileFilter(QObject):
         if event_type in (QEvent.Type.DragEnter, QEvent.Type.DragMove):
             if self.matching_path(event.mimeData()) is not None:
                 event.acceptProposedAction()
+                self._on_held(True)
                 return True
+        elif event_type == QEvent.Type.DragLeave:
+            self._on_held(False)
         elif event_type == QEvent.Type.Drop:
+            self._on_held(False)
             path = self.matching_path(event.mimeData())
             if path is not None:
                 event.acceptProposedAction()
@@ -294,15 +336,17 @@ def ask_for_input(field: QWidget) -> None:
         field.setPlaceholderText(language_wrapper.language_word_dict.get("fill_this_in", "Fill this in first"))
 
 
-def enable_file_drop(widget: QWidget, extensions, on_file: Callable[[str], None]) -> _DropFileFilter:
+def enable_file_drop(widget: QWidget, extensions, on_file: Callable[[str], None],
+                     on_held: Optional[Callable[[bool], None]] = None) -> _DropFileFilter:
     """
     讓 widget 接受拖放檔案；副檔名符合時以路徑呼叫 on_file。回傳的過濾器需由
     呼叫端保留參考以免被回收。
     Let `widget` accept dropped files, calling ``on_file(path)`` for an allowed
-    suffix. The returned filter must be kept alive by the caller.
+    suffix. The returned filter must be kept alive by the caller. ``on_held`` is
+    told when such a file enters the widget and when it has gone.
     """
     widget.setAcceptDrops(True)
-    drop_filter = _DropFileFilter(extensions, on_file, widget)
+    drop_filter = _DropFileFilter(extensions, on_file, widget, on_held)
     widget.installEventFilter(drop_filter)
     return drop_filter
 
@@ -340,7 +384,7 @@ def reload_recent_combobox(combobox: QComboBox, category: str, keep: Optional[Ca
     combobox.clear()
     retranslator.forget(combobox)
     combobox.addItem("", None)
-    retranslator.bind(combobox, "recent_files_label", "Recent", "setItemText", 0)
+    retranslator.bind(combobox, "recent_files_pick", "Pick a file you used before", "setItemText", 0)
     for path in get_recent_files(category):
         if keep is None or keep(path):
             combobox.addItem(Path(path).name, path)

@@ -14,17 +14,14 @@ from frontengine.utils.pet_game.behaviour import (
     helpers, release,
     shared_completed, start_rest, together,
 )
-from frontengine.utils.pet_game import goals
-from frontengine.utils.pet_game.resident import PROFESSION_TRAITS
-from frontengine.utils.pet_game.resident import Resident
-from frontengine.utils.pet_game.schedule import block_at, game_hour
+from frontengine.utils.pet_game import goals, kitchen, trips, visitors
+from frontengine.utils.pet_game.resident import PROFESSION_TRAITS, Resident, step_towards
+from frontengine.utils.pet_game.schedule import STEP_MS, block_at, game_hour
 
 if TYPE_CHECKING:
     from frontengine.utils.pet_game.world import World
 
-STEP_MS = 200
 COME_WAIT_MS = 8000                 # how long a called pet waits where it was called to
-WALK_MILLI_PER_MS = 64           # 64 logical pixels per second
 MAX_ADVANCE_MS = 6 * 60 * 60 * 1000
 BASE_RATES = {"energy": -1, "fullness": -2, "mood": -1, "comfort": -1, "social": -1, "hygiene": -1}
 LOW_COMFORT = 30                    # below this, discomfort wears on mood
@@ -59,10 +56,12 @@ def step(world: World) -> None:
     world.time_ms += STEP_MS
     for identifier in sorted(world.residents):
         resident = world.residents[identifier]
-        if resident.parked or resident.away:
+        if not resident.present:
             continue
         _apply_needs(world, resident)
         _act(world, resident)
+    trips.update(world)
+    visitors.update(world)
     goals.update(world)
 
 
@@ -136,14 +135,8 @@ def _act(world: World, resident: Resident) -> None:
 
 def _walk(world: World, resident: Resident) -> None:
     activity = resident.activity
-    distance = activity.target_x - resident.x_milli
-    reach = WALK_MILLI_PER_MS * STEP_MS
-    if distance:
-        resident.facing = 1 if distance > 0 else -1
-    if abs(distance) > reach:
-        resident.x_milli += reach * resident.facing
+    if not step_towards(resident, activity.target_x):
         return
-    resident.x_milli = activity.target_x
     if activity.kind == "visit":
         resident.activity = None
         crossed = world.cross(resident.identifier)
@@ -166,10 +159,14 @@ def _walk(world: World, resident: Resident) -> None:
 
 
 def _season_meal(world: World, resident: Resident) -> None:
-    """Sitting down at a table uses one herb from storage, when there is one, for a happier meal."""
+    """Sitting down at a table takes a dish from storage, or failing that one herb, for a happier meal."""
+    transaction = f"meal:{resident.identifier[:12]}:{world.time_ms}"
+    resident.activity.dish = kitchen.serve(world, resident, transaction)
+    if resident.activity.dish is not None:
+        goals.complete_wish(world, resident, "home_cooking")
+        return
     if world.ledger.available("herb") <= 0:
         return
-    transaction = f"meal:{resident.identifier[:12]}:{world.time_ms}"
     if world.ledger.apply(transaction, "meal", items={"herb": -1}) == "accepted":
         resident.activity.bonus = True
 

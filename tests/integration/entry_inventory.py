@@ -41,7 +41,7 @@ def _key(action) -> int:
 from frontengine.system_tray.extend_system_tray import ExtendSystemTray  # noqa: E402
 from frontengine.ui.main_ui import FrontEngineMainUI  # noqa: E402
 from frontengine.ui.menu.features_menu import CATEGORIES, Entry, run_entry  # noqa: E402
-from frontengine.ui.nav.sidebar import KIND_GROUP, KIND_PAGE, ROLE_KIND, ROLE_PAGE_ID  # noqa: E402
+from frontengine.ui.nav.sidebar import KIND_DIVIDER, KIND_GROUP, KIND_PAGE, ROLE_KIND, ROLE_PAGE_ID  # noqa: E402
 from frontengine.utils.multi_language.retranslate import translate  # noqa: E402
 
 ui = FrontEngineMainUI(show_system_tray_ray=False, redirect_output=False)
@@ -65,21 +65,21 @@ def page_rows():
     rows, sidebar, group = [], ui.sidebar, ""
     for row in range(sidebar.count()):
         item = sidebar.item(row)
-        if item.data(ROLE_KIND) == KIND_GROUP:
-            group = item.text()
+        if item.data(ROLE_KIND) in (KIND_GROUP, KIND_DIVIDER):
+            group = item.text()             # empty below a divider: those pages stand on their own
             continue
         if item.data(ROLE_KIND) != KIND_PAGE:
             continue
         page_id = item.data(ROLE_PAGE_ID)
         widget = ui.page_stack.widget(sidebar.page_index(page_id))
-        if page_id == "tab_pet_home_text":
-            new, ok = "First page (Home group)", ui.sidebar.select_page_id(page_id)
+        if page_id in ("tab_start_text", "tab_pet_home_text"):        # above the groups, not in Features
+            new, ok = "Top of the sidebar", ui.sidebar.select_page_id(page_id)
         else:
             new = f"Features › {CATEGORY_OF.get(('page', page_id), 'Extensions')} › {item.text()}"
             ok = run_entry(ui, Entry("page", page_id)) and ui.page_stack.currentWidget() is widget
         state = "get_state/set_state (presets)" if hasattr(widget, "get_state") else "own settings"
         action_id = "page." + page_id if "page." + page_id in ui.action_registry.actions else "—"
-        rows.append((f"Sidebar › {group} › {item.text()}", action_id, new, state, "opened ✓" if ok else "FAILED"))
+        rows.append((" › ".join(part for part in ("Sidebar", group, item.text()) if part), action_id, new, state, "opened ✓" if ok else "FAILED"))
     return rows
 
 
