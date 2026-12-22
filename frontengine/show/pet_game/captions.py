@@ -7,6 +7,7 @@ from frontengine.utils.multi_language.retranslate import translate
 from frontengine.utils.pet_game import kitchen
 from frontengine.utils.pet_game.catalog import FURNITURE_PREFIX
 from frontengine.utils.pet_game.resident import Resident
+from frontengine.utils.pet_game.trips import DESTINATIONS
 
 if TYPE_CHECKING:
     from frontengine.utils.pet_game.commission_work import Dispatch
@@ -24,7 +25,9 @@ def result_text(code: str) -> str:
 
 def activity_text(resident: Resident, world: World | None = None) -> str:
     """Current activity with its reason and time left, plus why the last command was declined."""
-    if resident.away:
+    if resident.trip is not None:
+        text = trip_text(world, resident)
+    elif resident.away:
         text = result_text("active_elsewhere")
     elif resident.parked:
         text = result_text("parked")
@@ -46,6 +49,21 @@ def activity_text(resident: Resident, world: World | None = None) -> str:
         text += "\n" + translate("pet_home_refused", "Declined: {reason}").format(
             reason=result_text(resident.last_refusal))
     return text
+
+
+def place_label(destination: str) -> str:
+    place = DESTINATIONS.get(destination)
+    return translate(place.label_key, place.fallback) if place is not None else destination
+
+
+def trip_text(world: World | None, resident: Resident) -> str:
+    """Where a travelling pet is and when it is due."""
+    trip = resident.trip
+    text = translate("pet_home_on_trip", "On a trip: {place}").format(place=place_label(trip.destination))
+    if world is None:
+        return text
+    return text + " · " + translate("pet_home_time_left", "about {minutes} min left").format(
+        minutes=max(1, round((trip.back_ms - world.time_ms) / 60000)))
 
 
 def time_left_ms(world: World, resident: Resident) -> int | None:

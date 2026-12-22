@@ -46,6 +46,11 @@ def resident_color(identifier: str) -> QColor:
     return QColor.fromHsv(zlib.crc32(identifier.encode("ascii")) % 360, 120, 225)
 
 
+def at_home(world, zone: str) -> list:
+    """The zone's residents that can be seen: everyone who is not away on a trip."""
+    return [resident for resident in world.residents.values() if resident.zone == zone and resident.trip is None]
+
+
 class HomeView(QWidget):
     """Overview drawing. Subclasses change the backdrop and where residents appear."""
 
@@ -185,9 +190,8 @@ class HomeView(QWidget):
             self._paint_piece(painter, piece, definition)
         if self.preview is not None:
             self._paint_preview(painter)
-        for resident in self.world.residents.values():
-            if resident.zone == self.zone:
-                self._paint_resident(painter, resident)
+        for resident in at_home(self.world, self.zone):
+            self._paint_resident(painter, resident)
         painter.end()
 
     def paint_backdrop(self, painter: QPainter) -> None:
@@ -534,11 +538,10 @@ class HomeView(QWidget):
             return
         if self.drag_enabled and self._select_furniture(point, dragging=True):
             return
-        for resident in sorted(self.world.residents.values(), key=lambda item: item.identifier):
-            if resident.zone == self.zone:
-                if self.resident_box(resident).adjusted(-3, -3, 3, 3).contains(point):
-                    self.resident_selected.emit(resident.identifier)
-                    return
+        for resident in sorted(at_home(self.world, self.zone), key=lambda item: item.identifier):
+            if self.resident_box(resident).adjusted(-3, -3, 3, 3).contains(point):
+                self.resident_selected.emit(resident.identifier)
+                return
         if self.preview is None and self._select_furniture(point):
             return
         cell = int(self.x_cell(point.x()))

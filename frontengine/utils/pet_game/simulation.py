@@ -14,7 +14,7 @@ from frontengine.utils.pet_game.behaviour import (
     helpers, release,
     shared_completed, start_rest, together,
 )
-from frontengine.utils.pet_game import goals, kitchen
+from frontengine.utils.pet_game import goals, kitchen, trips
 from frontengine.utils.pet_game.resident import PROFESSION_TRAITS
 from frontengine.utils.pet_game.resident import Resident
 from frontengine.utils.pet_game.schedule import block_at, game_hour
@@ -59,10 +59,11 @@ def step(world: World) -> None:
     world.time_ms += STEP_MS
     for identifier in sorted(world.residents):
         resident = world.residents[identifier]
-        if resident.parked or resident.away:
+        if not resident.present:
             continue
         _apply_needs(world, resident)
         _act(world, resident)
+    trips.update(world)
     goals.update(world)
 
 

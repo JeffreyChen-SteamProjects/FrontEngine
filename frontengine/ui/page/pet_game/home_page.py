@@ -49,6 +49,7 @@ from frontengine.ui.page.pet_game.home_panels import (
 )
 from frontengine.ui.page.pet_game.goals_panel import GoalsPanel
 from frontengine.ui.page.pet_game.inbox_panel import InboxPanel
+from frontengine.ui.page.pet_game.trip_panel import TripPanel
 from frontengine.user_setting.pet_game_save import HomeSaveStore
 from frontengine.user_setting.user_setting_file import user_setting_dict
 from frontengine.utils.multi_language.retranslate import retranslator, translate, tr
@@ -158,6 +159,7 @@ class PetHomePage(SettingPage):
         # Panels ask for sections like any page; on this page they become tabs.
         self._tab_sections = {}
         self.residents = ResidentPanel(self)
+        self.trips = TripPanel(self)
         self.goals = GoalsPanel(self)
         self.inbox = InboxPanel(self)
         self.layout_panel = LayoutPanel(self)
@@ -902,6 +904,7 @@ class PetHomePage(SettingPage):
         self.view.set_selected(identifier or self.selected_furniture)
         self.residents.refresh_lists()
         self.residents.refresh_live()
+        self.trips.refresh_live()
 
     @owned_action
     def select_furniture(self, identifier: str | None) -> None:
@@ -999,7 +1002,7 @@ class PetHomePage(SettingPage):
         self._refresh_message()
         self.packs_label.setText(packs_text(self.service.store))
         self.view.set_world(self.service.world, self.zone)
-        for panel in (self.residents, self.goals, self.layout_panel, self.shop, self.storage, self.work,
+        for panel in (self.residents, self.trips, self.goals, self.layout_panel, self.shop, self.storage, self.work,
                       self.cookbook, self.collection, self.inbox):
             panel.refresh_lists()
         self.refresh_live()
@@ -1010,6 +1013,7 @@ class PetHomePage(SettingPage):
         """Cheap per-tick update of the numbers and the drawing."""
         self._refresh_status()
         self.residents.refresh_live()
+        self.trips.refresh_live()
         self.work.refresh_live()
         self.view.update()
         self._follow()
@@ -1084,6 +1088,9 @@ class PetHomePage(SettingPage):
         resident = world.residents.get(identifier) if world is not None else None
         if resident is None:
             return None
+        if resident.trip is not None:
+            self.report("on_trip")
+            return None
         if resident.zone != self.zone:
             self.choose_zone(resident.zone)
         box = self.view.resident_box(resident).adjusted(-70, -40, 70, 12)
@@ -1094,7 +1101,7 @@ class PetHomePage(SettingPage):
         """Keep the followed pet in view while the overview is zoomed in; it stops when the pet leaves the zone."""
         world, identifier = self.service.world, getattr(self, "followed", None)
         resident = world.residents.get(identifier) if world is not None and identifier else None
-        if resident is None or resident.zone != self.zone:
+        if resident is None or resident.zone != self.zone or resident.trip is not None:
             self.followed = None
             return
         center = self.view.resident_center(resident)
@@ -1123,7 +1130,7 @@ class PetHomePage(SettingPage):
         self.intro.setVisible(has_home and user_setting_dict.get(INTRO_KEY) is not True)
         self._show_subtitle()
         self._refresh_zone_combo(world)
-        for panel in (self.residents, self.goals, self.layout_panel, self.shop, self.storage, self.work,
+        for panel in (self.residents, self.trips, self.goals, self.layout_panel, self.shop, self.storage, self.work,
                       self.cookbook, self.collection):
             panel.section.setEnabled(has_home)
         self.empty_home.setVisible(not has_home)

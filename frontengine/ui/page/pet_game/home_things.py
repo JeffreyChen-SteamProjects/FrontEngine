@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
     QListView, QListWidget, QListWidgetItem, QSizePolicy, QStyle, QStyleOptionViewItem,
 )
 
-from frontengine.show.pet_game.furniture_art import item_picture, picture
+from frontengine.show.pet_game.furniture_art import item_picture, picture, postcard_picture
 from frontengine.utils.multi_language.retranslate import translate
 from frontengine.utils.pet_game.catalog import FURNITURE_PREFIX
 
@@ -23,6 +23,9 @@ ROLE_KEY = Qt.ItemDataRole.UserRole
 TILE_ICON = 64
 NAME_WIDTH = 172                  # a longer name ends in dots; its tooltip has all of it
 PET_ICON = 40
+POSTCARD = QSize(150, 100)
+POSTCARD_SMALL = QSize(120, 80)
+UNSEEN_OPACITY = 0.4              # a postcard nobody has sent yet
 PET_ROWS = 2                      # more residents than fit in two rows scroll
 EMPTY_HEIGHT = 56
 QWIDGETSIZE_MAX = 16777215        # Qt's own "no limit", which PySide does not export
@@ -60,6 +63,23 @@ def thing_pixmap(key: str, theme: str = "warm_home", size: int = TILE_ICON) -> Q
     if image is None:
         image = picture(theme, key)
     return _fit(image, size)
+
+
+@lru_cache(maxsize=64)
+def postcard_icon(destination: str, unseen: bool = False) -> QIcon:
+    """A trip's postcard; faint until a pet has brought it home."""
+    tile = QImage(POSTCARD * 2, QImage.Format.Format_ARGB32_Premultiplied)
+    tile.fill(Qt.GlobalColor.transparent)
+    image = postcard_picture(destination)
+    if image is not None:
+        painter = QPainter(tile)
+        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        painter.setOpacity(UNSEEN_OPACITY if unseen else 1.0)
+        painter.drawImage(tile.rect(), image)
+        painter.end()
+    pixmap = QPixmap.fromImage(tile)
+    pixmap.setDevicePixelRatio(2.0)
+    return plain_icon(pixmap)
 
 
 def portrait_pixmap(frame: QImage | None, size: int = TILE_ICON) -> QPixmap:

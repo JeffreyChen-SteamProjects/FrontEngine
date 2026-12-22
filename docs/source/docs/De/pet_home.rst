@@ -47,7 +47,7 @@ Registerkarte.
 * **Ziele**: erste Schritte, drei Aufträge am Tag und Wünsche. Ein Doppelklick auf einen Auftrag schickt ein Tier los, das Fehlende zu
   machen. Nichts verfällt mit einer Strafe.
 * **Eingang**: was geschehen ist. Er drängt sich nie auf.
-* **Sammlung**: jedes Möbel und wie man es bekommt, dazu Ihre Fotos.
+* **Sammlung**: jedes Möbel und wie man es bekommt, das Reisealbum und Ihre Fotos.
 * **Einstellungen**: Größe, Ton, ruhige Bewegung, Möbelpakete.
 
 Alle sieben Spieltage wechselt die Jahreszeit, und es gibt Wetter. Beides ist nur Stimmung.
@@ -65,6 +65,18 @@ Haus wohnen. Gemüse kommt aus einem *Gemüsebeet* oder Pflanzkasten, Mehl aus d
 * Ein Gericht, das ein Auftrag verlangt, bleibt liegen, bis es abgegeben ist.
 
 Ohne Küche fehlt nichts: Die Tiere essen wie bisher.
+
+Reisen
+======
+
+Öffnen Sie *Reisen* auf der Registerkarte *Bewohner*, oder klicken Sie auf dem Desktop mit rechts auf ein Tier und wählen *Verreisen*.
+
+* Das Tier nimmt ein Gericht aus dem *Rucksack* mit. Ohne Gericht bleibt es zu Hause.
+* Es ist 15 Minuten bis eine Stunde fort, und seine Bedürfnisse stehen so lange still. Die Reise geht weiter, auch wenn FrontEngine
+  geschlossen ist.
+* Es bringt ein Andenken mit, manchmal etwas Material, und eine Postkarte für das *Reisealbum* auf der Registerkarte *Sammlung*.
+* Der Park ist von Anfang an offen; vier weitere Orte kommen mit der Stufe des Zuhauses dazu.
+* *Vorzeitig zurückrufen* holt das Tier sofort samt Proviant heim, aber ohne Andenken.
 
 Modus
 =====

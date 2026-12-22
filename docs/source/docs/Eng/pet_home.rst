@@ -45,7 +45,7 @@ The home stays in view at the top while you use them. The small buttons under it
 * **Goals**: first steps, three commissions a day, and wishes. Double-click a commission to send a pet to make what is missing.
   Nothing expires with a penalty.
 * **Inbox**: what happened. It never pops up.
-* **Collection**: every piece of furniture and how to get it, and your photos.
+* **Collection**: every piece of furniture and how to get it, the travel album, and your photos.
 * **Settings**: size, sound, calm animation, furniture packs.
 
 Seasons change every seven game days, and there is weather. Both are only for the mood.
@@ -62,6 +62,17 @@ from a *Vegetable patch* or a planter, flour from the shop.
 * A dish that a commission asks for is left alone until it is handed in.
 
 Without a kitchen nothing is missing: pets eat as before.
+
+Trips
+=====
+
+Open *Trips* on the *Residents* tab, or right-click a pet on the desktop and choose *Go on a trip*.
+
+* The pet takes a dish from the *Backpack* along. Without one it stays home.
+* It is away for 15 minutes to an hour, and its needs stand still meanwhile. The trip goes on while FrontEngine is closed.
+* It comes back with a souvenir, sometimes a few materials, and a postcard for the *Travel album* on the *Collection* tab.
+* The park is open from the start; four more places open as the home level rises.
+* *Call home early* brings the pet back at once with its lunch, but without a souvenir.
 
 Mode
 ====

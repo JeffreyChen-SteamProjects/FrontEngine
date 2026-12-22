@@ -216,3 +216,29 @@ def test_clicking_a_resident_selects_it_in_the_page(page):
     strip.mousePressEvent(_mouse(QEvent.Type.MouseButtonPress, center))
     strip.mouseReleaseEvent(_mouse(QEvent.Type.MouseButtonRelease, center))
     assert page.selected_resident == resident.identifier
+
+
+def test_a_trip_starts_from_the_menu_and_the_pet_is_gone_from_the_strip(page):
+    strip = _strip(page)
+    world = page.service.world
+    resident = next(iter(world.residents.values()))
+    center = strip.resident_center(resident)
+
+    def go(place: str) -> None:
+        strip.mousePressEvent(_mouse(QEvent.Type.MouseButtonPress, center, Qt.MouseButton.RightButton))
+        places = next(action.menu() for action in strip.last_menu.actions() if action.text() == "Go on a trip")
+        action = next(action for action in places.actions() if action.text() == place)
+        assert action.isEnabled() is (place == "Park")
+        action.trigger()
+        strip.last_menu.close()
+
+    go("Beach")                              # not open at this home level
+    assert resident.trip is None
+    go("Park")
+    assert strip.bubbles[resident.identifier][0] == "A trip needs a dish to take along. Cook one first."
+    world.ledger.apply("gift", "test", 0, {"bread": 1})
+    before = strip.interactive_region()
+    go("Park")
+    assert resident.trip is not None
+    assert strip._resident_at(center) is None
+    assert before.contains(center.toPoint()) and not strip.interactive_region().contains(center.toPoint())

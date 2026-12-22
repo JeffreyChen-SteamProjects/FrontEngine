@@ -52,7 +52,7 @@ def _has_station(world: World, resident: Resident, profession: str) -> bool:
 
 
 def _present(world: World, resident: Resident) -> bool:
-    return not (resident.parked or resident.away or resident.zone in world.offline_zones)
+    return resident.present and resident.zone not in world.offline_zones
 
 
 def _worker(world: World, recipe: Recipe) -> tuple[Resident | None, str | None]:

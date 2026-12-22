@@ -6,6 +6,7 @@ from frontengine.show.pet_game.home_service import HomeService
 from frontengine.ui.page.pet_game.home_page import PetHomePage
 from frontengine.ui.page.pet_game.home_things import RECIPE_ICONS, ROLE_KEY, ThingGrid, thing_icon, thing_pixmap
 from frontengine.user_setting.pet_profiles import PetProfiles
+from frontengine.utils.pet_game import simulation
 from frontengine.utils.pet_game.catalog import FURNITURE_PREFIX, builtin_catalog
 
 CATALOG = builtin_catalog()
@@ -227,9 +228,9 @@ def _kitchen(page, **items: int):
     world = page.service.world
     world.ledger.apply("kitchen", "test", 500, items)
     assert page.service.run(lambda home: home.buy_and_place("stove", page.zone, "stove-1")) == "accepted"
-    page.residents.new_pet()
     page.refresh()
-    return world, next(iter(world.residents.values()))
+    [resident] = world.residents.values()            # the pet the home was made with
+    return world, resident
 
 
 def test_the_cookbook_lists_every_dish_and_what_it_needs(page):
@@ -273,3 +274,69 @@ def test_a_pet_eating_a_dish_shows_it_in_words_and_on_the_floor(page):
     assert activity_text(resident, world).startswith("Eating: Vegetable soup")
     assert page.view.rect().toRectF().contains(page.view.plate_rect(resident).center())
     assert page.view.grab().toImage().convertToFormat(QImage.Format.Format_RGB32) != without
+
+
+def test_a_pet_goes_on_a_trip_and_leaves_the_floor(page):
+    from frontengine.show.pet_game.home_view import at_home
+    from frontengine.utils.pet_game.trips import DESTINATIONS
+    world, resident = _kitchen(page, soup=1)
+    page.select_resident(resident.identifier)
+    panel = page.trips
+    assert [panel.places.item(row).data(ROLE_KEY) for row in range(panel.places.count())] == list(DESTINATIONS)
+    assert panel.places.item(0).text() == "Park\nnot visited yet"
+    assert panel.places.item(1).text() == "Beach\nhome level 2"
+    assert not panel.send_button.isEnabled()
+    panel.places.select_key("park")
+    assert "Takes about 15 min · Brings back: Painted pebble" in panel.details.text()
+    assert "Packed lunch: Vegetable soup" in panel.details.text()
+    panel.send()
+    assert page.message.text() == f"{resident.name} is off: Park"
+    assert at_home(world, page.zone) == []
+    assert "On a trip: Park · about 15 min left" in panel.hint.text()
+    assert page.residents.activity.text().startswith("On a trip: Park")
+    assert not panel.send_button.isEnabled() and not panel.recall_button.isHidden()
+    assert page.photo_of(resident.identifier) is None
+    panel.recall()
+    assert at_home(world, page.zone) == [resident]
+    assert panel.recall_button.isHidden()
+
+
+def test_a_trip_without_lunch_or_level_says_so(page):
+    _world, resident = _kitchen(page)
+    page.select_resident(resident.identifier)
+    page.trips.places.select_key("park")
+    assert "There is no dish to take along." in page.trips.details.text()
+    page.trips.send()
+    assert page.message.text() == "A trip needs a dish to take along. Cook one first."
+    page.trips.places.select_key("mountain")
+    page.trips.send()
+    assert "home level" in page.message.text()
+
+
+def test_postcards_fill_the_travel_album_and_the_inbox(page):
+    from PySide6.QtCore import Qt
+    from frontengine.ui.page.pet_game.inbox_panel import category, line
+    world, resident = _kitchen(page, soup=1)
+    assert page.collection.postcards.count() == 0
+    page.select_resident(resident.identifier)
+    page.trips.places.select_key("park")
+    page.trips.send()
+    resident.trip.back_ms = world.time_ms
+    simulation.step(world)
+    events = world.drain_events()
+    back = next(event for event in events if event["kind"] == "trip_returned")
+    assert category(back) == "life"
+    assert line({**back, "resident_name": "Mochi"}) == "Mochi is back from a trip (Park) with a souvenir"
+    page.refresh()
+    card = page.collection.postcards.item(0)
+    assert card.data(ROLE_KEY) == "park"
+    assert card.text() == f"Park\n× 1 · day 1 · {resident.name}"
+    assert not card.data(Qt.ItemDataRole.DecorationRole).isNull()
+    assert page.trips.places.item(0).text() == "Park\n× 1"
+
+
+def test_every_destination_has_its_postcard():
+    from frontengine.show.pet_game.furniture_art import postcard_picture
+    from frontengine.utils.pet_game.trips import DESTINATIONS
+    assert all(postcard_picture(place) is not None for place in DESTINATIONS)
+    assert postcard_picture("../items/coin") is None

@@ -46,7 +46,7 @@ La casa resta sempre visibile in alto. I piccoli pulsanti sotto mostrano che cos
 * **Obiettivi**: primi passi, tre commissioni al giorno e desideri. Fate doppio clic su una commissione per mandare un animale a fare ciò che manca.
   Nulla scade con una penalità.
 * **In arrivo**: che cosa è successo. Non compare mai da sola.
-* **Collezione**: tutti i mobili e come averli, e le vostre foto.
+* **Collezione**: tutti i mobili e come averli, l'album di viaggio e le vostre foto.
 * **Impostazioni**: dimensione, suono, animazione calma, pacchetti di mobili.
 
 La stagione cambia ogni sette giorni di gioco, e c'è il tempo atmosferico. Entrambi servono solo all'atmosfera.
@@ -63,6 +63,17 @@ verdure vengono da un *orto* o da una fioriera, la farina dal negozio.
 * Un piatto richiesto da una commissione resta da parte finché non è consegnato.
 
 Senza cucina non manca nulla: gli animali mangiano come prima.
+
+Viaggi
+======
+
+Aprite *Viaggi* nella scheda *Abitanti*, oppure fate clic destro su un animale sul desktop e scegliete *Vai in viaggio*.
+
+* L'animale porta con sé un piatto dallo *zaino*. Senza un piatto resta a casa.
+* Sta via da 15 minuti a un'ora, e intanto i suoi bisogni restano fermi. Il viaggio continua anche quando FrontEngine è chiuso.
+* Torna con un ricordo, a volte qualche materiale, e una cartolina per l'*Album di viaggio* nella scheda *Collezione*.
+* Il parco è aperto da subito; altri quattro luoghi si aprono con il livello della casa.
+* *Richiama a casa* fa tornare subito l'animale con il suo pranzo, ma senza ricordo.
 
 Modalità
 ========

@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import re
 
+from frontengine.utils.pet_game import trips
 from frontengine.utils.pet_game.catalog import Catalog
 from frontengine.utils.pet_game.goals import Progress
 from frontengine.utils.pet_game.jobs import MAX_TASKS, Task
@@ -149,6 +150,7 @@ def from_dict(data: object, catalog: Catalog) -> World:
         raise ValueError("Too many unavailable records")
     world.relations = _checked_relations(data.get("relations", {}), world)
     world.progress = _loaded_progress(data, world, catalog)
+    trips.settle_loaded(world)
     _check_references(world)
     return world
 
@@ -204,6 +206,9 @@ def _check_references(world: World) -> None:
     for collection in (world.zones, world.furniture, world.tasks):
         if any(int(identifier[1:]) >= world.next_id for identifier in collection):
             raise ValueError("Identity is ahead of the counter")
+    if any(resident.trip is not None and int(resident.trip.identifier[1:]) >= world.next_id
+           for resident in world.residents.values()):
+        raise ValueError("Identity is ahead of the counter")
     _check_placements(world)
     _check_tasks(world)
     _recover_overlaps(world)

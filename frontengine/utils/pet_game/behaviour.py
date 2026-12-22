@@ -399,8 +399,7 @@ def decide(world: World, resident: Resident) -> None:
 # ----- residents together -------------------------------------------------------------
 
 def _available(other: Resident) -> bool:
-    return (not other.parked and not other.away
-            and (other.activity is None or other.activity.kind in ("wander", "idle")))
+    return other.present and (other.activity is None or other.activity.kind in ("wander", "idle"))
 
 
 def _greet_partner(world: World, resident: Resident) -> Resident | None:

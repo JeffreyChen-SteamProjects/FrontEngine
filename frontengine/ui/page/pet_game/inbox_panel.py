@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtWidgets import QLabel, QListWidget
 
-from frontengine.show.pet_game.captions import result_text
+from frontengine.show.pet_game.captions import place_label, result_text
 from frontengine.utils.multi_language.retranslate import translate, tr
 
 if TYPE_CHECKING:
@@ -32,7 +32,7 @@ def category(event: dict) -> str | None:
         return "work"
     if kind == "interrupted" and event.get("reason") in ("tired", "hungry"):
         return "needs"
-    if kind in ("life_event", "wish_granted"):
+    if kind in ("life_event", "wish_granted", "trip_returned"):
         return "life"
     if kind in ("settle_failed", "save_failed"):
         return "errors"
@@ -66,6 +66,9 @@ def line(event: dict) -> str:
         return (translate("pet_game_event_" + event["event"], event["event"]) + " " + name).strip()
     if kind == "wish_granted":
         return translate("pet_home_note_wish", "{name}'s wish came true").format(name=name)
+    if kind == "trip_returned":
+        return translate("pet_home_note_trip", "{name} is back from a trip ({place}) with a souvenir").format(
+            name=name, place=place_label(event["destination"]))
     if kind == "settle_failed":
         return result_text(event.get("reason", "unknown"))
     return translate("pet_home_note_failed", "{text}").format(text=event.get("text", ""))

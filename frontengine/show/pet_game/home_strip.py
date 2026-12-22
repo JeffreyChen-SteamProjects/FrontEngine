@@ -20,16 +20,18 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QToolButton, QToolTip
 
-from frontengine.show.pet_game.captions import card_text, dispatch_text, item_label, result_text
+from frontengine.show.pet_game.captions import card_text, dispatch_text, item_label, place_label, result_text
 from frontengine.show.pet_game.home_outing import OutingPet, windows_platforms
 from frontengine.show.pet_game.home_service import HomeService
-from frontengine.show.pet_game.home_view import HomeView
+from frontengine.show.pet_game.home_view import HomeView, at_home
 from frontengine.show.pet_game.strip_weather import StripWeather
 from frontengine.show.pet_game.themes import NIGHT_TINT, floor_color, glyph, night_shade
 from frontengine.utils.multi_language.retranslate import tr, translate
+from frontengine.utils.pet_game import goals
 from frontengine.utils.pet_game.catalog import CELL_PIXELS
 from frontengine.utils.pet_game.commission_work import dispatch
 from frontengine.utils.pet_game.simulation import STEP_MS
+from frontengine.utils.pet_game.trips import DESTINATIONS
 from frontengine.user_setting.user_setting_file import user_setting_dict
 from frontengine.utils.pet_game.world import COMMANDS, INTERACTIONS
 from frontengine.utils.power_mode.power_mode import normalize_tier
@@ -176,7 +178,7 @@ class HomeStrip(HomeView):
         world = self.service.world
         if limit <= 0 or world is None:
             return 0.0
-        pets = [r for r in world.residents.values() if r.zone == self.zone]
+        pets = at_home(world, self.zone)
         followed = [r for r in pets if r.identifier == self.chosen] or pets
         if not followed:
             return self._scroll_goal
@@ -359,8 +361,8 @@ class HomeStrip(HomeView):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         self._paint_dusk(painter)
-        for resident in self.service.world.residents.values():
-            rect = self.bubble_rect(resident) if resident.zone == self.zone else None
+        for resident in at_home(self.service.world, self.zone):
+            rect = self.bubble_rect(resident)
             if rect is not None:
                 painter.setPen(QPen(QColor(60, 60, 60), 1))
                 painter.setBrush(QColor(255, 255, 255, 235))
@@ -400,8 +402,8 @@ class HomeStrip(HomeView):
         for piece, definition in world.in_zone(self.zone):
             region = region.united(self.piece_rect(piece, definition).toAlignedRect())
         reach = CELL_PIXELS            # covers the step a resident may take before the next mask
-        for resident in world.residents.values():
-            if resident.zone == self.zone and not self.is_out(resident.identifier):
+        for resident in at_home(world, self.zone):
+            if not self.is_out(resident.identifier):
                 box = self.caption_rect(resident).united(self.resident_box(resident))
                 bubble = self.bubble_rect(resident)
                 if bubble is not None:                     # painting is clipped to the mask too
@@ -631,8 +633,8 @@ class HomeStrip(HomeView):
 
     def _resident_at(self, point: QPointF) -> str | None:
         world = self.service.world
-        for resident in sorted(world.residents.values(), key=lambda item: item.identifier):
-            if resident.zone == self.zone and not self.is_out(resident.identifier) \
+        for resident in sorted(at_home(world, self.zone), key=lambda item: item.identifier):
+            if not self.is_out(resident.identifier) \
                     and self.resident_box(resident).adjusted(-4, -4, 4, 4).contains(point):
                 return resident.identifier
         return None
@@ -799,6 +801,10 @@ class HomeStrip(HomeView):
                        lambda: self._ask(resident, lambda world: world.call(resident, self._menu_x_milli)))
         if not self.is_out(resident):              # a pet already out offers *Come home* instead
             menu.addAction(translate("pet_home_go_out", "Go out"), lambda: self._go_out(resident))
+        away = menu.addMenu(translate("pet_home_go_on_trip", "Go on a trip"))
+        for place in DESTINATIONS.values():
+            away.addAction(place_label(place.identifier), lambda p=place.identifier: self._send_on_trip(resident, p)
+                           ).setEnabled(goals.unlocked(self.service.world, place.unlock_level))
         menu.addAction(translate("pet_home_tag", "Play tag"),
                        lambda: self._ask(resident, lambda world: world.play_tag(resident)))
         ask = menu.addMenu(translate("pet_home_ask", "Ask to"))
@@ -818,6 +824,15 @@ class HomeStrip(HomeView):
         """*Go out*: the world starts the outing, and the pet leaves the strip at once."""
         self._ask(resident, lambda world: world.go_out(resident))
         self.sync_outings()
+
+    def _send_on_trip(self, resident: str, place: str) -> None:
+        """The pet is gone from the strip at once; a refusal says in a bubble what it needs first."""
+        result = self.service.send_on_trip(resident, place)
+        if result != "accepted":
+            self.bubbles[resident] = (result_text(result), self._clock() + BUBBLE_SECONDS)
+        self.sync_outings()
+        self.update_mask()
+        self.update()
 
     def _interact(self, resident: str, kind: str) -> None:
         result = self.service.run(lambda world: world.interact(resident, kind))
@@ -917,6 +932,8 @@ def bubble_text(event: dict) -> str:
         return translate("pet_home_bubble_squabble", "Hmph!")
     if kind == "settled" and event.get("coins"):
         return f"+{event['coins']}"
+    if kind in ("trip_returned", "trip_ended"):
+        return translate("pet_home_bubble_back", "I'm home!")
     if kind == "wish_granted":
         return translate("pet_home_bubble_wish", "Thank you!")
     if kind == "life_event" and event.get("resident"):

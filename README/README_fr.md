@@ -90,7 +90,7 @@ Vous cherchez quelque chose ? Appuyez sur `Ctrl+K` et tapez ce que vous voulez f
   aux bords de l'écran et s'assoit sur vos fenêtres. Nourrissez-le, caressez-le, lancez-lui une balle, habillez-le avec les
   43 pièces de sa garde-robe. Il se souvient de vous et s'attache à vous avec le temps.
 - **[Maison des mascottes](https://frontengine.readthedocs.io/en/latest/docs/Fr/pet_home.html)** : une petite maison où vos mascottes vivent leur vie. Elles dorment, mangent,
-  cuisinent, jouent, se font des amies et travaillent pour gagner des pièces. Vous meublez les pièces, honorez des commandes et regardez
+  cuisinent, jouent, se font des amies et travaillent pour gagner des pièces. Vous meublez les pièces, honorez des commandes, les envoyez en voyage et regardez
   passer les saisons. La maison peut aussi s'installer en bas de votre bureau.
 
 ### Travailler plus confortablement

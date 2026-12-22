@@ -175,3 +175,37 @@ def test_section_heading_wraps_without_losing_toggle_or_field_value(*, lifetime_
         assert field.text() == 'Keep this value'
     finally:
         page.close()
+
+
+def test_rows_never_cover_each_other_when_several_change_at_once(_qt_application):
+    """A wrapped note gets shorter and a second button appears: the picture above keeps its height."""
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QLabel, QPushButton, QVBoxLayout, QWidget
+    from frontengine.ui.page.layout_kit import Section
+    window = QWidget()
+    column = QVBoxLayout(window)
+    section = Section("section", "Section")
+    column.addWidget(section)
+    column.addStretch()
+    note, picture, details = QLabel("one " * 60), QWidget(), QLabel("a\nb")
+    picture.setFixedHeight(148)
+    for label in (note, details):
+        label.setWordWrap(True)
+    for widget in (note, picture, details):
+        section.add_widget(widget)
+    first, second = QPushButton("Send"), QPushButton("Back")
+    row = section.add_inline(first, second)
+    second.hide()
+    try:
+        window.resize(900, 700)
+        window.show()
+        QTest.qWait(50)
+        note.setText("short")
+        details.setText("a")
+        second.show()
+        QTest.qWait(50)
+        rows = [note, picture, details, row]
+        assert all(above.geometry().bottom() < below.geometry().top() for above, below in zip(rows, rows[1:]))
+    finally:
+        window.close()
+        window.deleteLater()

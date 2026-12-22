@@ -89,7 +89,7 @@ Sie suchen etwas? Drücken Sie `Strg+K` und tippen Sie ein, was Sie tun möchten
   Bildschirmrand hoch und setzt sich auf Ihre Fenster. Füttern und streicheln Sie sie, werfen Sie ihr einen Ball, ziehen
   Sie sie aus einem Schrank mit 43 Teilen an. Sie erinnert sich an Sie und wächst Ihnen mit der Zeit ans Herz.
 - **[Haustier-Zuhause](https://frontengine.readthedocs.io/en/latest/docs/De/pet_home.html)**: ein kleines Haus, in dem Ihre Haustiere für sich leben. Sie schlafen, essen,
-  kochen, spielen, schließen Freundschaften und arbeiten für Münzen. Sie richten die Zimmer ein, erfüllen Aufträge und sehen die
+  kochen, spielen, schließen Freundschaften und arbeiten für Münzen. Sie richten die Zimmer ein, erfüllen Aufträge, schicken sie auf Reisen und sehen die
   Jahreszeiten vorbeiziehen. Das Zuhause kann auch am unteren Rand Ihres Desktops stehen.
 
 ### Angenehmer arbeiten

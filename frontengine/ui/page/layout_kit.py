@@ -30,7 +30,7 @@ from __future__ import annotations
 
 from typing import Iterable, Optional
 
-from PySide6.QtCore import QEvent, QRectF, QSize, QTimer, Qt, Signal
+from PySide6.QtCore import QEvent, QRect, QRectF, QSize, QTimer, Qt, Signal
 from PySide6.QtGui import QPainter
 from PySide6.QtWidgets import (
     QComboBox, QFormLayout, QFrame, QGridLayout, QHBoxLayout, QLabel, QLayout, QLineEdit,
@@ -251,13 +251,27 @@ class ContentSection(_SectionShell):
         return self.add_widget(holder)
 
 
+class _SectionForm(QFormLayout):
+    """A form whose rows are always measured at the width they are drawn at.
+
+    Qt also measures the rows at the form's preferred width, and when several of them change at
+    once it can place them with those heights: a row that wraps there then covers its neighbour.
+    Asking about another width first makes it measure again.
+    """
+
+    def setGeometry(self, rect: QRect) -> None:  # NOSONAR - Qt override name
+        self.heightForWidth(rect.width() + 1)
+        self.heightForWidth(rect.width())
+        super().setGeometry(rect)
+
+
 class Section(_SectionShell):
     """Align labeled controls and wrap their labels when the form narrows."""
 
     def __init__(self, title: "str | QLabel", fallback: str = "",
                  parent: Optional[QWidget] = None, *, nested: bool = False):
         super().__init__(title, fallback, parent, nested=nested)
-        self._form = QFormLayout(self.content)
+        self._form = _SectionForm(self.content)
         self._form.setContentsMargins(0, 0, 0, 0)
         self._form.setHorizontalSpacing(14)
         self._form.setVerticalSpacing(ROW_SPACING)

@@ -46,7 +46,7 @@ La maison reste visible en haut. Les petits boutons dessous indiquent ce qui vou
 * **Objectifs** : premiers pas, trois commandes par jour, et des vœux. Double-cliquez sur une commande pour envoyer un animal faire ce qui
   manque. Rien n'expire avec une pénalité.
 * **Boîte de réception** : ce qui s'est passé. Rien ne surgit à l'écran.
-* **Collection** : tous les meubles et comment les obtenir, et vos photos.
+* **Collection** : tous les meubles et comment les obtenir, l'album de voyage et vos photos.
 * **Paramètres** : taille, son, animation calme, packs de meubles.
 
 La saison change tous les sept jours de jeu, et il y a une météo. Les deux ne sont là que pour l'ambiance.
@@ -65,6 +65,17 @@ dans le *sac à dos*. Les légumes viennent d'un *potager* ou d'une jardinière,
 * Un plat attendu par une commande est gardé jusqu'à la livraison.
 
 Sans cuisine, rien ne manque : les animaux mangent comme avant.
+
+Voyages
+=======
+
+Ouvrez *Voyages* dans l'onglet *Habitants*, ou faites un clic droit sur un animal du bureau et choisissez *Partir en voyage*.
+
+* L'animal emporte un plat du *sac à dos*. Sans plat, il reste à la maison.
+* Il est absent de 15 minutes à une heure, et ses besoins ne bougent pas entre-temps. Le voyage continue quand FrontEngine est fermé.
+* Il rapporte un souvenir, parfois quelques matériaux, et une carte postale pour l'*Album de voyage* de l'onglet *Collection*.
+* Le parc est ouvert dès le début ; quatre autres lieux s'ouvrent avec le niveau de la maison.
+* *Rappeler à la maison* fait rentrer l'animal tout de suite avec son panier-repas, mais sans souvenir.
 
 Mode
 ====
