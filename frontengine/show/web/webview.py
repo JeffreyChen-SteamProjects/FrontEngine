@@ -78,6 +78,14 @@ class WebWidget(QWebEngineView):
         self.opacity = opacity
         self.setWindowOpacity(opacity)
 
+    def set_muted(self, muted: bool) -> None:
+        front_engine_logger.info(f"[WebWidget] set_muted | muted={muted}")
+        self.page().setAudioMuted(bool(muted))
+
+    @property
+    def muted(self) -> bool:
+        return self.page().isAudioMuted()
+
     def set_ui_window_flag(self, enable_input: bool = False, show_on_bottom: bool = False) -> None:
         front_engine_logger.info(
             f"[WebWidget] set_ui_window_flag | enable_input={enable_input}, show_on_bottom={show_on_bottom}"

@@ -788,7 +788,7 @@ class PetHomePage(SettingPage):
             strip.action_requested.connect(lambda action, target, z=zone: self.strip_action(action, target, z))
             strip.arrange_finished.connect(self._strip_done_arranging)
             strip.layer_requested.connect(self.choose_layer)
-            strip.hide_requested.connect(self._hide_from_desktop)
+            strip.hide_requested.connect(self.hide_from_desktop)
             strip.running_requested.connect(self._set_running)
             strip.furniture_selected.connect(lambda identifier, z=zone: self._strip_piece_selected(z, identifier))
             strip.piece_hovered.connect(self.layout_panel.drag_hover)
@@ -920,7 +920,7 @@ class PetHomePage(SettingPage):
             strip.sync_outings()
 
     @owned_action
-    def _hide_from_desktop(self) -> None:
+    def hide_from_desktop(self) -> None:
         """The strip's own Hide: the same as unticking Show the home on the desktop, so it stays hidden."""
         self.desktop_check.setChecked(False)
 

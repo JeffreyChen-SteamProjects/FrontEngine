@@ -125,6 +125,8 @@ QStackedWidget, QWidget#pageContent, QWidget[settingPage="true"] {{ background: 
 QLabel#sectionHeader {{ color: {c['text']}; font-size: {FONT_SECTION}px; font-weight: 600; }}
 QWidget#settingSection {{ background: transparent; border: none; }}
 QLabel#sectionNote {{ color: {c['muted']}; }}
+QLabel#rowTitle {{ font-weight: 600; }}
+QLabel#rowDetail {{ color: {c['muted']}; font-size: {FONT_SMALL}px; }}
 QWidget#sectionContent, QWidget#inlineActions, QWidget#pageColumn {{ background: transparent; border: none; }}
 QLabel#homeStatus {{ font-size: 15px; font-weight: 600; color: {c['text']}; }}
 QTabWidget#homeTabs::pane {{ border: none; background: transparent; top: 0px; }}
@@ -176,6 +178,9 @@ QPushButton#primaryAction[tone="danger"]:hover, QPushButton[tone="danger"]:hover
 QToolButton {{ color: {c['text']}; background: transparent; border: none; border-radius: {RADIUS_SMALL}px;
     padding: 4px 6px; }}
 QToolButton:hover {{ background-color: {c['glass_hover']}; }}
+QToolButton#rowAction {{ padding: 0px; border-radius: 15px; border: 1px solid transparent; }}
+QToolButton#rowAction:hover {{ background-color: {c['glass_hover']}; }}
+QToolButton#rowAction:focus {{ border-color: {c['accent_line']}; }}
 QToolButton#sectionToggle {{ color: {c['muted']}; font-size: {FONT_SMALL}px; padding: 3px 8px; }}
 QToolButton#sectionToggle:hover, QToolButton#sectionToggle:focus {{
     color: {c['text']}; background-color: {c['glass_hover']};
@@ -255,15 +260,15 @@ QSlider {{ background: transparent; min-height: 22px; }}
 QSlider::groove:horizontal {{ height: 6px; background: {c['well_edge']}; border-radius: 3px; }}
 QSlider::sub-page:horizontal {{ background: {c['accent_line']}; border-radius: 3px; }}
 QSlider::handle:horizontal {{
-    width: 18px; height: 18px; margin: -6px 0px; border-radius: 9px;
-    background: {c['knob']}; border: none;
+    width: 16px; height: 16px; margin: -6px 0px; border-radius: 9px;
+    background: {c['knob']}; border: 1px solid {c['border_strong']};
 }}
 QSlider::handle:horizontal:hover, QSlider::handle:horizontal:focus {{ background: {c['accent']}; }}
 QSlider::groove:vertical {{ width: 6px; background: {c['well_edge']}; border-radius: 3px; }}
 QSlider::add-page:vertical {{ background: {c['accent_line']}; border-radius: 3px; }}
 QSlider::handle:vertical {{
-    width: 18px; height: 18px; margin: 0px -6px; border-radius: 9px;
-    background: {c['knob']}; border: none;
+    width: 16px; height: 16px; margin: 0px -6px; border-radius: 9px;
+    background: {c['knob']}; border: 1px solid {c['border_strong']};
 }}
 QSlider::sub-page:horizontal:disabled, QSlider::add-page:vertical:disabled {{ background: {c['border_strong']}; }}
 QProgressBar {{

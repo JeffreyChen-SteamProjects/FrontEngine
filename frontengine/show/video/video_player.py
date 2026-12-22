@@ -69,6 +69,17 @@ class VideoWidget(QVideoWidget):
         if audio_output is not None:
             audio_output.setVolume(self.volume)
 
+    def set_muted(self, muted: bool) -> None:
+        front_engine_logger.info(f"[VideoWidget] set_muted | muted={muted}")
+        audio_output = self.media_player.audioOutput()
+        if audio_output is not None:
+            audio_output.setMuted(bool(muted))
+
+    @property
+    def muted(self) -> bool:
+        audio_output = self.media_player.audioOutput()
+        return audio_output is not None and audio_output.isMuted()
+
     def closeEvent(self, event) -> None:
         front_engine_logger.info(f"[VideoWidget] closeEvent | event={event}")
         self.media_player.stop()

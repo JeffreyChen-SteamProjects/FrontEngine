@@ -32,6 +32,7 @@ from frontengine.ui.menu.preset_menu import (
 )
 from frontengine.ui.menu.settings_menu import build_settings_menu
 from frontengine.ui.page.control_center.control_center_ui import ControlCenterUI, capture_report_message
+from frontengine.ui.page.control_center.overlay_entries import OverlayKind
 from frontengine.ui.page.focus.focus_setting_ui import FocusSettingUI
 from frontengine.ui.page.gif.gif_setting_ui import GIFSettingUI
 from frontengine.ui.page.image.image_setting_ui import ImageSettingUI
@@ -257,7 +258,7 @@ class FrontEngineMainUI(QMainWindow):
             lifetime=self.lifetime,
         )
         self._register_extra_overlays()
-        self.control_center_ui.register_overlay_source(lambda: self.pet_home_ui.strip_list)
+        self.lifetime.connect_owned(self.control_center_ui.page_requested, self.sidebar.select_page_id)
         self.lifetime.connect_owned(self.pet_home_ui.open_requested, self._open_pet_home)
         self.lifetime.connect_owned(self.pet_home_ui.desktop_requested, self.step_aside)
         self.lifetime.connect_owned(self.control_center_ui.performance_changed, self.scene_setting_ui.apply_performance_policy)
@@ -517,47 +518,76 @@ class FrontEngineMainUI(QMainWindow):
         focus - to the control center, so the batch actions (hide all, lock,
         quality tier) reach them too.
         """
-        sources = (
-            (self.screen_care_setting_ui, ("filter_widget_list", "ruler_widget_list",
-                                           "break_overlay_list", "color_vision_widget_list")),
-            (self.presentation_setting_ui, ("annotation_widget_list", "cursor_widget_list",
-                                            "keystroke_widget_list", "magnifier_widget_list",
-                                            "whiteboard_widget_list", "freeze_widget_list")),
-            (self.focus_setting_ui, ("dim_widget_list", "mask_widget_list")),
-        )
-        for page, attributes in sources:
-            for attribute in attributes:
-                self.control_center_ui.register_overlay_source(
-                    lambda page=page, attribute=attribute: getattr(page, attribute, []))
+        centre = self.control_center_ui
+        for page, page_id, icon, lists in self._extra_overlay_lists():
+            for attribute, key, fallback, stop in lists:
+                centre.register_overlay_source(
+                    lambda page=page, attribute=attribute: getattr(page, attribute, []),
+                    OverlayKind(key, fallback, icon, page_id, stop))
         # 桌布是以螢幕編號為鍵的 dict，取它的值
         # The wallpaper page keys its widgets by monitor, so hand over the values.
-        self.control_center_ui.register_overlay_source(
-            lambda: list(self.wallpaper_setting_ui.wallpaper_widgets.values()))
+        centre.register_overlay_source(
+            lambda: list(self.wallpaper_setting_ui.wallpaper_widgets.values()),
+            OverlayKind("tab_wallpaper_text", "Wallpaper", "wallpaper", "tab_wallpaper_text",
+                        self.wallpaper_setting_ui.stop_wallpaper))
         cleanup = getattr(self.wallpaper_setting_ui, 'release_overlay_resources', None)
         if callable(cleanup):
-            self.control_center_ui.register_cleanup(cleanup)
-        self.control_center_ui.register_overlay_source(
-            lambda: getattr(self.web_setting_ui, "dashboard_widgets", []))
+            centre.register_cleanup(cleanup)
         # 批次關閉之後，沒有覆蓋層在聽就把全域輸入監聽收掉
         # After a batch close nothing is listening, so drop the global input hook.
-        self.control_center_ui.register_cleanup(
-            self.presentation_setting_ui.release_input_watch)
-        self.control_center_ui.register_before_close(self.widgets_setting_ui.keep_open_notes)
+        centre.register_cleanup(self.presentation_setting_ui.release_input_watch)
+        centre.register_before_close(self.widgets_setting_ui.keep_open_notes)
         for page in (self.widgets_setting_ui, self.presentation_setting_ui, self.screen_care_setting_ui,
                      self.focus_setting_ui, self.tools_setting_ui):
-            self.control_center_ui.register_cleanup(page.stop_overlays)
-        for attribute in ("spectrum_widget_list", "monitor_widget_list",
-                          "now_playing_widget_list", "note_widget_list", "todo_widget_list"):
-            self.control_center_ui.register_overlay_source(
-                lambda attribute=attribute: getattr(self.widgets_setting_ui, attribute, []))
-        for attribute in ("measure_widget_list", "capture_widget_list", "camera_widget_list",
-                          "pinned_widget_list", "ocr_widget_list", "replica_widget_list"):
-            self.control_center_ui.register_overlay_source(
-                lambda attribute=attribute: getattr(self.tools_setting_ui, attribute, []))
-        # 參考圖板也要進控制中心，否則「全部關閉」關不掉它
-        # The reference boards belong here too, or "close all" cannot reach them
-        self.control_center_ui.register_overlay_source(
-            lambda: getattr(self.image_setting_ui, "board_widget_list", []))
+            centre.register_cleanup(page.stop_overlays)
+
+    def _extra_overlay_lists(self) -> tuple:
+        """(page, page ID, icon, ((list, label key, fallback, the page's own stop), ...)).
+
+        With a ``stop`` the live list shows one entry for the whole list and closes it through the
+        page; without one every overlay is an entry of its own.
+        """
+        care, present, focus = self.screen_care_setting_ui, self.presentation_setting_ui, self.focus_setting_ui
+        widgets, tools = self.widgets_setting_ui, self.tools_setting_ui
+        return (
+            (care, "tab_screen_care_text", "eye", (
+                ("filter_widget_list", "screen_filter_label", "Screen filter", care.stop_filter),
+                ("ruler_widget_list", "reading_ruler_label", "Reading ruler", care.stop_ruler),
+                ("break_overlay_list", "overlay_eye_break", "Eye break", care.end_break),
+                ("color_vision_widget_list", "color_vision_label", "Colour vision", care.stop_color_vision))),
+            (present, "tab_presentation_text", "present", (
+                ("annotation_widget_list", "annotate_label", "Screen annotation", present.stop_annotation),
+                ("cursor_widget_list", "cursor_effect_label", "Cursor emphasis", present.stop_cursor_effects),
+                ("keystroke_widget_list", "keystroke_label", "Keystroke display", present.stop_keystrokes),
+                ("magnifier_widget_list", "magnifier_label", "Magnifier", present.stop_magnifier),
+                ("whiteboard_widget_list", "whiteboard_start", "Whiteboard", present.stop_whiteboard),
+                ("freeze_widget_list", "presentation_freeze_label", "Freeze screen", present.unfreeze))),
+            (focus, "tab_focus_text", "focus", (
+                ("dim_widget_list", "focus_dim_label", "Dim background windows", focus.stop_dim),
+                ("mask_widget_list", "focus_mask_label", "Cover a distraction", focus.stop_mask))),
+            (widgets, "tab_widgets_text", "widgets", (
+                ("spectrum_widget_list", "widgets_spectrum_label", "Audio spectrum", widgets.stop_spectrum),
+                ("monitor_widget_list", "widgets_monitor_label", "System monitor", widgets.stop_monitor),
+                ("now_playing_widget_list", "overlay_now_playing", "Now playing", widgets.stop_now_playing),
+                ("note_widget_list", "widgets_note_label", "Sticky note", None),
+                ("todo_widget_list", "todo_title", "Tasks and calendar", None))),
+            (tools, "tab_tools_text", "tools", (
+                ("measure_widget_list", "tools_measure_label", "Measure", tools.stop_measure),
+                ("capture_widget_list", "tools_capture_label", "Region capture", None),
+                ("camera_widget_list", "tools_camera_label", "Camera", tools.stop_camera),
+                ("pinned_widget_list", "overlay_pinned_capture", "Pinned capture", None),
+                ("ocr_widget_list", "live_ocr_title", "Live OCR window", None),
+                ("replica_widget_list", "overlay_window_copy", "Window copy", None))),
+            (self.web_setting_ui, "tab_web_text", "web", (
+                ("dashboard_widgets", "overlay_web_dashboard", "Web dashboard",
+                 self.web_setting_ui.close_dashboard),)),
+            # 參考圖板也要進控制中心，否則「全部關閉」關不掉它
+            # The reference boards belong here too, or "close all" cannot reach them
+            (self.image_setting_ui, "tab_image_text", "image", (
+                ("board_widget_list", "image_board_label", "Reference board", None),)),
+            (self.pet_home_ui, "tab_pet_home_text", "home", (
+                ("strip_list", "tab_pet_home_text", "Pet home", self.pet_home_ui.hide_from_desktop),)),
+        )
 
     # 螢幕保護能顯示哪些分頁：來源名稱 -> (頁面屬性, 啟動方法, 覆蓋層清單屬性)
     # What the screensaver can show: source -> (page attribute, start method,

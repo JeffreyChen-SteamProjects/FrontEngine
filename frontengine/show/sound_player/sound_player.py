@@ -61,6 +61,10 @@ class SoundPlayer(QWidget):
         if hasattr(self, "media_player_audio"):
             self.media_player_audio.setMuted(bool(muted))
 
+    @property
+    def muted(self) -> bool:
+        return hasattr(self, "media_player_audio") and self.media_player_audio.isMuted()
+
     def output_frame(self) -> QImage:
         """Audio-only scene layers contribute a transparent pixel to composition."""
         image = QImage(1, 1, QImage.Format.Format_RGBA8888)

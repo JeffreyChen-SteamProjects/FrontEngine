@@ -6,30 +6,41 @@ Pagina Centro di controllo
 Una pagina che raggiunge ogni overlay, compresi quelli aperti dalle altre
 pagine.
 
+Ora sullo schermo
+
+* Tutto ciò che è attivo, una riga ciascuno: che cos'è, il file, l'indirizzo o il testo mostrato,
+  e lo schermo quando ce n'è più di uno.
+* Il cursore regola l'opacità di quel solo overlay. I pulsanti disattivano l'audio, nascondono o
+  mostrano, aprono la sua pagina e chiudono.
+* Una funzione con un proprio interruttore - filtro schermo, lente, casa sul desktop - occupa una
+  riga qualunque sia il numero di schermi coperti; chiuderla qui la spegne anche nella sua pagina.
+* Un suono non ha finestra: si può solo silenziare o chiudere.
+
 Chiusura
 
 * Chiudi tutti i video / immagini / GIF / pagine / suoni / testi - solo quel tipo.
 * Chiudi tutto - ogni overlay sullo schermo, da qualunque pagina sia stato aperto.
-* Cancella il log - svuotare l'area dei messaggi a destra.
+* Cancella il log - svuotare la sezione *Messaggi*.
 
 Tutto insieme
 
 * Nascondi tutto / Mostra tutto - metterli via un momento e riprenderli.
 * Disattiva tutto l'audio - far tacere tutto ciò che suona.
-* Blocca / sblocca gli overlay - sbloccati si trascinano col mouse dove si vuole
-  e ricordano dove sono stati lasciati; bloccati lasciano passare i clic.
-* Chroma key - dipingere lo sfondo di un colore pieno per la chiave in OBS e
+* Gli overlay ricevono il mouse - acceso, si trascinano dove si vuole e
+  ricordano dove sono stati lasciati; spento, lasciano passare i clic.
+  L'interruttore mostra lo stato reale: una scena in riproduzione lo accende da sé.
+* Sfondo verde per il chroma key - dipingere lo sfondo di un colore pieno per la chiave in OBS e
   simili.
 * Reimposta la posizione degli overlay - rimettere tutto dov'era all'inizio.
 * Risparmio energetico - abbassare frequenza e risoluzione quando conta la
   batteria.
 * Qualità - Alta, Bilanciata o Risparmio: la stessa idea, più fine.
-* Nascondi dalla cattura - gli overlay restano sul tuo schermo ma spariscono da
+* Nascondi da catture e condivisione schermo - gli overlay restano sul tuo schermo ma spariscono da
   ciò che registra una condivisione. Solo su Windows. Una copertura della pagina
   Concentrazione resta visibile, dato che coprire è la sua unica ragione d'essere.
-* Fissa a questo desktop - gli overlay restano sul desktop virtuale in cui sono
+* Resta su questo desktop virtuale - gli overlay restano sul desktop virtuale in cui sono
   stati aperti. Su un altro desktop si tolgono di mezzo e al ritorno ricompaiono.
-  Sganciando torna tutto ciò che era stato messo via. Solo su Windows.
+  Spegnendolo torna tutto ciò che era stato messo via. Solo su Windows.
 
 Centro controllo → Segui una finestra sceglie overlay registrato top-level e destinazione Windows visibile. Offset iniziale proporzionale segue movimento/scala; overlay dimensione logica, posizione fisica senza attivazione/ridimensionamento, limitata area monitor, verifica 250 ms. Minimizzare nasconde; ripristino rispetta nascondi manuale/globale; chiusura/nascondi/identità persa scollega. Proprietà unica reversibile + PID/thread evita riuso HWND; UIPI/destinazione elevata può rifiutare. Scollega prima di nuovo offset. 64 legami temporanei senza ripristino sessione; chiudi/tutti/esci elimina cookie/ferma timer. Solo adattatore Windows verificato, altre piattaforme indicano motivo. Finestre proprie su schermo 125% verificate; DPI misti multi-monitor richiedono secondo display.
 

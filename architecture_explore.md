@@ -175,7 +175,7 @@ FrontEngine 是一個 PySide6 桌面**覆蓋層（overlay）框架**：把影片
 
 | 檔案 | 行數 | 功用 |
 | --- | ---: | --- |
-| `main_ui.py` | 1,740 | `FrontEngineMainUI(QMainWindow)`。組裝帶功能搜尋入口的側欄、分頁、選單與系統匣，持有背景服務並分派全域快速鍵／手機遙控／MIDI 動作，負責關閉時完整收尾；設定 `last_page` 記住使用者最後選的頁面，下次開在那一頁。另有 `start_front_engine()` 與 CLI `main()`。 |
+| `main_ui.py` | 1,770 | `FrontEngineMainUI(QMainWindow)`。組裝帶功能搜尋入口的側欄、分頁、選單與系統匣，持有背景服務並分派全域快速鍵／手機遙控／MIDI 動作，負責關閉時完整收尾；設定 `last_page` 記住使用者最後選的頁面，下次開在那一頁。另有 `start_front_engine()` 與 CLI `main()`。 |
 | `nav/sidebar.py` | 360 | `NavigationSidebar(QListWidget)`：分組的分頁清單（家園與寵物／On screen／Work／Extensions／控制中心；沒有名稱的群組用 `add_divided_group()`，只畫一條線、不能收合），頁面列在 `ROW_HEIGHT_MIN` 到 `ROW_HEIGHT` 之間平分高度（`_fit_rows()`），選取時送 `page_requested`，完整名稱以工具提示顯示。由 `NavigationDelegate` 自繪（群組小字、選取頁是實心膠囊）；`set_compact()` 收成只有圖示的 `RAIL_WIDTH`。每列頁面帶 `nav_icons` 線條圖示，群組標題一律大寫；調色盤改變時重繪圖示。 |
 | `nav/shell.py` | 360 | 外框元件：`BrandMark`、`CommandSearchButton`、`FoldButton`、`NavigationPanel`（浮在底圖上的玻璃面板）與 `OverlayStatusBar`（選單列右端的 corner widget：畫面上有幾個覆蓋層、全部隱藏／顯示、全部關閉；顯示時才每秒重新問控制中心一次；寬度變了送 `relabelled`，主視窗的 `_fit_menu_corner()` 重排選單列；低於 `NARROW_STATUS` 只留圖示；選單由系統顯示時改放頁面下方，見 `_place_overlay_status()`）。`NavigationPanel` 收合有兩種來源：使用者（按鈕／Ctrl+B，`compact_changed` → 設定 `sidebar_compact`）與窄視窗（`set_window_width()`，低於 `NARROW_WINDOW` 自動收、變寬還原、期間手動展開優先，不寫設定）。最小寬度固定為 `RAIL_PANEL_WIDTH`，否則展開的側欄會撐住視窗、永遠縮不到會自動收合的寬度。 |
 | `style/tokens.py` | 165 | 自有設計系統的色票與尺寸刻度：亮／暗兩組。外觀是疊放的玻璃：`glass*`（面板）、`well*`（輸入與清單，凹進面板）、`pill`（選取頁）、一個暖色 `accent`；帶透明度的色票寫成 `#AARRGGBB`，`window`／`surface`／`input` 維持不透明，給對話框、選單與自繪元件。`backdrop`／`glow_*`／`BACKDROP_MIX` 決定底圖。寵物頁用 `glass_warm` 與圓體字 `INK_FONT`（jf open 粉圓，簡體中文不用它，因為缺字）。`resolve_theme()` / `normalise_theme()` 把 system / light / dark 與舊版 qt-material 主題名稱對應成亮或暗。 |
@@ -216,7 +216,9 @@ FrontEngine 是一個 PySide6 桌面**覆蓋層（overlay）框架**：把影片
 | `page/screen_care/screen_care_setting_ui.py` | 364 | 護眼：色彩濾鏡、閱讀尺、20-20-20 休息提醒、色覺模擬。 |
 | `page/presentation/presentation_setting_ui.py` | 477 | 簡報：塗鴉、游標效果、按鍵顯示、放大鏡、白板、凍結畫面。 |
 | `page/tools/tools_setting_ui.py` | 710 | 工具：量測取色、區域截圖與釘選、畫面文字辨識（Claude）、錄影成 GIF、虛擬攝影機、攝影機覆蓋層、視窗釘選／複本／版面。 |
-| `page/control_center/control_center_ui.py` | 750 | **控制中心**：全部隱藏／顯示／關閉／靜音／鎖定／綠幕／重設位置／畫質檔位／不透明度加減，以及 log 面板。其他分頁用 `register_overlay_source(provider)` 把自己的覆蓋層清單交過來，用 `register_cleanup(cb)` 交出批次關閉後要收的資源。；擷取隱藏分開記手動（`set_hide_from_capture`）與會議偵測（`set_auto_hide_from_capture`），任一開啟就排除；`capture_report_message` 依結果選提示 |
+| `page/overlay_list.py` | 252 | `OverlayList`：目前在畫面上的東西，一項一列（`OverlayRow`：不透明度、靜音、隱藏／顯示、開啟來源頁、關閉）。顯示時每秒重問一次，仍在的列不重建，所以拖到一半的滑桿不會被換掉。 |
+| `page/control_center/overlay_entries.py` | 146 | 即時清單的內容：`OverlayKind`（名稱鍵、圖示、來源頁、該頁自己的 `stop`）與 `OverlayEntry`。有 `stop` 的來源整份清單算一項、經由該頁關閉，按鈕狀態才會對；沒有的一個覆蓋層一項。不 import 任何分頁。 |
+| `page/control_center/control_center_ui.py` | 814 | **控制中心**：最上面是 `overlay_entries()` 的即時清單，其後是開關與整批操作：全部隱藏／顯示／關閉／靜音／接收滑鼠（鎖定）／綠幕／重設位置／畫質檔位／不透明度加減，以及 log 面板。其他分頁用 `register_overlay_source(provider, kind)` 把自己的覆蓋層清單與名稱交過來（主視窗的 `_extra_overlay_lists()` 是那張表），用 `register_cleanup(cb)` 交出批次關閉後要收的資源。；擷取隱藏分開記手動（`set_hide_from_capture`）與會議偵測（`set_auto_hide_from_capture`），任一開啟就排除；`capture_report_message` 依結果選提示 |
 
 #### 選單
 
@@ -421,7 +423,8 @@ HomeService owns its successfully attached store through shutdown. Mode preparat
 ### 5.2 新覆蓋層要接到控制中心
 
 分頁自己持有的清單（`xxx_widget_list`）必須透過
-`control_center_ui.register_overlay_source(lambda: page.xxx_widget_list)` 註冊，
+`control_center_ui.register_overlay_source(lambda: page.xxx_widget_list, OverlayKind(...))` 註冊
+（主視窗分頁的加進 `_extra_overlay_lists()`），
 否則「全部隱藏／關閉／鎖定／畫質」會漏掉它。註冊點集中在
 `main_ui._register_extra_overlays()`。關閉時的清理另外列在
 `control_center_ui.clear_all()` 共用登錄來源；背景服務仍列在 `_CLOSING_SERVICES`。

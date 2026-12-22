@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from PySide6.QtWidgets import QWidget
 
+from frontengine.ui.page.control_center.overlay_entries import OverlayKind
+
 
 def attach_page(name: str, factory: type, control_center) -> QWidget:
     """Attach a trusted page's dynamic overlay list and reusable batch cleanup hook."""
@@ -15,7 +17,8 @@ def attach_page(name: str, factory: type, control_center) -> QWidget:
     if callable(bind):
         bind(control_center.lifetime)
     if hasattr(page, 'overlay_widgets'):
-        control_center.register_overlay_source(lambda: page.overlay_widgets)
+        control_center.register_overlay_source(
+            lambda: page.overlay_widgets, OverlayKind(f"plugin:{name}", name, "extension", f"plugin:{name}"))
     cleanup = getattr(page, 'release_overlay_resources', None)
     if callable(cleanup):
         control_center.register_cleanup(cleanup)

@@ -111,6 +111,10 @@ def test_main_window_registers_every_additional_overlay_list(centre) -> None:
     from types import SimpleNamespace
     from frontengine.ui.main_ui import FrontEngineMainUI
 
+    class Page(SimpleNamespace):
+        def __getattr__(self, name):               # its stop_... methods
+            return lambda: None
+
     names = {
         'screen_care_setting_ui': ('filter_widget_list', 'ruler_widget_list',
                                   'break_overlay_list', 'color_vision_widget_list'),
@@ -123,19 +127,20 @@ def test_main_window_registers_every_additional_overlay_list(centre) -> None:
         'tools_setting_ui': ('measure_widget_list', 'capture_widget_list', 'camera_widget_list',
                             'pinned_widget_list', 'ocr_widget_list', 'replica_widget_list'),
         'image_setting_ui': ('board_widget_list',), 'web_setting_ui': ('dashboard_widgets',),
+        'pet_home_ui': ('strip_list',),
     }
     owner, sentinels = SimpleNamespace(control_center_ui=centre), []
     for page, attributes in names.items():
-        namespace = SimpleNamespace(stop_overlays=lambda: None, keep_open_notes=lambda: None)
+        namespace = Page()
         for attribute in attributes:
             marker = object()
             sentinels.append(marker)
             setattr(namespace, attribute, [marker])
         setattr(owner, page, namespace)
-    owner.presentation_setting_ui.release_input_watch = lambda: None
     marker = object()
     sentinels.append(marker)
-    owner.wallpaper_setting_ui = SimpleNamespace(wallpaper_widgets={0: marker})
+    owner.wallpaper_setting_ui = Page(wallpaper_widgets={0: marker})
+    owner._extra_overlay_lists = lambda: FrontEngineMainUI._extra_overlay_lists(owner)
     FrontEngineMainUI._register_extra_overlays(owner)
     found = [item for widgets in centre._all_overlay_widget_lists() for item in widgets]
     assert all(any(item is marker for item in found) for marker in sentinels)
@@ -170,18 +175,13 @@ def test_hiding_and_showing_reach_a_registered_overlay(centre) -> None:
     assert registered[0].isVisible() is True
 
 
-def test_control_center_keeps_four_direct_buttons_and_menu_actions(centre) -> None:
-    from PySide6.QtWidgets import QApplication, QPushButton
+def test_control_center_closes_one_kind_from_its_menu(centre) -> None:
     from frontengine.ui.page.action_menu import ActionMenu
     from frontengine.utils.multi_language.retranslate import translate
 
-    centre.resize(1000, 800)
-    centre.show()
-    QApplication.processEvents()
-    assert len([button for button in centre.findChildren(QPushButton) if button.isVisible()]) == 4
-    menus = centre.findChildren(ActionMenu)
-    actions = [action for menu in menus for action in menu.menu().actions()]
-    assert len(actions) == 15
+    [menu] = centre.findChildren(ActionMenu)
+    actions = menu.menu().actions()
+    assert len(actions) == 7
     marker = _overlay()
     centre.video_setting_ui.video_widget_list.append(marker)
     close_video = next(action for action in actions

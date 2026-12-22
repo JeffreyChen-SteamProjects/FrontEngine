@@ -314,6 +314,8 @@ Desktop anheften** — die Overlays treten beiseite, wenn Sie den virtuellen
 Desktop wechseln, und kehren zurück, wenn Sie zurückkommen. Das Lösen bringt
 alles zurück, was es weggeräumt hatte.
 
+Der erste Abschnitt, **Jetzt auf dem Bildschirm**, listet alles auf, was gerade läuft — mit Datei, Adresse oder Text und bei mehreren Monitoren dem Bildschirm — samt eigenem Deckkraftregler und Schaltflächen zum Stummschalten, Aus- und Einblenden, Öffnen der zugehörigen Seite und Schließen. Eine Funktion mit einem einzigen Schalter, etwa der Bildschirmfilter, ist eine Zeile; wird sie dort geschlossen, ist sie auch auf ihrer Seite aus.
+
 Standardmäßige globale Hotkeys, alle neu belegbar über **Einstellungen →
 Hotkeys**:
 

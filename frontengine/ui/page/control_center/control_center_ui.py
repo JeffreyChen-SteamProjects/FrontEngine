@@ -1,14 +1,15 @@
 from frontengine.ui.runtime_lifetime import owned_action
-from typing import Callable
+from typing import Callable, Optional
 
 from PySide6.QtCore import QTimer, Qt, Signal
 from PySide6.QtWidgets import (
-    QComboBox, QLabel, QPushButton, QScrollArea, QTextEdit, QWidget,
+    QCheckBox, QComboBox, QLabel, QPushButton, QScrollArea, QTextEdit, QWidget,
 )
 
 from frontengine.show.toast.toast_widget import show_toast
 from frontengine.show.window_helpers import set_overlay_locked
 from frontengine.ui.color.global_color import error_color, output_color
+from frontengine.ui.page.control_center.overlay_entries import OverlayEntry, OverlayKind, entries_of
 from frontengine.ui.page.gif.gif_setting_ui import GIFSettingUI
 from frontengine.ui.page.image.image_setting_ui import ImageSettingUI
 from frontengine.ui.page.particle.particle_setting_ui import ParticleSettingUI
@@ -19,6 +20,7 @@ from frontengine.ui.page.video.video_setting_ui import VideoSettingUI
 from frontengine.ui.page.web.web_setting_ui import WEBSettingUI
 from frontengine.user_setting.user_setting_file import clear_overlay_geometry, user_setting_dict
 from frontengine.ui.page.layout_kit import SettingPage
+from frontengine.ui.page.overlay_list import OverlayList
 from frontengine.ui.page.action_menu import ActionMenu
 from frontengine.utils.logging.loggin_instance import front_engine_logger
 from frontengine.utils.multi_language.retranslate import retranslator, tr, translate
@@ -70,6 +72,7 @@ class ControlCenterUI(SettingPage):
     # the main window to reach it.
     desktop_pin_changed = Signal(bool)
     overlay_visibility_changed = Signal(bool)
+    page_requested = Signal(str)          # a row's own page, by its stable ID
     window_follow_requested = Signal()
     monitor_profiles_requested = Signal()
 
@@ -126,20 +129,22 @@ class ControlCenterUI(SettingPage):
         self._global_opacity = None
         self.mute_all_button = self._create_button("control_center_mute_all", self.toggle_mute_all)
         # 覆蓋層鎖定（點擊穿透）與綠幕背景 / Overlay lock (click-through) and chroma key
-        self._overlays_locked = True
         self._chroma_key = False
-        self.lock_all_button = self._create_button("control_center_unlock_all", self.toggle_lock_all)
-        self.chroma_key_button = self._create_button("control_center_chroma_key_on", self.toggle_chroma_key)
+        self.unlock_check = self._create_switch(
+            "control_center_unlocked", "Overlays take the mouse, so they can be dragged",
+            lambda on: self.set_lock_all(not on))
+        self.chroma_key_check = self._create_switch(
+            "control_center_chroma_key", "Green background for chroma key", self.set_chroma_key)
         self.reset_positions_button = self._create_button(
             "control_center_reset_positions", self.reset_overlay_positions)
         self._low_power = False
         # 其他分頁登記進來的覆蓋層來源（桌布、專注、護眼、簡報…）
         # Overlay sources registered by the other pages: wallpaper, focus, screen care, presenting.
-        self._extra_overlay_sources: list = []
+        self._extra_overlay_sources: list[tuple[Callable[[], list], OverlayKind]] = []
         self._cleanup_callbacks: list = []
         self._before_close_callbacks: list = []
-        self.low_power_button = self._create_button(
-            "control_center_low_power_on", self.toggle_low_power)
+        self.low_power_check = self._create_switch(
+            "control_center_low_power", "Low power", self.set_low_power)
         self._hidden_from_capture = False       # either of the two below
         self._capture_manual = False            # the user's own "Hide from capture"
         self._capture_auto = False              # meeting detection asked for it
@@ -150,16 +155,16 @@ class ControlCenterUI(SettingPage):
         self._groups_hidden = False
         self._stood_down: list = []
         self._stand_down_hid_groups = False
-        self.capture_button = self._create_button(
-            "control_center_hide_from_capture", self.toggle_hide_from_capture)
-        self.capture_button.setEnabled(capture_affinity.available())
+        self.capture_check = self._create_switch(
+            "control_center_hide_from_capture", "Hide from screen capture", self._hide_from_capture_switched)
+        self.capture_check.setEnabled(capture_affinity.available())
         # 綁在虛擬桌面上：切到別的桌面就把覆蓋層收起來，切回來再放出來。
         # Pin to this virtual desktop: put the overlays away on another desktop
         # and bring them back on return.
         self._desktop_pinned = False
-        self.desktop_pin_button = self._create_button(
-            "control_center_desktop_pin_on", self.toggle_desktop_pin)
-        self.desktop_pin_button.setEnabled(virtual_desktop.available())
+        self.desktop_pin_check = self._create_switch(
+            "control_center_desktop_pin", "Stay on this virtual desktop", self.set_desktop_pin)
+        self.desktop_pin_check.setEnabled(virtual_desktop.available())
         self.clear_all_button = self._create_button("control_center_close_all", self.clear_all)
 
         # 畫質檔位：比省電模式更細，一次套用到所有覆蓋層
@@ -184,24 +189,12 @@ class ControlCenterUI(SettingPage):
         self.log_panel_scroll_area.setViewportMargins(0, 0, 0, 0)
         self.log_panel_scroll_area.setWidget(self.log_panel)
 
-        # 「關掉某一種」和「一次對全部做某件事」是兩種不同的動作，先前十九顆按鈕
-        # 疊成單獨一直行，兩者混在一起而且比視窗還高。
-        # Closing one kind and doing something to everything at once are two
-        # different actions; as a single column of nineteen buttons they were
-        # mixed together and taller than the window.
-        everything = self.add_section("section_everything", "Everything at once")
-        everything.add_actions(
-            self.hide_all_button, self.show_all_button, self.mute_all_button,
-            self.lock_all_button, self.chroma_key_button, self.reset_positions_button,
-            self.low_power_button, self.capture_button, self.desktop_pin_button,
-            prominent=3)
-        everything.add_row(self.quality_label, self.quality_combobox)
         self.follow_button = tr(QPushButton(), 'follow_title')
         self.follow_button.clicked.connect(self.window_follow_requested.emit)
         self.monitor_profiles_button = tr(QPushButton(), 'monitors_title')
         self.monitor_profiles_button.clicked.connect(self.monitor_profiles_requested.emit)
-        everything.add_actions(self.follow_button, self.monitor_profiles_button,
-                               prominent=0, menu_key="ui_window_actions")
+        self._lay_out_sections()
+        self._fit_to_what_is_on(len(self.overlay_list.rows))
 
         close_by_type = ActionMenu((
             self.clear_video_button, self.clear_image_button, self.clear_gif_button,
@@ -223,6 +216,44 @@ class ControlCenterUI(SettingPage):
             self.redirect_timer.timeout.connect(self.redirect)
             self.redirect_timer.start()
             redirect_manager_instance.set_redirect()
+
+    def _lay_out_sections(self) -> None:
+        """What is on screen comes first; what applies to all of it follows."""
+        now = self.add_content_section("section_on_screen_now", "On screen now")
+        now.set_foldable(False)
+        self.overlay_list = now.add_widget(OverlayList(self.overlay_entries))
+        self.overlay_list.page_requested.connect(self.page_requested)
+        self.overlay_list.count_changed.connect(self._fit_to_what_is_on)
+
+        everything = self.add_section("section_everything", "Everything at once")
+        everything.add_inline(self.hide_all_button, self.show_all_button, self.mute_all_button)
+        for switch in (self.unlock_check, self.chroma_key_check, self.capture_check, self.desktop_pin_check,
+                       self.low_power_check):
+            everything.add_widget(switch)
+        everything.add_row(self.quality_label, self.quality_combobox)
+
+        places = self.add_section("section_overlay_places", "Where overlays sit")
+        places.add_inline(self.follow_button, self.monitor_profiles_button, self.reset_positions_button)
+
+    def _fit_to_what_is_on(self, count: int) -> None:
+        """With nothing on screen there is nothing to hide, mute or close."""
+        for button in (self.hide_all_button, self.show_all_button, self.mute_all_button):
+            button.setEnabled(count > 0)
+        self._show_lock_state()
+
+    @owned_action
+    def _create_switch(self, label_key: str, fallback: str, callback: Callable[[bool], object]) -> QCheckBox:
+        """A setting that is on or off for every overlay, shown as what it is right now."""
+        switch = tr(QCheckBox(), label_key, fallback)
+        switch.toggled.connect(callback)
+        return switch
+
+    @staticmethod
+    def _show_switch(switch: QCheckBox, on: bool) -> None:
+        """Follow a change made by a hotkey, the phone remote or a rule."""
+        switch.blockSignals(True)
+        switch.setChecked(on)
+        switch.blockSignals(False)
 
     @owned_action
     def _create_button(self, label_key: str, callback) -> QPushButton:
@@ -314,15 +345,15 @@ class ControlCenterUI(SettingPage):
                 front_engine_logger.warning(
                     f"[ControlCenterUI] cleanup failed: {error!r}")
 
-    def register_overlay_source(self, provider: Callable[[], list]) -> None:
+    def register_overlay_source(self, provider: Callable[[], list], kind: Optional[OverlayKind] = None) -> None:
         """
         讓控制中心也管得到其他分頁開的覆蓋層。provider 是一個回傳 widget 清單
         的函式（每次都重新問，才拿得到當下還活著的那些）。
         Let a page hand its overlays to the control center. The provider returns
         the widget list and is asked again every time, so it always reflects
-        what is actually on screen right now.
+        what is actually on screen right now. ``kind`` names it in the live list.
         """
-        self._extra_overlay_sources.append(provider)
+        self._extra_overlay_sources.append((provider, kind or OverlayKind()))
 
     def register_cleanup(self, callback: Callable[[], None]) -> None:
         """
@@ -350,20 +381,49 @@ class ControlCenterUI(SettingPage):
             widgets.extend(widget_list)
         return widgets
 
+    def overlay_entries(self) -> list[OverlayEntry]:
+        """The live list: one entry per overlay, or per feature that is stopped as a whole."""
+        pages = (
+            (self.video_setting_ui.video_widget_list, "tab_video_text", "Video", "video"),
+            (self.image_setting_ui.image_widget_list, "tab_image_text", "Image", "image"),
+            (self.web_setting_ui.web_widget_list, "tab_web_text", "Web", "web"),
+            (self.gif_setting_ui.gif_widget_list, "tab_gif_text", "GIF & WebP", "gif"),
+            (self.text_setting_ui.text_widget_list, "tab_text_text", "Text", "text"),
+            (self.sound_player_setting_ui.sound_widget_list, "tab_sound_text", "Sound", "sound"),
+            (self.particle_setting_ui.particle_list, "tab_particle_text", "Particle", "particle"),
+            (getattr(self.pet_setting_ui, "pet_list", []), "tab_pet_text", "Pet", "pet"),
+        )
+        sources = [(widgets, OverlayKind(key, fallback, icon, page=key)) for widgets, key, fallback, icon in pages]
+        scene = getattr(self.scene_setting_ui, "scene", None)
+        in_scene = [*(getattr(scene, "native_widgets", None) or ()), *(getattr(scene, "view_list", None) or ())]
+        sources.append((in_scene, OverlayKind(
+            "tab_scene_text", "Scene", "scene", page="tab_scene_text", stop=self.clear_scene)))
+        for provider, kind in self._extra_overlay_sources:
+            try:
+                widgets = provider()
+            except Exception as error:  # pragma: no cover - defensive boundary
+                front_engine_logger.warning(f"[ControlCenterUI] overlay source failed: {error!r}")
+                continue
+            sources.append((widgets if isinstance(widgets, list) else list(widgets or ()), kind))
+        # A web dashboard page is in the web page's own list as well: it belongs to the dashboard.
+        claimed = {id(widget) for widgets, kind in sources if kind.stop is not None for widget in widgets}
+        entries = []
+        for widgets, kind in sources:
+            found = entries_of(widgets, kind)
+            entries += found if kind.stop is not None else [
+                entry for entry in found if not claimed.intersection(entry.identity)]
+        return entries
+
     @owned_action
     def set_desktop_pin(self, pinned: bool) -> None:
         """
         開關「綁在目前的虛擬桌面」。真正的隱藏／還原由主視窗上的服務執行，
-        這裡只負責狀態與按鈕文字。
+        這裡只負責狀態與開關。
         Toggle pinning to the current virtual desktop. The hiding and restoring
-        is the main window's service; this owns the state and the button text.
+        is the main window's service; this owns the state and the switch.
         """
         self._desktop_pinned = bool(pinned) and virtual_desktop.available()
-        retranslator.set_text(
-            self.desktop_pin_button,
-            "control_center_desktop_pin_off" if self._desktop_pinned
-            else "control_center_desktop_pin_on",
-            "Unpin from this desktop" if self._desktop_pinned else "Pin to this desktop")
+        self._show_switch(self.desktop_pin_check, self._desktop_pinned)
         self.desktop_pin_changed.emit(self._desktop_pinned)
 
     def desktop_pinned(self) -> bool:
@@ -392,7 +452,7 @@ class ControlCenterUI(SettingPage):
         scene_views = getattr(getattr(self.scene_setting_ui, 'scene', None), 'view_list', None)
         if scene_views is not None:
             lists.append(scene_views)
-        for provider in self._extra_overlay_sources:
+        for provider, _kind in self._extra_overlay_sources:
             try:
                 widgets = provider()
             except Exception as error:  # pragma: no cover - defensive boundary
@@ -527,17 +587,27 @@ class ControlCenterUI(SettingPage):
         needs the mouse either way.
         """
         front_engine_logger.info(f"ControlCenterUI set_lock_all | locked={locked}")
-        self._overlays_locked = bool(locked)
-        self._for_each_overlay(lambda widget: set_overlay_locked(widget, self._overlays_locked))
-        retranslator.set_text(
-            self.lock_all_button,
-            "control_center_unlock_all" if self._overlays_locked else "control_center_lock_all",
-            "Unlock overlays" if self._overlays_locked else "Lock overlays",)
+        self._for_each_overlay(lambda widget: set_overlay_locked(widget, bool(locked)))
+        self._show_lock_state()
+
+    def _show_lock_state(self) -> None:
+        """The switch says what the overlays do: a playing scene opens unlocked by itself."""
+        states = []
+
+        def collect(widget) -> None:
+            if getattr(widget, "overlay_lockable", True) and hasattr(widget, "overlay_locked"):
+                states.append(bool(widget.overlay_locked))
+
+        self._for_each_overlay(collect)
+        self._show_switch(self.unlock_check, not all(states))
+        self.unlock_check.setEnabled(bool(states))
 
     @owned_action
     def toggle_lock_all(self) -> None:
-        """切換覆蓋層鎖定狀態 / Toggle the overlay lock."""
-        self.set_lock_all(not getattr(self, "_overlays_locked", True))
+        """切換覆蓋層鎖定狀態；有任何一個在接滑鼠時先全部鎖上。
+        Toggle the overlay lock: while any overlay takes the mouse, lock them all."""
+        self._show_lock_state()
+        self.set_lock_all(self.unlock_check.isChecked())
 
     @owned_action
     def set_chroma_key(self, enabled: bool) -> None:
@@ -552,10 +622,7 @@ class ControlCenterUI(SettingPage):
                 setter(color)
 
         self._for_each_overlay(apply)
-        retranslator.set_text(
-            self.chroma_key_button,
-            "control_center_chroma_key_off" if self._chroma_key else "control_center_chroma_key_on",
-            "Chroma key off" if self._chroma_key else "Chroma key on",)
+        self._show_switch(self.chroma_key_check, self._chroma_key)
 
     @owned_action
     def toggle_chroma_key(self) -> None:
@@ -582,10 +649,7 @@ class ControlCenterUI(SettingPage):
 
         self._for_each_overlay(apply)
         self.performance_changed.emit(self.current_quality_tier(), self._low_power)
-        retranslator.set_text(
-            self.low_power_button,
-            "control_center_low_power_off" if self._low_power else "control_center_low_power_on",
-            "Low power off" if self._low_power else "Low power on",)
+        self._show_switch(self.low_power_check, self._low_power)
 
     def _join_the_others(self, widget) -> None:
         """An overlay just opened takes on what "mute all" and "hide from capture" set."""
@@ -610,11 +674,7 @@ class ControlCenterUI(SettingPage):
         """
         self._capture_manual = bool(hidden)
         report = self._apply_capture_policy()
-        retranslator.set_text(
-            self.capture_button,
-            "control_center_show_in_capture" if self._capture_manual
-            else "control_center_hide_from_capture",
-            "Show in capture" if self._capture_manual else "Hide from capture")
+        self._show_switch(self.capture_check, self._capture_manual)
         return report
 
     @owned_action
@@ -652,7 +712,11 @@ class ControlCenterUI(SettingPage):
     @owned_action
     def toggle_hide_from_capture(self) -> None:
         """切換分享時是否隱藏覆蓋層。"""
-        report = self.set_hide_from_capture(not self._capture_manual)
+        self._hide_from_capture_switched(not self._capture_manual)
+
+    @owned_action
+    def _hide_from_capture_switched(self, hidden: bool) -> None:
+        report = self.set_hide_from_capture(hidden)
         if report is not None and report.hidden and report.outcome in ("partial", "failed"):
             self._capture_toast = show_toast(capture_report_message(report, sharing=False))
 

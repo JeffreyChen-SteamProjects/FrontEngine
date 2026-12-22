@@ -302,6 +302,8 @@ e **Fixar nesta área de trabalho** — as sobreposições saem de cena quando v
 troca de área de trabalho virtual e retornam quando você volta. Desafixar traz
 de volta o que quer que ela tenha guardado.
 
+A primeira seção, **Na tela agora**, lista tudo o que está ativo — com o arquivo, endereço ou texto exibido, e o monitor quando há mais de um — com controle de opacidade próprio e botões para silenciar, ocultar ou mostrar, abrir a página de origem ou fechar. Um recurso com um único interruptor, como o filtro de tela, ocupa uma linha, e fechá-lo ali também o desliga na página dele.
+
 Teclas de atalho globais padrão, todas reconfiguráveis em **Configurações →
 Teclas de atalho**:
 

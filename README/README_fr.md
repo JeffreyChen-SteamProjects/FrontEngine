@@ -285,6 +285,8 @@ chroma (chroma-key) pour OBS, un basculement *Masquer de la capture*, le panneau
 ce bureau** — les superpositions s'écartent lorsque vous changez de bureau virtuel et
 reviennent lorsque vous revenez. Le désépinglage ramène tout ce qu'il avait rangé.
 
+Sa première section, **À l'écran en ce moment**, énumère tout ce qui est affiché — avec le fichier, l'adresse ou le texte montré, et l'écran s'il y en a plusieurs — avec son propre curseur d'opacité et des boutons pour couper le son, masquer ou afficher, ouvrir la page d'origine ou fermer. Une fonction à interrupteur unique, comme le filtre d'écran, occupe une seule ligne, et la fermer là l'éteint aussi sur sa page.
+
 Raccourcis globaux par défaut, tous réassignables depuis **Paramètres → Raccourcis** :
 
 | Shortcut | Action |

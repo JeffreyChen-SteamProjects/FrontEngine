@@ -5,28 +5,39 @@ Control Center Page
 
 One page that reaches every overlay, including the ones the other pages opened.
 
+On screen now
+
+* Everything that is up, one row each: what it is, the file, address or text it shows, and the
+  monitor when there is more than one.
+* The slider sets the opacity of that one overlay. The buttons mute it, hide or show it, open
+  the page it came from, and close it.
+* A feature with one switch of its own - the screen filter, the magnifier, the desktop home -
+  is one row on however many monitors it covers, and closing it here also turns it off on its page.
+* A sound has no window, so it can only be muted or closed.
+
 Closing
 
 * Close all video / image / gif / web / sound / text - close that kind.
 * Close all - close every overlay on screen, whichever page opened it.
-* Clear Log - empty the message area on the right.
+* Clear Log - empty the message area under *Messages*.
 
 Everything at once
 
 * Hide all / Show all - put the overlays away for a moment and bring them back.
 * Mute all - silence everything that makes sound.
-* Lock / Unlock overlays - unlocked overlays can be dragged into place with the
-  mouse and remember where they were dropped; locked ones pass clicks through.
-* Chroma key - paint the background a solid colour for keying in OBS or similar.
+* Overlays take the mouse - switched on, overlays can be dragged into place and
+  remember where they were dropped; switched off, clicks pass through them. The
+  switch shows what they do right now: a playing scene turns it on by itself.
+* Green background for chroma key - paint the background a solid colour for keying in OBS or similar.
 * Reset overlay positions - put everything back where it started.
 * Low power - cut refresh rates and render resolution when the battery matters.
 * Quality - High, Balanced or Saver, a finer version of the same idea.
-* Hide from capture - keep the overlays on your own screen but leave them out
+* Hide from screen capture and sharing - keep the overlays on your own screen but leave them out
   of what a screen share records. Windows only. A cover from the Focus page
   stays visible, since covering something is the one thing it is for.
-* Pin to this desktop - keep the overlays on the virtual desktop they were
+* Stay on this virtual desktop - keep the overlays on the virtual desktop they were
   opened on. Switch to another desktop and they step aside; come back and they
-  return. Unpinning brings back whatever it had put away. Windows only.
+  return. Switching it off brings back whatever it had put away. Windows only.
 
 Control Center → Follow a window selects an existing registered top-level overlay and a visible Windows target. Bind preserves the current proportional offset as the target moves/resizes; follower size remains logical and native movement uses physical coordinates with no activation/resize request. It clamps to the target monitor work area and rechecks on each 250 ms poll. Target minimize hides, restore respects user hide/hide-all, and close/hidden target or lost identity detaches. A unique reversible window property plus PID/thread checks prevents HWND reuse from inheriting a binding; elevated/UIPI targets can explicitly deny registration. Detach before manually dragging to a new offset. At most 64 temporary bindings, none restored across sessions; overlay close/close-all/app shutdown remove cookies and stop idle timer. This is the verified Windows adapter only; unsupported platforms show a reason. Native acceptance used own windows on one 125% display; cross-monitor mixed-DPI acceptance still requires another display.
 

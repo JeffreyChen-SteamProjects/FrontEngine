@@ -287,6 +287,8 @@ captura*, el panel de registro y **Fijar a este escritorio** — las superposici
 cuando cambias de escritorio virtual y regresan cuando vuelves. Desfijar recupera lo que había
 guardado.
 
+Su primera sección, **En pantalla ahora**, enumera todo lo que está activo — con el archivo, la dirección o el texto que muestra, y el monitor si hay más de uno — con su propio control de opacidad y botones para silenciarlo, ocultarlo o mostrarlo, abrir la página de la que salió o cerrarlo. Una función con un solo interruptor, como el filtro de pantalla, ocupa una fila, y cerrarla ahí también la apaga en su página.
+
 Teclas de acceso rápido globales predeterminadas, todas reasignables desde **Ajustes → Teclas
 de acceso rápido**:
 

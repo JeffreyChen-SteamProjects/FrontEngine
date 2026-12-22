@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261222-02 | 2026-12-22 | 控制中心：目前在畫面上的東西逐項列出，各自可調整與關閉 | #done #ui #ux #overlays | [2026-12.md](2026-12.md) |
 | U-20261222-01 | 2026-12-22 | 主視窗框架：四個選單、狀態移到選單列、側欄一眼看完、回到上次頁面 | #done #ui #ux | [2026-12](2026-12.md) |
 | U-20261215-01 | 2026-12-15 | Windows 執行檔建置把 PyOpenGL 限制在 4 以下 | #incident #ci #deps | [2026-12](2026-12.md) |
 | U-20261205-01 | 2026-12-05 | 夜間 CI：Workshop 預設集匯入測試的等待上限放寬 | #incident #testing #ci | [2026-12](2026-12.md) |
@@ -496,7 +497,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | File | Period | Entries |
 |---|---|---:|
-| [2026-12.md](2026-12.md) | 2026-12 | 3 |
+| [2026-12.md](2026-12.md) | 2026-12 | 4 |
 | [2026-11-b.md](2026-11-b.md) | 2026-11 | 23 |
 | [2026-11.md](2026-11.md) | 2026-11 | 265 |
 | [2026-10.md](2026-10.md) | 2026-10 | 129 |

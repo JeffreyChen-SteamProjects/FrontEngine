@@ -214,6 +214,10 @@ class SceneMediaFrame(BaseWidget):
         if self.audio_output is not None:
             self.audio_output.setMuted(bool(muted))
 
+    @property
+    def muted(self) -> bool:
+        return self.audio_output is not None and self.audio_output.isMuted()
+
     def apply_quality_tier(self) -> None:
         if hasattr(self, 'timer'):
             self.timer.setInterval(scaled_interval(tier_interval(100 if self.preview else 16, self.quality_tier),

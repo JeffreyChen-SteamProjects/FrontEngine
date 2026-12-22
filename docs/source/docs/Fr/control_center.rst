@@ -6,31 +6,41 @@ Page Centre de contrôle
 Une page qui atteint chaque calque, y compris ceux ouverts par les autres
 pages.
 
+À l'écran en ce moment
+
+* Tout ce qui est affiché, une ligne chacun : ce que c'est, le fichier, l'adresse ou le texte
+  montré, et l'écran s'il y en a plusieurs.
+* Le curseur règle l'opacité de ce seul calque. Les boutons coupent le son, masquent ou affichent,
+  ouvrent la page d'origine et ferment.
+* Une fonction qui a son propre interrupteur - filtre d'écran, loupe, maison sur le bureau - tient
+  sur une ligne quel que soit le nombre d'écrans couverts ; la fermer ici l'éteint aussi sur sa page.
+* Un son n'a pas de fenêtre : on ne peut que le couper ou le fermer.
+
 Fermeture
 
 * Fermer toutes les vidéos / images / GIF / pages / sons / textes - ce type-là
   seulement.
 * Tout fermer - chaque calque à l'écran, quelle que soit la page qui l'a ouvert.
-* Effacer le journal - vider la zone de messages à droite.
+* Effacer le journal - vider la section *Messages*.
 
 Tout d'un coup
 
 * Tout masquer / Tout afficher - ranger un instant, puis récupérer.
 * Tout couper - faire taire ce qui produit du son.
-* Verrouiller / déverrouiller les calques - déverrouillés, ils se déplacent à la
-  souris et retiennent où on les a déposés ; verrouillés, ils laissent passer
-  les clics.
-* Fond vert - peindre le fond d'une couleur unie pour l'incruster dans OBS ou
+* Les calques reçoivent la souris - activé, ils se déplacent à la souris et
+  retiennent où on les a déposés ; désactivé, ils laissent passer les clics.
+  L'interrupteur montre l'état réel : une scène en lecture l'active d'elle-même.
+* Fond vert pour l'incrustation - peindre le fond d'une couleur unie pour l'incruster dans OBS ou
   équivalent.
 * Réinitialiser la position des calques - tout remettre où c'était au départ.
 * Mode économie - baisser la cadence et la résolution quand la batterie compte.
 * Qualité - Élevée, Équilibrée ou Économie : la même idée, en plus fin.
-* Masquer de la capture - les calques restent sur votre écran mais disparaissent
+* Masquer des captures et du partage d'écran - les calques restent sur votre écran mais disparaissent
   de ce qu'enregistre un partage d'écran. Windows uniquement. Un cache de la page
   Concentration reste visible, puisque recouvrir est sa seule raison d'être.
-* Épingler à ce bureau - les calques restent sur le bureau virtuel où ils ont
+* Rester sur ce bureau virtuel - les calques restent sur le bureau virtuel où ils ont
   été ouverts. Sur un autre bureau ils s'effacent, et reviennent au retour.
-  Détacher ramène tout ce qui avait été rangé. Windows uniquement.
+  Le désactiver ramène tout ce qui avait été rangé. Windows uniquement.
 
 Centre de contrôle → Suivre une fenêtre choisit overlay enregistré de premier niveau et cible Windows visible. Décalage initial proportionnel suit déplacement/taille ; taille logique overlay, position physique sans activation/redimensionnement, bornée au moniteur, vérifiée 250 ms. Minimiser masque ; retour respecte masquage manuel/global ; fermer/masquer/perdre identité détache. Propriété unique réversible + PID/thread bloque réutilisation HWND ; UIPI/cible élevée peut refuser. Détacher avant nouveau décalage. 64 liaisons temporaires sans restauration ; fermer/tout fermer/quitter retire cookies/arrête timer. Adaptateur Windows vérifié uniquement, autre plateforme indique raison. Fenêtres propres sur écran 125% vérifiées ; DPI mixtes multi-écran nécessitent second écran.
 

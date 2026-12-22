@@ -179,6 +179,7 @@ class SceneCompositorView(QWidget):
 
     def set_muted(self, muted: bool) -> None:
         """Forward control-center mute to media retained by this scene."""
+        self.muted = bool(muted)
         for proxy in self.scene.items():
             widget = proxy.widget() if hasattr(proxy, 'widget') else None
             if widget is not None and hasattr(widget, 'set_muted'):

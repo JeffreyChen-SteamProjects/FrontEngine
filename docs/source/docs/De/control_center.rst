@@ -6,31 +6,42 @@ Kontrollzentrum-Seite
 Eine Seite, die jedes Overlay erreicht, auch die von den anderen
 Seiten geöffneten.
 
+Jetzt auf dem Bildschirm
+
+* Alles, was gerade läuft, je eine Zeile: was es ist, welche Datei, Adresse oder welchen Text es
+  zeigt, und bei mehreren Monitoren der Bildschirm.
+* Der Regler stellt die Deckkraft dieses einen Overlays ein. Die Schaltflächen schalten es stumm,
+  blenden es aus oder ein, öffnen seine Seite und schließen es.
+* Eine Funktion mit eigenem Schalter - Bildschirmfilter, Lupe, Zuhause auf dem Desktop - ist eine
+  Zeile, gleich wie viele Monitore sie bedeckt; hier geschlossen, ist sie auch auf ihrer Seite aus.
+* Ein Ton hat kein Fenster und lässt sich nur stummschalten oder schließen.
+
 Schließen
 
 * Alle Videos / Bilder / GIFs / Webseiten / Töne / Texte schließen - nur diese Art.
 * Alles schließen - jedes Overlay auf dem Bildschirm, gleich von welcher Seite.
-* Log löschen - den Meldungsbereich rechts leeren.
+* Log löschen - den Bereich *Meldungen* leeren.
 
 Alles auf einmal
 
 * Alle ausblenden / anzeigen - kurz wegräumen und zurückholen.
 * Alle stummschalten - alles Tönende verstummen lassen.
-* Overlays sperren / entsperren - entsperrt lassen sie sich mit der Maus an
-  ihren Platz ziehen und merken sich, wo sie abgelegt wurden; gesperrt lassen
-  sie Klicks durch.
-* Chroma Key - den Hintergrund einfarbig einfärben, zum Keyen in OBS und
+* Overlays nehmen die Maus an - eingeschaltet lassen sie sich an ihren Platz
+  ziehen und merken sich, wo sie abgelegt wurden; ausgeschaltet lassen sie Klicks
+  durch. Der Schalter zeigt den tatsächlichen Zustand: Eine laufende Szene
+  schaltet ihn selbst ein.
+* Grüner Hintergrund für Chroma-Key - den Hintergrund einfarbig einfärben, zum Keyen in OBS und
   Ähnlichem.
 * Overlay-Positionen zurücksetzen - alles an den Ausgangsort.
 * Energiesparmodus - Bildrate und Auflösung senken, wenn der Akku zählt.
 * Qualität - Hoch, Ausgewogen oder Sparsam, dieselbe Idee feiner abgestuft.
-* Vor Aufnahme verbergen - die Overlays bleiben auf Ihrem Bildschirm, fehlen
+* Bei Aufnahme und Bildschirmfreigabe verbergen - die Overlays bleiben auf Ihrem Bildschirm, fehlen
   aber in dem, was eine Bildschirmfreigabe aufzeichnet. Nur unter Windows. Eine
   Abdeckung von der Fokus-Seite bleibt sichtbar, denn etwas zu verdecken ist
   genau ihr Zweck.
-* An diese Arbeitsfläche binden - die Overlays bleiben auf der virtuellen
+* Auf diesem virtuellen Desktop bleiben - die Overlays bleiben auf der virtuellen
   Arbeitsfläche, auf der sie geöffnet wurden. Auf einer anderen treten sie
-  beiseite und kehren bei der Rückkehr wieder. Beim Lösen kommt alles zurück,
+  beiseite und kehren bei der Rückkehr wieder. Beim Ausschalten kommt alles zurück,
   was weggeräumt wurde. Nur unter Windows.
 
 Kontrollzentrum → Einem Fenster folgen wählt registriertes Top-Level-Overlay und sichtbares Windows-Ziel. Proportionalen Anfangsversatz bei Bewegen/Skalieren halten; Overlay logische Größe, native physische Position ohne Aktivierung/Größenanforderung, im Ziel-Arbeitsbereich geklemmt, 250-ms-Poll. Minimieren verbirgt, Wiederherstellen respektiert manuelles/globales Verbergen, Schließen/Verbergen/Identitätsverlust löst. Einzigartige rücknehmbare Fenstereigenschaft plus PID/Thread verhindert HWND-Wiederverwendung; UIPI/erhöhtes Ziel kann verweigern. Vor neuem Versatz lösen. Maximal 64 temporäre Bindungen ohne Sitzungswiederherstellung; Schließen/Alle schließen/Beenden entfernt Cookies und stoppt Timer. Nur geprüfter Windows-Adapter, andere Plattform mit Grund. Eigene Fenster auf einem 125%-Display geprüft; gemischte DPI über Monitore benötigt zweites Display.
