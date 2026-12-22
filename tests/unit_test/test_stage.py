@@ -354,7 +354,9 @@ def test_a_feature_that_covers_the_screen_can_be_neither_moved_nor_restacked():
     veil = Card("veil.png", "#101010", QRect(0, 0, 800, 800))
     [entry] = entries_of([veil], OverlayKind("tab_screen_care_text", "Filter", "screen_care", "", lambda: None))
     layer = Layer(entry, veil)
-    assert not (layer.movable or layer.resizable or layer.restackable)
+    assert not layer.movable
+    assert not layer.resizable
+    assert not layer.restackable
 
 
 # ----- the inspector ----------------------------------------------------------------------
