@@ -613,55 +613,28 @@ class FrontEngineMainUI(QMainWindow):
                 ("strip_list", "tab_pet_home_text", "Pet home", self.pet_home_ui.hide_from_desktop),)),
         )
 
-    # 螢幕保護能顯示哪些分頁：來源名稱 -> (頁面屬性, 啟動方法, 覆蓋層清單屬性)
-    # What the screensaver can show: source -> (page attribute, start method,
-    # the page's overlay list).
+    # 螢幕保護能顯示哪些分頁：來源名稱 -> 頁面屬性
+    # What the screensaver can show: source -> page attribute.
     _SCREENSAVER_SOURCES = {
-        "video": ("video_setting_ui", "start_play_video", "video_widget_list"),
-        "image": ("image_setting_ui", "start_play_image", "image_widget_list"),
-        "gif": ("gif_setting_ui", "start_play_gif", "gif_widget_list"),
-        "particle": ("particle_setting_ui", "start_play_particle", "particle_list"),
-        "web": ("web_setting_ui", "start_open_web_with_url", "web_widget_list"),
+        "video": "video_setting_ui", "image": "image_setting_ui", "gif": "gif_setting_ui",
+        "particle": "particle_setting_ui", "web": "web_setting_ui",
     }
-
-    @staticmethod
-    def _screensaver_ready(source: str, page: Any) -> bool:
-        """
-        這一頁現在按下開始會不會出東西。
-
-        非問不可：每個分頁在沒選檔案時都會跳一個 modal 訊息框，而螢幕保護正好是
-        在沒有人的時候啟動的——那個對話框會擋在畫面上直到有人回來按掉。
-        Whether pressing start on this page would actually show something.
-
-        This has to be asked: every page opens a modal message box when no file
-        is chosen, and the screensaver fires precisely when nobody is there - the
-        dialog would sit on screen until someone came back and dismissed it.
-        """
-        if source == "web":
-            field = getattr(page, "web_url_input", None)
-            return bool(field is not None and field.text().strip())
-        has_source = getattr(page, "has_playable_source", None)
-        if callable(has_source):
-            return bool(has_source())
-        return bool(getattr(page, "ready_to_play", False))
 
     def _start_screensaver(self, source: str) -> None:
         """閒置夠久了：把選定分頁的覆蓋層放上來，並記住是哪幾個。"""
-        entry = self._SCREENSAVER_SOURCES.get(source)
-        if entry is None:
+        attribute = self._SCREENSAVER_SOURCES.get(source)
+        page = getattr(self, attribute, None) if attribute is not None else None
+        if page is None:
             return
-        attribute, start_method, list_name = entry
-        page = getattr(self, attribute, None)
-        overlays = getattr(page, list_name, None) if page is not None else None
-        if page is None or overlays is None:
-            return
-        if not self._screensaver_ready(source, page):
+        overlays = page.overlays
+        # Asked first: with nothing set up, start opens a file dialog, and nobody is there to close it.
+        if not page.has_playable_source():
             front_engine_logger.info(
                 f"[FrontEngineMainUI] screensaver source '{source}' has nothing set up")
             return
         before = len(overlays)
         try:
-            getattr(page, start_method)()
+            page.start()
         except Exception as error:  # pragma: no cover - defensive boundary
             front_engine_logger.warning(f"[FrontEngineMainUI] screensaver start failed: {error!r}")
             return

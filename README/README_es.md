@@ -124,7 +124,7 @@ Cuando todas las recompensas del tutorial se hayan cobrado o los objetivos se ha
 Superposiciones de medios. Cada una elige su monitor (o abarca todos), recuerda dónde la
 arrastraste y tiene su propia opacidad.
 
-Por defecto, una superposición se abre en la pantalla donde está FrontEngine, sin preguntar. Un archivo elegido se muestra al instante, igual que uno soltado sobre la página, y *Iniciar* sin archivo abre el selector; un campo de texto o dirección vacío se señala en su sitio en lugar de con un aviso, y Enter dentro inicia.
+Al elegir un archivo se muestra al instante, igual que al soltarlo en la página. La página enseña una pequeña imagen del archivo, y sus controles cambian lo que ya está en pantalla mientras los mueves. Puedes mostrarlo en esta pantalla, en otra, con una copia en cada una o como una sola imagen a lo ancho de todas. El botón para cerrar, junto al de inicio, quita lo que puso esa página.
 
 - **Vídeo** — con volumen, velocidad de reproducción y bucle.
 - **Imagen** — una sola imagen, una carpeta como pase de diapositivas, o un **tablero de
@@ -138,7 +138,7 @@ Por defecto, una superposición se abre en la pantalla donde está FrontEngine, 
   cadena fija o una **fuente en vivo**: reloj, fecha, cuenta atrás, cronómetro, carga del
   sistema o el tiempo meteorológico. Las fuentes en vivo admiten una plantilla `{field}`, y la
   página lista los campos que ofrece cada una.
-- **Sonido** — reproducción de música y efectos WAV de baja latencia.
+- **Sonido** — música o sonidos de fondo que se repiten hasta que los detienes; pueden sonar varios a la vez.
 - **Escena** — combina varios de los anteriores en una sola composición descrita por un
   documento JSON que puedes guardar y compartir.
 - **Partículas** — un efecto de partículas OpenGL.

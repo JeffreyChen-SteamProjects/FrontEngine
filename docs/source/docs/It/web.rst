@@ -1,18 +1,20 @@
-Pagina Web
-----------
+Web
+---
 
 .. image:: ../image/web/web.png
 
-* Apri pagina con l'indirizzo - mostrare l'indirizzo scritto nel campo.
-* Apri file locale - leggere il campo come percorso a un html locale.
-* Consenti l'input - lasciare che la pagina riceva clic e tastiera.
-* Opacità - quanto la pagina è trasparente.
-* Zoom - dal 50% al 200%.
-* Aggiornamento automatico - ricaricare da ogni 30 secondi a ogni 15 minuti.
-* URL della dashboard - un indirizzo per riga; le righe che iniziano con #
-  vengono ignorate.
+Tiene una pagina web sopra tutto il resto: una chat, una diretta, il tabellone dei treni.
 
-    * Avvia la dashboard - ruotare fra quegli indirizzi.
-    * Pagina successiva - passare subito alla prossima.
+1. Scrivi l'indirizzo e premi ``Enter``. Basta ``example.com``; i link di YouTube si aprono come lettore.
+   Per una pagina web di questo computer, trascina il file ``.html`` sulla pagina o premi *Scegli un file di pagina web…*.
+2. Regola *Opacità*, *Zoom* e *Ricarica ogni*. La pagina sullo schermo segue.
+3. Quando hai finito premi *Chiudi*.
 
-* Tutti gli schermi / Sotto tutte le finestre / Schermo di destinazione - come altrove.
+I clic attraversano la pagina web e arrivano alla finestra sotto. Per usare la pagina stessa, attiva
+*Permetti di cliccarci e scriverci* prima di aprirla.
+
+Dashboard
+=========
+
+Scrivi più indirizzi, uno per riga, e premi *Avvia la dashboard*. Si aprono tutti e se ne vede uno alla volta.
+*Pagina successiva*, o la sua scorciatoia, passa al successivo. Le righe che iniziano con ``#`` vengono ignorate.

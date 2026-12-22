@@ -3,6 +3,7 @@ import contextlib
 import socket
 import sys
 import threading
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -371,26 +372,26 @@ def test_a_slideshow_changes_only_its_own_pictures_and_is_remembered(make_main_w
     folder.mkdir()
     first, second = _picture(folder / "1.png", "red"), _picture(folder / "2.png", "blue")
     chosen = _picture(tmp_path / "chosen.png", "green")
-    page.slideshow_folder = str(folder)
-    page.slideshow_checkbox.setChecked(True)
-    page._on_file_dropped(chosen)
+    page.slideshow.folder = str(folder)
+    page.slideshow.switch.setChecked(True)
+    page.show_file(chosen)
     assert str(page.image_widget_list[-1].image_path) == chosen and page.image_path == chosen
-    page.start_play_image()
+    page.start()
     running = page.image_widget_list[-1]
     assert str(running.image_path) == first and page.image_path == chosen
-    page._advance_slideshow()
+    page.slideshow.advance()
     assert str(running.image_path) == second and str(page.image_widget_list[0].image_path) == chosen
-    page.slideshow_shuffle_checkbox.setChecked(True)
-    page.slideshow_interval_combobox.setCurrentText("30")
+    page.slideshow.shuffle_checkbox.setChecked(True)
+    page.slideshow.interval_combobox.setCurrentText("30")
     state = page.get_state()
-    page.slideshow_checkbox.setChecked(False)
-    page.slideshow_folder = None
+    page.slideshow.switch.setChecked(False)
+    page.slideshow.folder = None
     page.set_state(state)
-    assert page.slideshow_checkbox.isChecked() and page.slideshow_folder == str(folder)
-    assert page.slideshow_interval_combobox.currentText() == "30"
+    assert page.slideshow.switch.isChecked() and page.slideshow.folder == str(folder)
+    assert page.slideshow.interval_combobox.currentText() == "30"
     for widget in page.image_widget_list[:]:
         widget.close()
-    page._slideshow_timer.stop()
+    page.slideshow.timer.stop()
     page.image_widget_list.clear()
 
 
@@ -422,7 +423,7 @@ def test_dashboard_addresses_are_never_local_files(make_main_window, monkeypatch
                 return lambda *_arguments, **_named: None
             raise AttributeError(name)
     monkeypatch.setattr(module, "WebWidget", Web)
-    page.open_file = True
+    page.web_url_input.setText(str(Path.home() / "page.html"))
     page.dashboard_edit.setPlainText("example.com")
     page.start_dashboard()
     assert made == [("https://example.com", False)]
@@ -559,15 +560,15 @@ def test_a_slideshow_folder_alone_is_enough_for_the_screensaver(make_main_window
     folder = tmp_path / "show"
     folder.mkdir()
     first = _picture(folder / "1.png", "red")
-    page.slideshow_folder = str(folder)
-    page.slideshow_checkbox.setChecked(True)
+    page.slideshow.folder = str(folder)
+    page.slideshow.switch.setChecked(True)
     shown, asked = [], []
-    monkeypatch.setattr(page, "_show", lambda path, slideshow=False: shown.append((path, slideshow)))
-    monkeypatch.setattr(page, "choose_and_copy_file_to_cwd_image_dir_then_play", lambda: asked.append(True))
-    assert page.ready_to_play is False
+    monkeypatch.setattr(page, "show_picture", lambda path: shown.append(path) or [])
+    monkeypatch.setattr(page, "choose_file", lambda: asked.append(True))
+    assert page.image_path is None
     window._start_screensaver("image")
-    page._slideshow_timer.stop()
-    assert shown == [(first, True)] and asked == []
+    page.slideshow.timer.stop()
+    assert shown == [first] and asked == []
 
 
 def test_an_empty_slideshow_folder_leaves_the_screensaver_idle(make_main_window, tmp_path, monkeypatch):
@@ -575,10 +576,10 @@ def test_an_empty_slideshow_folder_leaves_the_screensaver_idle(make_main_window,
     page = window.image_setting_ui
     folder = tmp_path / "empty"
     folder.mkdir()
-    page.slideshow_folder = str(folder)
-    page.slideshow_checkbox.setChecked(True)
+    page.slideshow.folder = str(folder)
+    page.slideshow.switch.setChecked(True)
     started = []
-    monkeypatch.setattr(page, "start_play_image", lambda: started.append(True))
+    monkeypatch.setattr(page, "start", lambda: started.append(True))
     assert page.has_playable_source() is False
     window._start_screensaver("image")
     assert started == []

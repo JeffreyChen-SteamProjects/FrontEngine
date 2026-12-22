@@ -21,6 +21,7 @@ class DropZone(QWidget):
     own); a click anywhere on it asks for one."""
 
     choose_requested = Signal()
+    held_changed = Signal(bool)
 
     def __init__(self, key: str, fallback: str, suffixes: Iterable[str], on_file: Callable[[str], object],
                  parent: QWidget | None = None, *, area: QWidget | None = None) -> None:
@@ -55,6 +56,7 @@ class DropZone(QWidget):
         if held != self._held:
             self._held = held
             self.update()
+            self.held_changed.emit(held)
 
     def mouseReleaseEvent(self, event) -> None:
         if event.button() == Qt.MouseButton.LeftButton and self.rect().contains(event.position().toPoint()):

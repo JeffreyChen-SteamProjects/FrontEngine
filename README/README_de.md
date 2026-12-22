@@ -127,7 +127,7 @@ Sobald alle Tutorial-Ziele belohnt oder übersprungen wurden, verschwindet die S
 Medien-Overlays. Jedes wählt seinen Monitor (oder erstreckt sich über alle),
 merkt sich, wohin Sie es gezogen haben, und hat seine eigene Deckkraft.
 
-Standardmäßig öffnet sich ein Overlay ohne Nachfrage auf dem Bildschirm, auf dem FrontEngine ist. Eine gewählte Datei wird sofort gezeigt, ebenso eine auf die Seite gezogene, und *Start* ohne Datei öffnet die Auswahl; ein leeres Text- oder Adressfeld wird markiert statt mit einem Warndialog gemeldet, und Enter darin startet.
+Eine gewählte Datei wird sofort gezeigt, ebenso eine auf die Seite gezogene. Die Seite zeigt ein kleines Bild der Datei, und ihre Regler ändern beim Ziehen, was schon auf dem Bildschirm ist. *Anzeigen auf* wählt den Bildschirm: diesen, einen anderen, eine Kopie auf jedem oder ein Bild über alle. *Schließen* neben der Starttaste räumt weg, was diese Seite gezeigt hat.
 
 - **Video** — mit Lautstärke, Wiedergabegeschwindigkeit und Schleife.
 - **Bild** — ein einzelnes Bild, ein Ordner als Diashow oder ein
@@ -142,7 +142,7 @@ Standardmäßig öffnet sich ein Overlay ohne Nachfrage auf dem Bildschirm, auf 
   Countdown, Stoppuhr, Systemauslastung oder das Wetter. Die Live-Quellen
   verwenden eine `{field}`-Vorlage, und die Seite listet die Felder auf, die
   jede anbietet.
-- **Ton** — Musikwiedergabe und WAV-Effekte mit niedriger Latenz.
+- **Musik** — Musik oder Hintergrundklänge, die sich wiederholen, bis Sie sie stoppen; mehrere können zugleich laufen.
 - **Szene** — kombinieren Sie mehrere der oben genannten zu einer Komposition,
   die durch ein JSON-Dokument beschrieben wird, das Sie speichern und teilen
   können.

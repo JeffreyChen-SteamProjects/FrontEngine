@@ -190,23 +190,28 @@ FrontEngine 是一個 PySide6 桌面**覆蓋層（overlay）框架**：把影片
 
 | 檔案 | 行數 | 功用 |
 | --- | ---: | --- |
-| `page/layout_kit.py` | 690 | **分頁的版面語彙**：`SettingPage`（頁首、捲動內容與固定底部動作列）與卡片式 `Section`。`ContentSection` 透過 `add_content_section()` 垂直排列家園場景等全寬內容，避免混用雙欄表單的高度分配；兩種分區共用標題、收合與卡片外觀。`QFormLayout.WrapLongRows` 在窄視窗將標籤移到欄位上方；`add_inline` 自動換行，`add_actions` 只顯示常用按鈕，次要操作收進選單。進階設定可收合，獨立編輯器可用 compact 頁面；無法縮小的內容仍可橫向捲動。一般分頁的寬控制項維持 260–460px；家園分頁放寬下限，讓窄面板中的下拉選單與滑桿可縮小。頁首、內容與底部列放在同一條置中欄（`CONTENT_MAX_WIDTH` 960px，`_column()` 以兩側伸縮包住，不在 resizeEvent 裡改邊距——那樣會在重繪中遞迴崩潰）；`wide=True`（家園、場景）與 compact 使用全寬。`add_header_action()` 把頁面層級動作放在標題右側。 頁面透明，分區是 `glass.paint_panel()` 畫的面板（compact 頁用 nested 版，無陰影）；`QScrollArea` 會替內容與 viewport 填底色，這裡關掉。每個分區都能由標題收合（`fold_changed`），使用者的選擇存在 `folded_sections`（`類別:序號`）；`set_foldable(False)` 是永遠展開的分區；三個以上分區的頁面有「全部收合」。矮於 `SHORT_PAGE` 的頁面收起副標題，切換延後到版面處理完，而且用事件的尺寸——頁面可能把 `height` 拿去當欄位名。`add_note()` 是分區說明。 |
+| `page/layout_kit.py` | 619 | **分頁的版面語彙**：`SettingPage`（頁首、捲動內容與固定底部動作列）與卡片式 `Section`。`ContentSection` 透過 `add_content_section()` 垂直排列家園場景等全寬內容，避免混用雙欄表單的高度分配；兩種分區共用標題、收合與卡片外觀。`QFormLayout.WrapLongRows` 在窄視窗將標籤移到欄位上方；`add_inline` 自動換行，`add_actions` 只顯示常用按鈕，次要操作收進選單。進階設定可收合，獨立編輯器可用 compact 頁面；無法縮小的內容仍可橫向捲動。一般分頁的寬控制項維持 260–460px；家園分頁放寬下限，讓窄面板中的下拉選單與滑桿可縮小。頁首、內容與底部列放在同一條置中欄（`CONTENT_MAX_WIDTH` 960px，`_column()` 以兩側伸縮包住，不在 resizeEvent 裡改邊距——那樣會在重繪中遞迴崩潰）；`wide=True`（家園、場景）與 compact 使用全寬。`add_header_action()` 把頁面層級動作放在標題右側。 頁面透明，分區是 `glass.paint_panel()` 畫的面板（compact 頁用 nested 版，無陰影）；`QScrollArea` 會替內容與 viewport 填底色，這裡關掉。每個分區都能由標題收合（`fold_changed`），使用者的選擇存在 `folded_sections`（`類別:序號`）；`set_foldable(False)` 是永遠展開的分區；三個以上分區的頁面有「全部收合」。矮於 `SHORT_PAGE` 的頁面收起副標題，切換延後到版面處理完，而且用事件的尺寸——頁面可能把 `height` 拿去當欄位名。`add_note()` 是分區說明。 |
 | `page/flow_layout.py` | 115 | `FlowLayout`：依可用寬度排列按鈕與勾選框，保留鍵盤順序，排除已隱藏控制項，並回報換行後的高度與最小尺寸；支援依寬度決定高度的控制項，讓長按鈕文字也能換行。 `centred=True` 讓同一列高度不同的控制項置中；會換行的標籤以單行寬度排，放得下就不提前折行。 `last_at_end=True` 把最後一個控制項推到列尾（分區標題的收合箭頭）。 |
 | `page/wrapping_buttons.py` | 64 | `WrappingCheckBox` 與 `WrappingPushButton`：依可用寬度繪製完整換行文字，保留原生狀態、樣式、鍵盤與可及性文字；整個可見按鈕區皆可點擊。家園面板使用這些控制項。 |
 | `page/action_menu.py` | 49 | `ActionMenu`：以 QAction 代理既有 QPushButton 的操作，原按鈕由選單持有並隱藏。開啟選單與換語言時同步文字、圖示、勾選及可用狀態；執行仍走原按鈕的 callback。 |
-| `page/utils.py` | 484 | 分頁的共用行為：固定清單的下拉選單用 `add_translated_item(combo, key, fallback, data)` 加項目——文字登記到 retranslator 隨語言換，英文 fallback 存在 `ITEM_ID_ROLE` 當固定識別字，程式與預設集一律讀 `item_id()`、還原用 `select_item_id()`（先比識別字再比文字，舊預設集存的英文仍讀得回來）；`add_alignment_items` 是文字對齊的五個選項；多螢幕分派（`dispatch_to_monitors`、`resolve_span`、`virtual_desktop_geometry`）；目標螢幕下拉選單第一項「這個螢幕」（data None）由 `resolve_preferred_monitor` 換成主視窗所在螢幕的索引，所以有下拉選單的分頁開始時不再跳出選螢幕對話框，只有沒有下拉選單的呼叫者才會走詢問流程；`ask_for_input` 讓空白的必填欄位取得焦點並顯示提示，取代警告對話框、最近使用檔案下拉選單、拖放檔案過濾器、以及一整組 `apply_*_state()`（把預設集載回控制項）。；`preset_media_path` 分辨舊預設集缺欄位（保留）與明確空值（清除路徑、標籤與就緒狀態） |
+| `page/utils.py` | 542 | 分頁的共用行為：固定清單的下拉選單用 `add_translated_item(combo, key, fallback, data)` 加項目——文字登記到 retranslator 隨語言換，英文 fallback 存在 `ITEM_ID_ROLE` 當固定識別字，程式與預設集一律讀 `item_id()`、還原用 `select_item_id()`（先比識別字再比文字，舊預設集存的英文仍讀得回來）；`add_alignment_items` 是文字對齊的五個選項；多螢幕分派（`dispatch_to_monitors`、`resolve_span`、`virtual_desktop_geometry`）；目標螢幕下拉選單第一項「這個螢幕」（data None）由 `resolve_preferred_monitor` 換成主視窗所在螢幕的索引，`everywhere=True` 時多一項「每個螢幕各一份」（`ALL_SCREENS_DATA`，用 `resolve_everywhere` 問；預設集仍存成 `show_on_all_screen`），所以有下拉選單的分頁開始時不再跳出選螢幕對話框，只有沒有下拉選單的呼叫者才會走詢問流程；`ask_for_input` 讓空白的必填欄位取得焦點並顯示提示，取代警告對話框、最近使用檔案下拉選單、拖放檔案過濾器、以及一整組 `apply_*_state()`（把預設集載回控制項）。；`preset_media_path` 分辨舊預設集缺欄位（保留）與明確空值（清除路徑、標籤與就緒狀態） |
 
 #### 功能分頁（每頁都有 `get_state()` / `set_state()`，預設集就是靠這對方法存取）
 
 | 檔案 | 行數 | 功用 |
 | --- | ---: | --- |
-| `page/video/video_setting_ui.py` | 238 | 影片：選檔、不透明度、播放速率、音量、目標螢幕。 |
-| `page/image/image_setting_ui.py` | 334 | 圖片：單張、資料夾輪播（slideshow），以及開啟參考圖板。 |
-| `page/web/web_setting_ui.py` | 308 | 網頁：URL 或本機檔案、是否可互動、**儀表板模式**（多網址輪播 + `dashboard_next` 快速鍵）。 |
-| `page/gif/gif_setting_ui.py` | 209 | GIF / WebP。 |
-| `page/text/text_setting_ui.py` | 355 | 文字：字型、顏色、外框、跑馬燈，以及動態來源（時鐘／日期／倒數／碼表／系統負載／天氣）。 |
-| `page/sound_player/sound_player_setting_ui.py` | 147 | 音效與音樂播放。 |
-| `page/particle/particle_setting_ui.py` | 253 | 粒子效果。 |
+| `page/overlay_page.py` | 193 | `OverlayPage(SettingPage)`：會把東西放上畫面的分頁共用的基底。`overlays` 是這一頁開的覆蓋層；`add_placement()` 是「顯示在哪裡」（只有一個下拉選單：這個螢幕、某一個螢幕、每個螢幕各一份、橫跨全部）；`present(create)` 分派到螢幕並放置；`change_latest()` 把調整套到最後開始的那一批，載入預設集時（`restoring()`）不套；`missing()` 回傳還缺什麼，底部列據此寫「先選擇…」或「就緒」。 |
+| `page/media_page.py` | 124 | `MediaPage(OverlayPage)`：來源是一個檔案的分頁。選檔、拖放、最近使用、`start()` 都走 `show_source()`，檔案不存在就說明並再問一次。`SourceKind` 是各頁的差別（篩選、文字鍵、最近清單），`source_alias()` 保留各頁原本的屬性名稱給預設集與預設集套件。影片、圖片、GIF、粒子、音效都是它。 |
+| `page/source_card.py`、`media_preview.py` | 194、107 | `SourceCard`：還沒選檔時是拖放區，選好後是縮圖、檔名、尺寸／長度／大小、資料夾與「更換…」。分頁第一次顯示時才去讀檔（還原預設集不該讀八個檔案）；讀完發出 `looked`，`gone` 表示檔案不在了。影片的第一格與聲音的長度由 `MediaProbe` 用靜音的 `QMediaPlayer` 取得，訊號全部排隊送達——在它自己的訊號裡停止播放器會讓行程當掉。 |
+| `page/page_overlays.py` | 71 | 底部列的「關閉（N）」：只關這一頁開的，數量每 0.5 秒重算（從別處關掉的也算得到）。`close_all()` 先 `close()` 再清清單。 |
+| `page/value_slider.py` | 21 | `ValueSlider`：帶數值與單位標籤的滑桿。 |
+| `page/video/video_setting_ui.py` | 83 | 影片：不透明度、播放速率、音量。每個螢幕各一份時只有第一份有聲音。 |
+| `page/image/image_setting_ui.py`、`slideshow.py` | 170、144 | 圖片：單張、資料夾輪播（`Slideshow` 管開關、資料夾、間隔與計時器，打開後才顯示設定），以及參考圖板與圖片比較。 |
+| `page/web/web_setting_ui.py` | 226 | 網頁：網址或本機網頁檔（絕對路徑就是檔案，不必再勾選）、是否可互動、縮放與重新載入可即時套用、**儀表板模式**（多網址輪播 + `dashboard_next` 快速鍵）。 |
+| `page/gif/gif_setting_ui.py` | 70 | GIF / WebP：不透明度與速度。 |
+| `page/text/text_setting_ui.py`、`file_source.py` | 296、111 | 文字：字型、顏色、外框、跑馬燈，以及動態來源（時鐘／日期／倒數／碼表／系統負載／天氣／本機檔案）。只顯示所選來源需要的欄位；固定文字邊打邊套用，其他來源在輸入完成後才套用。`FileSourceControls` 是檔案、欄位、間隔與預覽。 |
+| `page/sound_player/sound_player_setting_ui.py` | 65 | 播放聲音檔（mp3／wav／mp4，同一個來源卡片），「停止（N）」停掉這一頁播放的全部。 |
+| `page/particle/particle_setting_ui.py` | 142 | 粒子效果：大小、數量、方向、速度可在播放中調整；顯示驅動會把背景變黑時停用並說明。 |
 | `page/scene_setting/` | 46 + 185 + 7 頁 | 場景編輯：`scene_setting_ui.py` 是外框，`scene_manager.py` 負責 JSON 讀寫與啟動，`scene_page/` 是七個子頁（gif/image/sound/text/video/web + `base_scene_page.py` 的 Template Method 基底 + `registry.py` 註冊表）。 |
 | `page/pet/pet_setting_ui.py` | 941 | 桌寵：只放分層角色（身分自己的角色、選定的內建角色，或沒有角色時家園替身用的那個內建角色，必要時先在背景用 `PetBuiltinCharacter` 安裝再放），Puppet 另走 `.puppet`；行為模式、多隻與鬼抓人、麥克風對嘴、AI 對話、打字時安分、專注計時（番茄鐘）。頁面最上方是 `pet_quick.PetQuickStart`，其餘區塊（更多來源、身分、外觀、行為、聲音、專注、互動）預設收合。 |
 | `page/pet/pet_quick.py` | 150 | 「你的寵物」：每個內建角色一張卡片（圖示取 `inkside/icons/<id>.png`，由 `tools/inkside_icons.py` 從分層角色的坐姿第一格產生），點了就 `quick_builtin` 安裝並直接放一隻穿成該角色的寵物到桌面；「自己的圖片…」走 `choose_and_play`。下方清單列出桌面上的寵物（每秒對照 `pet_list` 更新），附衣櫃、找回（雙擊亦可）與收起來（關閉並從 `pet_list` 移除）。 |
@@ -218,7 +223,7 @@ FrontEngine 是一個 PySide6 桌面**覆蓋層（overlay）框架**：把影片
 | `page/tools/tools_setting_ui.py` | 710 | 工具：量測取色、區域截圖與釘選、畫面文字辨識（Claude）、錄影成 GIF、虛擬攝影機、攝影機覆蓋層、視窗釘選／複本／版面。 |
 | `page/overlay_list.py` | 252 | `OverlayList`：目前在畫面上的東西，一項一列（`OverlayRow`：不透明度、靜音、隱藏／顯示、開啟來源頁、關閉）。顯示時每秒重問一次，仍在的列不重建，所以拖到一半的滑桿不會被換掉。 |
 | `page/tiles.py` | 116 | `Tile`（圖示、標題、一行細節的按鈕）與 `TileGrid`：依可用寬度分成等寬欄，窄視窗自動變成一欄。開始頁的「想做什麼」「再放一次」「預設集」都用它。 |
-| `page/drop_zone.py` | 70 | `DropZone`：虛線框、說明與「選擇檔案」。`area` 給整頁時，檔案拖到頁面任何地方都算數，拖著檔案經過時框會亮起。拖放判斷沿用 `page/utils.enable_file_drop`。 |
+| `page/drop_zone.py` | 70 | `DropZone`：虛線框、說明與「選擇檔案」。`area` 給整頁時，檔案拖到頁面任何地方都算數，拖著檔案經過時框會亮起（`held_changed` 讓來源卡片跟著亮）。拖放判斷沿用 `page/utils.enable_file_drop`。 |
 | `page/start/start_page.py` | 217 | **開始頁**：拖放檔案、八個常用動作、目前在畫面上（同一個 `OverlayList`）、最近放過的檔案、預設集、家園摘要。只透過 `StartSources` 的函式讀寫，不認識主視窗。 |
 | `page/settings/settings_page.py`、`setting_row.py` | 62、133 | **設定頁**：把 `menu/settings_entries.GROUPS` 逐組畫成一列一項（名稱、說明、狀態、開關／下拉／開啟）。按下去觸發的就是選單上的那個 QAction，兩邊不會各記一份。 |
 | `page/control_center/overlay_entries.py` | 146 | 即時清單的內容：`OverlayKind`（名稱鍵、圖示、來源頁、該頁自己的 `stop`）與 `OverlayEntry`。有 `stop` 的來源整份清單算一項、經由該頁關閉，按鈕狀態才會對；沒有的一個覆蓋層一項。不 import 任何分頁。 |
@@ -570,7 +575,7 @@ Application actions: `utils/actions/action_registry.py` owns stable built-in IDs
 
 `utils/actions/command_history.py` validates bounded recent/favorite stable IDs in user settings and searches localized labels plus English/IDs with Unicode folding. `ui/dialog/command_palette_dialog.py` provides keyboard search/selection/value input and GUI-thread dispatch through ActionRegistry. Failed synchronous dispatch restores the dialog without clearing input and displays plain-text errors; changing the selected command clears its previous argument. List rebuilds preserve the same command's argument and synchronize favorite state. MainUI owns one persistent palette, exposes it in the sidebar and menu, installs Ctrl+K/Ctrl+Shift+P shortcuts and closes it on shutdown. Arguments/search queries are not persisted. Loaded plugin pages use `plugin:<name>` sidebar IDs and `page.plugin:<name>` command IDs. The Features menu uses the same sidebar IDs; plugin names and preset namespaces remain unchanged. This keeps plugin names distinct from built-in translation keys and command IDs.
 
-`utils/text_source/local_file_source.py` reads bounded regular UTF-8 TXT/JSON/CSV files with a single pending QRunnable per QObject feed, explicit queued delivery, metadata cache and recoverable status codes. LocalFileTextSource owns its polling timer; TextWidget adopts its lifetime and stops it on replacement/close. TextSettingUI exposes file/field/interval and bounded previews; MainUI stops page previews during shutdown. Scene text factories accept the same local source fields; scene asset normalization/packages include text_file explicitly. Preset state preserves source configuration. No file I/O occurs on the GUI thread.
+`utils/text_source/local_file_source.py` reads bounded regular UTF-8 TXT/JSON/CSV files with a single pending QRunnable per QObject feed, explicit queued delivery, metadata cache and recoverable status codes. LocalFileTextSource owns its polling timer; TextWidget adopts its lifetime and stops it on replacement/close. `page/text/file_source.py` exposes file/field/interval and bounded previews; MainUI stops page previews during shutdown. Scene text factories accept the same local source fields; scene asset normalization/packages include text_file explicitly. Preset state preserves source configuration. No file I/O occurs on the GUI thread.
 
 `utils/measure/color_palette.py` validates and persists bounded named/grouped RGB swatches and recent samples, rejects duplicate group/name identities, rolls back failed saves and atomically exports JSON/CSS with unique slugs. `MeasureWidget.color_sampled` emits canonical hex on clicks only. ToolsSettingUI collects only when enabled and owns `ui/dialog/color_palette_dialog.py`; the manager edits/searches/exports the model, and MainUI registers its command and closes it during shutdown. Palette settings are separate from overlay preset state.
 

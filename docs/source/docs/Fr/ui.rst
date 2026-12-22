@@ -31,22 +31,23 @@ fermiez. Rien de ce que vous faites par ailleurs ne le range par accident.
 Les réglages communs à toutes les pages
 =======================================
 
-La plupart des pages portent les mêmes quelques commandes, et elles veulent dire
-la même chose partout :
+Choisissez un fichier, et il est à l'écran. Le déposer sur la page fait la même chose, tout comme le reprendre dans
+*Récents*. Le bouton de démarrage montre le même fichier une fois de plus, et ouvre le sélecteur s'il n'y en a pas
+encore.
 
-* **Opacité** - ce que laisse voir le bureau. Les calques sont assez
-  translucides par défaut, pour se poser sur votre travail plutôt que le cacher.
-* **Écran cible** - quel écran. *Cet écran* (par défaut) est celui de la fenêtre
-  FrontEngine : le démarrage ne s’arrête jamais pour demander.
+La plupart des pages partagent ces réglages, qui veulent dire la même chose partout :
 
-  Avec plusieurs écrans s'ajoute **Sur tous les écrans** : un seul calque couvrant
-  tout le bureau plutôt qu'un par écran.
-* **Afficher sur tous les écrans** - une copie par moniteur plutôt qu'une seule.
-* **Afficher sous toutes les fenêtres** - glisser le calque sous vos fenêtres :
-  il se comporte alors comme un fond plutôt que comme quelque chose devant.
-* **Récents** - les fichiers déjà utilisés, pour ne pas les rechercher.
+* *Opacité* - ce qui se voit du bureau au travers. Les calques sont assez transparents au départ : ils se posent sur
+  votre travail sans le cacher.
+* *Afficher sur* - quel écran. *Cet écran (celui de FrontEngine)* est déjà choisi : le démarrage ne pose jamais de question.
+  Avec plusieurs écrans, il y a aussi *Tous les écrans, une copie sur chacun* et *Une seule image sur tous les écrans*.
+* *Remplir l'écran* - désactivé, le calque garde sa propre taille.
+* *Derrière les autres fenêtres* - le calque devient un fond au lieu de rester devant.
 
-Un fichier choisi s’affiche aussitôt, tout comme un fichier déposé sur la page, et *Démarrer* sans fichier ouvre le sélecteur ; un champ de texte ou d’adresse vide est signalé sur place plutôt que par une boîte d’avertissement, et Entrée dedans démarre.
+L'opacité, le volume, la vitesse, la taille et la couleur modifient aussitôt ce qui est déjà à l'écran : le dernier calque
+lancé depuis cette page. L'emplacement s'applique au prochain démarrage.
+
+À côté du bouton de démarrage, *Fermer* ferme ce que cette page a mis à l'écran et indique combien il y en a.
 
 Les calques ne gênent pas
 =========================

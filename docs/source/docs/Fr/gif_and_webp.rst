@@ -1,14 +1,14 @@
-Page GIF et WebP
-----------------
+GIF et WebP
+-----------
 
 .. image:: ../image/gif_and_webp/gif_and_webp.png
 
-* Choisir un fichier GIF ou WEBP - l'animation.
-* Lancer le GIF ou WEBP - l'afficher.
-* Opacité - à quel point elle est translucide.
-* Vitesse - à quelle allure elle défile.
-* Plein écran - étirer sur tout l'écran.
-* Afficher sur tous les écrans - une copie par moniteur.
-* Afficher sous toutes les fenêtres - la placer sous les autres fenêtres.
-* Écran cible - quel écran utiliser ; par défaut celui de FrontEngine, sans question.
-* Récents - les animations déjà affichées.
+Affiche une animation par-dessus tout le reste.
+
+1. Déposez un fichier ``.gif`` ou ``.webp`` sur la page, ou cliquez sur *Choisir une animation…*. Elle démarre aussitôt.
+2. Réglez *Opacité* et *Vitesse* ; l'animation à l'écran suit. 200 % va deux fois plus vite.
+3. Cliquez sur *Fermer* quand vous avez fini.
+
+Désactivez *Remplir l'écran* pour garder l'animation à sa propre taille.
+
+Les autres réglages sont communs à toutes les pages : :doc:`ui`.

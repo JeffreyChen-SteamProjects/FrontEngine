@@ -297,7 +297,9 @@ class Section(_SectionShell):
         return note
 
     def set_row_visible(self, control: QWidget, visible: bool) -> None:
-        """Show or hide one row, label included."""
+        """Show or hide the row ``control`` is in, label included."""
+        while control.parentWidget() not in (None, self.content):
+            control = control.parentWidget()
         self._form.setRowVisible(control, visible)
 
     def add_slider_row(self, label: "str | QLabel", slider: QWidget, value_label: QWidget,
@@ -602,8 +604,9 @@ class SettingPage(QWidget):
                 # It wraps rather than holding the window at its full width: with the pet pages'
                 # wider rounded typeface, Italian "not ready" text kept a narrow window 3 px wider.
                 status.setWordWrap(True)
-            layout.addWidget(status)
-        layout.addStretch(1)
+            layout.addWidget(status, 1)
+        else:
+            layout.addStretch(1)
         for widget in extra or ():
             layout.addWidget(widget)
         if primary is not None:

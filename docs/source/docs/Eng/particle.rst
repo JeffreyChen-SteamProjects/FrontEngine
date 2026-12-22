@@ -1,12 +1,15 @@
-Particle Page
--------------
+Particle
+--------
 
-* Choose Image - the picture each particle is drawn from.
-* Start play particle - begin the effect.
-* Choose particle direction - down, up, left or right.
-* Particle size, Particle count, Particle speed - how heavy the effect is.
-  Fewer and slower costs less; the Control Center's quality tier can lower it
-  further for every overlay at once.
-* Opacity - how see-through the particles are.
-* Show on all screen - one copy per monitor.
-* Target monitor - which screen to use; by default the one FrontEngine is on, without asking.
+Fills the screen with falling or drifting copies of one small picture: snow, leaves, hearts, your logo.
+
+1. Drop a picture on the page, or press *Choose a picture...*. A small ``.png`` with a transparent
+   background looks best. The particles appear at once.
+2. Set *Size*, *How many*, *Direction* and *Speed*. The particles
+   on screen follow.
+3. Press *Close* when you are done.
+
+Fewer particles cost less. The picture quality in the :doc:`control_center` lowers the cost of every overlay at once.
+
+If the page says that the graphics driver turns the background black, update the driver: FrontEngine stops the
+particles rather than hide your desktop.

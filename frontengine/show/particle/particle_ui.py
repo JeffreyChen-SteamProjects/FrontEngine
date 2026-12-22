@@ -126,6 +126,8 @@ class ParticleOpenGLWidget(QOpenGLWidget):
         self.image = scaled_pixmap.toImage().convertToFormat(QImage.Format.Format_RGBA8888)
 
         self.particle_count = particle_count
+        self._made_size = max(1, particle_size)      # the texture's; draw_scale sets it apart later
+        self.draw_scale = 1.0
         self.particle_direction = particle_direction
         self.opacity = opacity
         self.particle_speed = particle_speed
@@ -146,6 +148,18 @@ class ParticleOpenGLWidget(QOpenGLWidget):
 
         if sys.platform == "win32":
             QTimer.singleShot(0, self.apply_winapi)
+
+    def set_ui_variable(self, opacity: float = 0.2) -> None:
+        self.opacity = max(0.0, min(1.0, opacity))
+
+    def set_particle_variable(self, *, size: int, count: int, direction: str, speed: float) -> None:
+        """Change a field that is already on screen; particles that stay keep their places."""
+        self.draw_scale = size / self._made_size
+        self.particle_direction, self.particle_speed = direction, speed
+        del self.particles[count:]
+        self.particles.extend([random.uniform(-1, 1), random.uniform(-1, 1)]  # nosec B311 - visual only
+                              for _ in range(count - len(self.particles)))
+        self.particle_count = count
 
     def _start_timer(self) -> None:
         self.timer.start(tier_interval(scaled_interval(16, self.low_power), self.quality_tier))
@@ -233,8 +247,8 @@ class ParticleOpenGLWidget(QOpenGLWidget):
         glBindTexture(GL_TEXTURE_2D, self.texture_id)
         glColor4f(1, 1, 1, self.opacity)
 
-        size_x = self.image.width() / 2000  # 根據解析度調整大小
-        size_y = self.image.height() / 2000
+        size_x = self.image.width() / 2000 * self.draw_scale  # 根據解析度調整大小
+        size_y = self.image.height() / 2000 * self.draw_scale
 
         for x, y in self.particles:
             glLoadIdentity()

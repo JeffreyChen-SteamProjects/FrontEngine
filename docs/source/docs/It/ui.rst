@@ -30,22 +30,22 @@ di ciò che fai lo rimuove per sbaglio.
 Le impostazioni comuni a tutte le pagine
 ========================================
 
-Quasi tutte le pagine portano gli stessi pochi comandi, e ovunque significano la
-stessa cosa:
+Scegli un file ed è già sullo schermo. Trascinarlo sulla pagina fa la stessa cosa, e così sceglierlo da
+*Recenti*. Il pulsante di avvio mostra lo stesso file un'altra volta e, se non c'è ancora un file, apre la scelta.
 
-* **Opacità** - quanto traspare la scrivania. Gli overlay nascono piuttosto
-  trasparenti, per stare sopra al tuo lavoro invece di nasconderlo.
-* **Schermo di destinazione** - quale schermo. *Questo schermo* (predefinito) è quello della finestra
-  di FrontEngine: l'avvio non si ferma mai a chiedere.
+Quasi tutte le pagine hanno queste impostazioni, che significano ovunque la stessa cosa:
 
-  Con più di uno schermo c'è anche **Su tutti gli schermi**: un solo overlay su
-  tutta la scrivania invece di uno per schermo.
-* **Mostra su tutti gli schermi** - una copia per monitor anziché una sola.
-* **Mostra sotto tutte le finestre** - infila l'overlay sotto le tue finestre,
-  così si comporta da sfondo anziché da qualcosa davanti.
-* **Recenti** - i file già usati, per non doverli ricercare.
+* *Opacità* - quanto traspare il desktop. Gli overlay partono piuttosto trasparenti: stanno sopra al tuo lavoro senza
+  nasconderlo.
+* *Mostra su* - quale schermo. *Questo schermo (dove si trova FrontEngine)* è già scelto, quindi l'avvio non chiede mai nulla.
+  Con più schermi ci sono anche *Ogni schermo, una copia su ciascuno* e *Un'unica immagine su tutti gli schermi*.
+* *Riempi lo schermo* - se la disattivi, l'overlay resta alla sua dimensione.
+* *Dietro le altre finestre* - l'overlay diventa uno sfondo invece di stare davanti.
 
-Un file scelto viene mostrato subito, così come uno trascinato sulla pagina, e *Avvia* senza file apre la scelta; un campo di testo o indirizzo vuoto viene indicato sul posto invece che con un avviso, e Invio al suo interno avvia.
+Opacità, volume, velocità, dimensione e colore cambiano subito ciò che è già sullo schermo: l'ultimo overlay avviato da
+quella pagina. La posizione vale dal prossimo avvio.
+
+Accanto al pulsante di avvio, *Chiudi* chiude ciò che questa pagina ha messo sullo schermo e dice quanti sono.
 
 Gli overlay non danno fastidio
 ==============================

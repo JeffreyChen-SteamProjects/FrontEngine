@@ -31,22 +31,22 @@ else you do puts it away by accident.
 Settings every page shares
 ==========================
 
-Most pages carry the same handful of controls, and they mean the same thing
-everywhere:
+Choose a file, and it is on the screen. Dropping it on the page does the same, and so does picking it from
+*Recent*. The start button shows the same file once more, and opens the chooser when there is no file yet.
 
-* **Opacity** - how much of the desktop shows through. Overlays default to
-  fairly translucent so they sit over your work rather than hide it.
-* **Target monitor** - which screen to use. *This screen* (the default) is the one
-  FrontEngine's window is on, so starting never stops to ask.
+Most pages share these settings, and they mean the same everywhere:
 
-  With more than one screen there is also **Span all screens**, which puts a
-  single overlay across the whole desktop rather than one on each.
-* **Show on all screen** - put a copy on every monitor rather than one.
-* **Show on all window bottom** - drop the overlay beneath your windows, so it
-  behaves like a backdrop instead of something in front.
-* **Recent** - files you used before, to save finding them again.
+* *Opacity* - how much of the desktop shows through. Overlays start out quite see-through, so they lie over your
+  work without hiding it.
+* *Show on* - which screen. *This screen (where FrontEngine is)* is already chosen, so starting never stops to ask.
+  With more than one screen you can also choose *Every screen, a copy on each* or *One picture across all screens*.
+* *Fill the screen* - off keeps the overlay at its own size.
+* *Behind other windows* - the overlay becomes a backdrop instead of lying in front.
 
-Choosing a file shows it at once, so does dropping one onto the page, and *Start* without a file opens the chooser; an empty text or address field is pointed at instead of a warning dialog, and Enter in it starts.
+Opacity, volume, speed, size and colour change what is already on the screen while you adjust them. They apply to the
+overlay you started last on that page. Where it sits applies the next time you start.
+
+Beside the start button, *Close* closes what this page has put on the screen, and shows how many there are.
 
 Overlays do not get in the way
 ==============================

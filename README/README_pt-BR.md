@@ -127,7 +127,7 @@ Quando todas as recompensas do tutorial forem recebidas ou os objetivos forem pu
 Sobreposições de mídia. Cada uma escolhe seu monitor (ou abrange todos eles),
 lembra onde você a arrastou e tem sua própria opacidade.
 
-Por padrão, uma sobreposição abre na tela em que o FrontEngine está, sem perguntar. Um arquivo escolhido aparece na hora, assim como um arrastado para a página, e *Iniciar* sem arquivo abre o seletor; um campo de texto ou endereço vazio é indicado no lugar em vez de um aviso, e Enter nele inicia.
+Um arquivo escolhido aparece na hora, assim como um arquivo solto na página. A página mostra uma pequena imagem do arquivo, e os controles mudam o que já está na tela enquanto você os move. Você pode mostrar nesta tela, em outra, com uma cópia em cada uma ou como uma única imagem em todas. O botão de fechar, ao lado do botão de início, tira o que aquela página colocou.
 
 - **Vídeo** — com volume, taxa de reprodução e repetição.
 - **Imagem** — uma única figura, uma pasta como apresentação de slides, ou um
@@ -141,7 +141,7 @@ Por padrão, uma sobreposição abre na tela em que o FrontEngine está, sem per
   ou uma cadeia fixa ou uma **fonte ao vivo**: relógio, data, contagem
   regressiva, cronômetro, carga do sistema ou o clima. As fontes ao vivo usam um
   modelo `{field}`, e a página lista os campos que cada uma oferece.
-- **Som** — reprodução de música e efeitos WAV de baixa latência.
+- **Som** — música ou sons de fundo que se repetem até você parar; vários podem tocar juntos.
 - **Cena** — combine vários dos itens acima em uma única composição descrita por
   um documento JSON que você pode salvar e compartilhar.
 - **Partícula** — um efeito de partículas em OpenGL.

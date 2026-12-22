@@ -224,7 +224,7 @@ If a new pet profile cannot be saved, the home shows an error without adding a r
 Media overlays. Each one picks its monitor (or spans all of them), remembers
 where you dragged it, and has its own opacity.
 
-By default an overlay opens on the screen FrontEngine is on, without asking. Choosing a file shows it at once, so does dropping one onto the page, and *Start* without a file opens the chooser; an empty text or address field is pointed at instead of a warning dialog, and Enter in it starts.
+Choosing a file shows it at once, and so does dropping it on the page. The page shows a small picture of the file, and its sliders change what is already on the screen while you move them. *Show on* picks the screen: this one, another one, a copy on each, or one picture across them all. *Close*, beside the start button, takes away what that page put there.
 
 - **Video** — with volume, playback rate and looping.
 - **Image** — a single picture, a folder as a slideshow, or a **reference
@@ -238,7 +238,7 @@ By default an overlay opens on the screen FrontEngine is on, without asking. Cho
   fixed string or a **live source**: clock, date, countdown, stopwatch, system
   load, or the weather. The live sources take a `{field}` template, and the page
   lists the fields each one offers.
-- **Sound** — music playback and low-latency WAV effects.
+- **Sound** — music or background sounds that repeat until you stop them; several can play together.
 - **Scene** — combine several of the above into one composition described by a
   JSON document you can save and share.
 - **Particle** — an OpenGL particle effect.

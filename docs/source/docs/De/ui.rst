@@ -32,24 +32,22 @@ was Sie sonst tun, räumt es versehentlich weg.
 Einstellungen, die jede Seite teilt
 ===================================
 
-Die meisten Seiten tragen dieselben wenigen Bedienelemente, und sie bedeuten
-überall dasselbe:
+Wählen Sie eine Datei, und sie ist auf dem Bildschirm. Auf die Seite ziehen wirkt genauso, ebenso die Auswahl unter
+*Zuletzt verwendet*. Die Starttaste zeigt dieselbe Datei noch einmal; ist noch keine gewählt, öffnet sie die Auswahl.
 
-* **Deckkraft** - wie viel vom Schreibtisch durchscheint. Overlays sind
-  standardmäßig recht durchsichtig, damit sie über Ihrer Arbeit liegen statt
-  sie zu verdecken.
-* **Zielbildschirm** - welcher Bildschirm. *Dieser Bildschirm* (die Vorgabe) ist der,
-  auf dem das FrontEngine-Fenster liegt; beim Start wird nicht nachgefragt.
+Die meisten Seiten haben diese Einstellungen gemeinsam, und sie bedeuten überall dasselbe:
 
-  Bei mehr als einem Bildschirm gibt es zusätzlich **Über alle Bildschirme**: ein
-  einzelnes Overlay über den gesamten Desktop statt eines je Bildschirm.
-* **Auf allen Bildschirmen zeigen** - eine Kopie je Monitor statt nur einer.
-* **Unter allen Fenstern zeigen** - das Overlay unter Ihre Fenster schieben, so
-  wirkt es wie ein Hintergrund statt wie etwas davor.
-* **Zuletzt verwendet** - vorher benutzte Dateien, damit Sie sie nicht wieder
-  suchen müssen.
+* *Deckkraft* - wie viel vom Desktop durchscheint. Overlays sind anfangs recht durchsichtig und liegen über Ihrer Arbeit,
+  ohne sie zu verdecken.
+* *Anzeigen auf* - welcher Bildschirm. *Dieser Bildschirm (wo FrontEngine ist)* ist schon gewählt, beim Start wird also nie gefragt.
+  Bei mehreren Bildschirmen gibt es auch *Jeder Bildschirm, je eine Kopie* und *Ein Bild über alle Bildschirme*.
+* *Bildschirm ausfüllen* - ausgeschaltet behält das Overlay seine eigene Größe.
+* *Hinter anderen Fenstern* - das Overlay wird zum Hintergrund, statt davor zu liegen.
 
-Eine gewählte Datei wird sofort gezeigt, ebenso eine auf die Seite gezogene, und *Start* ohne Datei öffnet die Auswahl; ein leeres Text- oder Adressfeld wird markiert statt mit einem Warndialog gemeldet, und Enter darin startet.
+Deckkraft, Lautstärke, Tempo, Größe und Farbe ändern beim Einstellen sofort, was schon zu sehen ist, und zwar das Overlay,
+das Sie auf dieser Seite zuletzt gestartet haben. Der Platz gilt ab dem nächsten Start.
+
+Neben der Starttaste schließt *Schließen*, was diese Seite auf den Bildschirm gebracht hat, und nennt die Anzahl.
 
 Overlays stehen nicht im Weg
 ============================

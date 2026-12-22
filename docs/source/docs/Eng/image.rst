@@ -1,28 +1,36 @@
-Image Page
-----------
+Image
+-----
 
 .. image:: ../image/image_page/image_page.png
 
-* Choose Image - pick the image to show.
-* Start Play Image - show it.
-* Opacity - how see-through the image is.
-* Fullscreen - stretch to the whole screen.
-* Show on all screen - one copy per monitor.
-* Show on all window bottom - place it beneath other windows.
-* Slideshow - show every image in a folder in turn.
+Puts a picture over everything else, or a whole folder of them in turn.
 
-    * Choose folder - where the images are.
-    * Interval - seconds between images.
-    * Shuffle - random order.
-    * Include subfolders - look inside nested folders too.
+1. Drop a ``.png``, ``.jpg``, ``.webp`` or ``.bmp`` file on the page, or press *Choose a picture...*. It shows at once.
+2. Set *Opacity*; the picture on screen follows.
+3. Press *Close* when you are done.
 
-* Target monitor - which screen to use; by default the one FrontEngine is on, without asking.
-* Recent - images you showed before.
-* Open reference board... - pick several pictures at once and spread them on one
-  canvas over the desktop. Drag each picture to arrange it, drag the background to
-  pan, scroll to zoom, Delete removes the selected one, Escape closes the board.
-  Close boards closes them all, and the Control Center reaches them too.
+Turn off *Fill the screen* to keep the picture at its own size. The other settings are the ones every page
+shares: :doc:`ui`.
 
-Image → Compare images opens two references in one zoomable/pannable view. Switch between side by side, transparent overlay, a sliding wipe divider and absolute RGB difference. Align top-left or centers without scaling, or proportionally fit B inside A. Scroll zooms both images together; the slider controls B opacity or divider position. Transparent pixels and padding are compared on white; black difference pixels mean identical RGB. Only the first animated frame is used. Decoding/alignment/difference runs in a worker, with one pending request and only the latest selection applied; opacity/wipe redraws reuse pixmaps. Inputs are limited to 64 MiB per file, 8,192 pixels per dimension and 16,777,216 pixels per image/aligned canvas. Failed selection preserves the previous pair; closing clears images and ignores late results.
+Slideshow
+=========
 
-Closing image comparison while choosing files discards the returned selection. Reopening comparison from the Image page creates a fresh comparison window. Cancelling only the file picker keeps the current images; choosing another pair replaces them after decoding succeeds.
+Turn on *Show the pictures of a folder in turn*, pick the folder, and press *Show the picture*. You can set how many seconds each
+picture stays, shuffle them, and include the folders inside.
+
+Reference board
+===============
+
+*Open a reference board...* lays several pictures out on one large canvas.
+
+* Drag a picture to move it, drag the background to pan, scroll to zoom.
+* ``Delete`` removes the selected picture, ``Escape`` closes the board.
+
+Compare images
+==============
+
+Opens two pictures in one view that zooms and pans them together. Show them side by side, one through the other, with a
+divider you slide, or as their difference: black means identical. Pictures of different sizes can be lined up at the
+top left corner, at the centre, or fitted to each other.
+
+Each file may be up to 64 MB and 8192 pixels on a side. Of an animation, the first frame is compared.

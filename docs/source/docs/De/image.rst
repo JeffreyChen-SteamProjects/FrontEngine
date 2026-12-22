@@ -1,28 +1,36 @@
-Bild-Seite
-----------
+Bild
+----
 
 .. image:: ../image/image_page/image_page.png
 
-* Bild wählen - das anzuzeigende Bild.
-* Bild anzeigen.
-* Deckkraft - wie durchsichtig das Bild ist.
-* Vollbild - auf den ganzen Bildschirm strecken.
-* Auf allen Bildschirmen zeigen - eine Kopie je Monitor.
-* Unter allen Fenstern zeigen - unter die anderen Fenster legen.
-* Diashow - alle Bilder eines Ordners nacheinander zeigen.
+Legt ein Bild über alles andere, oder die Bilder eines ganzen Ordners nacheinander.
 
-    * Ordner wählen - wo die Bilder liegen.
-    * Intervall - Sekunden je Bild.
-    * Zufällig - gemischte Reihenfolge.
-    * Unterordner einbeziehen.
+1. Ziehen Sie eine ``.png``-, ``.jpg``-, ``.webp``- oder ``.bmp``-Datei auf die Seite oder klicken Sie auf *Bild wählen …*. Sie erscheint sofort.
+2. Stellen Sie *Deckkraft* ein; das Bild auf dem Bildschirm folgt.
+3. Klicken Sie auf *Schließen*, wenn Sie fertig sind.
 
-* Zielbildschirm - welcher Bildschirm; ohne Nachfrage standardmäßig der, auf dem FrontEngine ist.
-* Zuletzt verwendet - vorher gezeigte Bilder.
-* Referenztafel öffnen… - mehrere Bilder auf einmal wählen und auf einer Fläche
-  über dem Schreibtisch ausbreiten. Einzelne ziehen zum Anordnen, den Hintergrund
-  ziehen zum Verschieben, Mausrad zum Zoomen, Entf entfernt das gewählte Bild,
-  Escape schließt die Tafel. Das Kontrollzentrum erreicht sie ebenfalls.
+Ohne *Bildschirm ausfüllen* behält das Bild seine eigene Größe. Die übrigen Einstellungen haben alle Seiten
+gemeinsam: :doc:`ui`.
 
-Bild → Bilder vergleichen zeigt zwei Referenzen in einer gemeinsam zoombaren und verschiebbaren Ansicht: nebeneinander, transparent überlagert, mit verschiebbarer Trennlinie oder als absolute RGB-Differenz. Oben links oder mittig ohne Skalierung ausrichten, oder B proportional in A einpassen. Scrollen zoomt beide; der Regler steuert B-Deckkraft oder Trennlinie. Transparenz und Ränder werden auf Weiß verglichen; Schwarz bedeutet gleiche RGB-Werte. Animationen verwenden nur das erste Bild. Ein Hintergrundauftrag decodiert, richtet aus und berechnet Differenzen; nur die neueste Auswahl wird angewendet. Deckkraft/Trennlinie verwenden vorhandene Pixmaps. Grenzen: 64 MiB je Datei, 8.192 Pixel je Seite und 16.777.216 Pixel je Bild/ausgerichteter Fläche. Fehler erhalten das vorige Paar; Schließen leert Bilder und ignoriert späte Ergebnisse.
+Diashow
+=======
 
-Wird der Bildvergleich während der Dateiauswahl geschlossen, wird die Auswahl verworfen. Beim erneuten Öffnen über die Bildseite entsteht ein neues Vergleichsfenster. Wird nur die Dateiauswahl abgebrochen, bleiben die aktuellen Bilder erhalten. Ein neues Bildpaar ersetzt sie erst nach erfolgreicher Dekodierung.
+Schalten Sie *Bilder eines Ordners nacheinander zeigen* ein, wählen Sie den Ordner und klicken Sie auf *Bild anzeigen*. Sie können
+einstellen, wie viele Sekunden jedes Bild bleibt, die Reihenfolge mischen und Unterordner einschließen.
+
+Referenztafel
+=============
+
+*Referenztafel öffnen …* breitet mehrere Bilder auf einer großen Fläche aus.
+
+* Ein Bild ziehen verschiebt es, den Hintergrund ziehen verschiebt die Ansicht, das Mausrad zoomt.
+* ``Delete`` entfernt das gewählte Bild, ``Escape`` schließt die Tafel.
+
+Bilder vergleichen
+==================
+
+Öffnet zwei Bilder in einer Ansicht, die beide gemeinsam zoomt und verschiebt. Zeigen Sie sie nebeneinander,
+durchscheinend übereinander, mit einer verschiebbaren Trennlinie oder als Unterschied: Schwarz heißt gleich.
+Verschieden große Bilder lassen sich oben links oder in der Mitte ausrichten oder aneinander anpassen.
+
+Jede Datei darf bis zu 64 MB groß sein und 8192 Pixel je Seite haben. Von einer Animation wird das erste Bild verglichen.

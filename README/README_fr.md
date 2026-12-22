@@ -123,7 +123,7 @@ Une fois toutes les récompenses du tutoriel récupérées ou les objectifs igno
 Superpositions média. Chacune choisit son moniteur (ou s'étend sur tous), retient
 l'endroit où vous l'avez glissée, et possède sa propre opacité.
 
-Par défaut, une superposition s’ouvre sur l’écran de FrontEngine, sans question. Un fichier choisi s’affiche aussitôt, tout comme un fichier déposé sur la page, et *Démarrer* sans fichier ouvre le sélecteur ; un champ de texte ou d’adresse vide est signalé sur place plutôt que par une boîte d’avertissement, et Entrée dedans démarre.
+Un fichier choisi s'affiche aussitôt, tout comme un fichier déposé sur la page. La page montre une petite image du fichier, et ses curseurs modifient ce qui est déjà à l'écran pendant que vous les déplacez. *Afficher sur* choisit l'écran : celui-ci, un autre, une copie sur chacun, ou une seule image sur tous. *Fermer*, à côté du bouton de démarrage, retire ce que cette page a affiché.
 
 - **Vidéo** — avec volume, vitesse de lecture et lecture en boucle.
 - **Image** — une seule image, un dossier en diaporama, ou un **tableau de
@@ -137,7 +137,7 @@ Par défaut, une superposition s’ouvre sur l’écran de FrontEngine, sans que
   une chaîne fixe, soit une **source dynamique** : horloge, date, compte à rebours, chronomètre, charge
   système, ou la météo. Les sources dynamiques prennent un gabarit `{field}`, et la page
   liste les champs offerts par chacune.
-- **Son** — lecture de musique et effets WAV à faible latence.
+- **Musique** — musique ou sons d'ambiance qui se répètent jusqu'à ce que vous les arrêtiez ; plusieurs peuvent jouer ensemble.
 - **Scène** — combinez plusieurs des éléments ci-dessus en une seule composition décrite par un
   document JSON que vous pouvez enregistrer et partager.
 - **Particule** — un effet de particules OpenGL.

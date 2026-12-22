@@ -138,10 +138,10 @@ def test_ui_settings_restore_file_field_interval_and_preview(tmp_path, *, lifeti
     page = TextSettingUI(lifetime=lifetime_factory())
     page.set_state({"text_source": "local_file", "text_file": str(path),
                     "text_file_field": "/count", "text_file_interval": 2})
-    wait_until(lambda: page._file_preview.result.status == "ready")
+    wait_until(lambda: page.file_source._preview.result.status == "ready")
     assert page.get_state()["text_file_field"] == "/count"
     assert page.get_state()["text_file_interval"] == 2
-    assert "/count" in [page.file_field_combo.itemText(index) for index in range(page.file_field_combo.count())]
-    source = page._file_preview
+    assert "/count" in [page.file_source.field_combo.itemText(index) for index in range(page.file_source.field_combo.count())]
+    source = page.file_source._preview
     page.close()
     assert source.closed

@@ -120,7 +120,7 @@ image_page.choose_image = lambda *a, **k: str(fixtures / 'picture.png')
 particle_page.choose_image = image_page.choose_image
 gif_page.choose_gif = lambda *a, **k: str(gif_path) if gif_path else ''
 video_page.choose_video = lambda *a, **k: str(VIDEO)
-sound_page.choose_wav_sound = lambda *a, **k: str(fixtures / 'quiet.wav')
+sound_page.choose_player_sound = lambda *a, **k: str(fixtures / 'quiet.wav')
 
 try:
     window = FrontEngineMainUI(main_app=app, debug=False, show_system_tray_ray=False)
@@ -294,21 +294,21 @@ def first_monitor(page):
 
 ACTIONS = [
     ('pet home: create (furnishes and works by itself)', pet_home_setup, 0),
-    ('image: choose then start', lambda: (W.image_setting_ui.choose_and_copy_file_to_cwd_image_dir_then_play(),
-                                          first_monitor(W.image_setting_ui), W.image_setting_ui.start_play_image()), 1),
-    ('gif: choose then start', lambda: (W.gif_setting_ui.choose_and_copy_file_to_cwd_gif_dir_then_play(),
-                                        first_monitor(W.gif_setting_ui), W.gif_setting_ui.start_play_gif()), 1),
+    ('image: choose then start', lambda: (W.image_setting_ui.choose_file(),
+                                          first_monitor(W.image_setting_ui), W.image_setting_ui.start()), 1),
+    ('gif: choose then start', lambda: (W.gif_setting_ui.choose_file(),
+                                        first_monitor(W.gif_setting_ui), W.gif_setting_ui.start()), 1),
     ('video (muted): choose then start', lambda: (W.video_setting_ui.volume_slider.setValue(0),
-                                                  W.video_setting_ui.choose_and_copy_file_to_cwd_video_dir_then_play(),
-                                                  first_monitor(W.video_setting_ui), W.video_setting_ui.start_play_video()), 1),
+                                                  W.video_setting_ui.choose_file(),
+                                                  first_monitor(W.video_setting_ui), W.video_setting_ui.start()), 1),
     ('web: open local page', lambda: (W.web_setting_ui.web_url_input.setText((fixtures / 'page.html').as_uri()),
-                                      first_monitor(W.web_setting_ui), W.web_setting_ui.start_open_web_with_url()), 1),
+                                      first_monitor(W.web_setting_ui), W.web_setting_ui.start()), 1),
     ('text: draw on screen', lambda: (W.text_setting_ui.line_edit.setText('FrontEngine GUI check'),
-                                      first_monitor(W.text_setting_ui), W.text_setting_ui.start_draw_text_on_screen()), 1),
+                                      first_monitor(W.text_setting_ui), W.text_setting_ui.start()), 1),
     ('sound (muted): play wav', lambda: (W.sound_player_setting_ui.volume_slider.setValue(0),
-                                         W.sound_player_setting_ui.choose_and_copy_wav_file_to_cwd_sound_dir_then_play()), 0),
-    ('particle: choose then start', lambda: (W.particle_setting_ui.choose_and_copy_file_to_cwd_image_dir_then_play(),
-                                             first_monitor(W.particle_setting_ui), W.particle_setting_ui.start_play_particle()), 1),
+                                         W.sound_player_setting_ui.choose_file()), 0),
+    ('particle: choose then start', lambda: (W.particle_setting_ui.choose_file(),
+                                             first_monitor(W.particle_setting_ui), W.particle_setting_ui.start()), 1),
     ('pet: built-in character', pet_builtin, 1),
     ('pet: is moving', pet_moved, 0),
     ('pet home: time passes and the resident works', pet_home_running, 0),
