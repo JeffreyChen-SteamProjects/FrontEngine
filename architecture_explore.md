@@ -233,7 +233,8 @@ FrontEngine 是一個 PySide6 桌面**覆蓋層（overlay）框架**：把影片
 
 | 檔案 | 行數 | 功用 |
 | --- | ---: | --- |
-| `menu/preset_menu.py` | 454 | 預設集：儲存／載入／刪除／匯出／匯入、單檔與**封包（含媒體的 zip）**、啟動預設集、上次工作階段還原、Steam 創意工坊內容匯入。 |
+| `menu/preset_menu.py` | 490 | 預設集：儲存／載入／刪除／匯出／匯入、單檔與**封包（含媒體的 zip）**、啟動預設集、上次工作階段還原、Steam 創意工坊內容匯入。每個有 `get_state`／`set_state` 的頁面都要列在 `_PRESET_PAGES`。 |
+| `menu/preset_screen.py` | 105 | 預設集記住的畫面：`FEATURES` 列出每個能留在畫面上的功能怎麼判斷、開始與停止；存進預設集的 `on_screen` 區段。載入時還原，上次工作階段與版本預覽只還原設定。新增會留在畫面上的功能時要加一列。 |
 | `menu/settings_menu.py` | 88 | 設定選單：語言、主題、「所有設定…」，其餘依 `settings_entries` 的分組各成一個子選單。只負責排版，內容都來自 `settings_entries`。 |
 | `menu/settings_entries.py` | 271 | **所有設定的清單**：`SettingsEntry`（名稱鍵、說明、開關／對話框／下拉、目前狀態、這台電腦能不能用）與六個 `SettingsGroup`。選單、設定頁與指令搜尋（`setting.<name>`）都由它產生；`add_action` 建立唯一的 QAction，掛在 `ui.<name>_action` 與 `ui.settings_actions`。 |
 | `menu/settings_actions.py` | 293 | 各項設定按下去做的事：開對話框、開機自啟、外掛載入與撤銷、匯出入設定、繪製後端、主題與日夜排程。 |
