@@ -21,6 +21,7 @@ from PySide6.QtGui import (
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QToolButton, QToolTip
 
 from frontengine.show.pet_game.captions import card_text, dispatch_text, item_label, place_label, result_text
+from frontengine.show.pet_game.decor_art import pattern_color
 from frontengine.show.pet_game.home_outing import OutingPet, windows_platforms
 from frontengine.show.pet_game.home_service import HomeService
 from frontengine.show.pet_game.home_view import HomeView, at_home, seen
@@ -436,8 +437,9 @@ class HomeStrip(HomeView):
         if not self.arranging:
             return
         painter.fillRect(self.rect(), QColor(40, 120, 200, 40))
-        painter.fillRect(QRectF(0, self._floor_y() - 4, self.width(), 4),
-                         floor_color(self.world.zones[self.zone].theme))
+        flooring = self._pattern("floor")
+        painter.fillRect(QRectF(0, self._floor_y() - 4, self.width(), 4), pattern_color(flooring)
+                         if flooring is not None else floor_color(self.world.zones[self.zone].theme))
         painter.setPen(QPen(QColor(40, 120, 200, 200), 1, Qt.PenStyle.DashLine))
         painter.drawRect(self.rect().adjusted(0, 0, -1, -1))
         zone, width = self.world.zones[self.zone], self.cell_width()

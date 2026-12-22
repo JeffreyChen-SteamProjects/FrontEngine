@@ -28,6 +28,7 @@ from frontengine.utils.pet_game.resident import Resident, resident_from_profile
 from frontengine.utils.pet_game.rng import GameRandom
 from frontengine.utils.pet_game.schedule import TEMPLATES, initial_time
 from frontengine.utils.pet_game import merchant, trips
+from frontengine.utils.pet_game.decor import SURFACES
 from frontengine.utils.pet_game.visitors import Visit
 
 FORMAT = "frontengine.pet-home"
@@ -455,6 +456,16 @@ class World:
             return "unknown"
         self.zones[zone].theme = theme
         self.emit("theme_set", zone=zone, theme=theme)
+        return "accepted"
+
+    def set_pattern(self, zone: str, surface: str, pattern: str | None) -> str:
+        """Wallpaper (``wall``) or flooring (``floor``) for one zone; ``None`` shows the theme's own again."""
+        found = self.catalog.patterns.get(pattern)
+        if zone not in self.zones or surface not in SURFACES or (
+                pattern is not None and (found is None or found.surface != surface)):
+            return "unknown"
+        setattr(self.zones[zone], surface, pattern)
+        self.emit("pattern_set", zone=zone, surface=surface, pattern=pattern)
         return "accepted"
 
     def comfort(self, zone: str) -> int:

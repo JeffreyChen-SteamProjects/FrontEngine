@@ -129,14 +129,15 @@ except BaseException:
     (OUTPUT / 'result.json').write_text(json.dumps({'startup_failed': traceback.format_exc(), 'events': events},
                                                    indent=1, ensure_ascii=False), encoding='utf-8')
     raise
-window.show()
+window.startup_setting()          # as a real start does: the stylesheet, the quality tier, the window size
 results = []
 
 
 def overlays():
-    # Pet speech bubbles are their own short-lived windows; counting them made unrelated steps flaky.
+    # Speech bubbles and home pets out for a walk are windows that come and go by themselves;
+    # counting them made unrelated steps flaky.
     return [w for w in app.topLevelWidgets()
-            if w.isVisible() and w is not window and type(w).__name__ != 'SpeechBubble']
+            if w.isVisible() and w is not window and type(w).__name__ not in ('SpeechBubble', 'OutingPet')]
 
 
 def screenshot(name):
@@ -286,6 +287,53 @@ def pet_home_running():
             'progress_ms': task and task.progress_ms, 'status': page.status.text()}
 
 
+def pet_home_company():
+    """A neighbour and the travelling merchant at once, in a papered room, on the page and on the strip."""
+    from frontengine.utils.pet_game import merchant, simulation, visitors
+    from frontengine.utils.pet_game.schedule import HOUR_MS, game_day, game_hour
+    page = W.pet_home_ui
+    world = page.service.world
+
+    def both() -> bool:
+        call = visitors.expected(world.home, game_day(world.time_ms))
+        return call is not None and merchant.here(world) and game_hour(world.time_ms) == call.hour
+    while not both():
+        world.time_ms += HOUR_MS
+    for surface, pattern in (('wall', 'blue_checks'), ('floor', 'oak_planks')):
+        combo = page.layout_panel.patterns[surface]
+        combo.setCurrentIndex(combo.findData(pattern))
+        combo.activated.emit(combo.currentIndex())
+    page.service.run(lambda home: simulation.advance(home, 2 * visitors.CHECK_MS))
+    assert world.guest is not None, 'the neighbour did not come in'
+    page.tabs.select('pet_home_shop_section')
+    page.refresh()
+    wait_until(lambda: page.art.renderer(world.guest.identifier) is not None, 'the guest was never drawn')
+    screenshot('pet-home-company')
+    strip = page.strip_list[0]
+    strip.update_mask()
+    assert strip.mask().contains(strip.cart_rect().center().toPoint()), 'the cart takes no clicks'
+    strip.grab().save(str(OUTPUT / 'pet-home-strip-company.png'))
+    return {'guest': world.guest.name, 'on_the_cart': merchant.stock(world), 'decor': world.zones[page.zone].decor()}
+
+
+def pet_home_trip():
+    """Send the resident to the park with a dish, call it home, and get the dish back."""
+    from frontengine.utils.pet_game import trips
+    page = W.pet_home_ui
+    world = page.service.world
+    resident = next(iter(world.residents.values()))
+    world.ledger.apply('acceptance-soup', 'acceptance', 0, {'soup': 1})
+    resident.needs.update(energy=90, fullness=90)
+    sent = page.service.send_on_trip(resident.identifier, 'park')
+    assert sent == 'accepted', sent
+    page.refresh()
+    strip = page.strip_list[0]
+    strip.update_mask()
+    screenshot('pet-home-trip')
+    assert page.service.run(lambda home: trips.recall(home, resident.identifier)) == 'accepted'
+    return {'home_again': resident.trip is None, 'soup': world.ledger.count('soup')}
+
+
 def first_monitor(page):
     combo = page.target_monitor_combobox
     combo.setCurrentIndex(combo.findData(0))
@@ -313,6 +361,8 @@ ACTIONS = [
     ('pet: is moving', pet_moved, 0),
     ('pet home: time passes and the resident works', pet_home_running, 0),
     ('pet home: the resident wears the built-in character', pet_home_dressed, 0),
+    ('pet home: a trip and back', pet_home_trip, 0),
+    ('pet home: a neighbour, the merchant and new wallpaper', pet_home_company, 0),
     ('wallpaper: choose folder and show', lambda: (W.wallpaper_setting_ui.choose_folder(),
                                                    W.wallpaper_setting_ui.toggle_wallpaper()), 1),
     ('widgets: spectrum', lambda: W.widgets_setting_ui.toggle_spectrum(), 1),

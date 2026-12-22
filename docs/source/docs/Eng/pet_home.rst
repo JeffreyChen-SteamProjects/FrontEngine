@@ -39,7 +39,8 @@ The home stays in view at the top while you use them. The small buttons under it
 * **Work**: what each pet is making. Writing needs a desk, gardening a planter, crafting a workbench, cooking a stove. Pets get better with practice,
   help each other, and wait when materials are missing.
 * **Furniture**: press *Arrange* and drag. A red outline says why something does not fit. ``Ctrl+Z`` undoes. You can also
-  name areas, use a ready-made layout, choose a theme, or give a second screen its own part of the home.
+  name areas, use a ready-made layout, or give a second screen its own part of the home. *Theme*,
+  *Wallpaper* and *Floor* set the look of each part; the wallpaper shows on this page, not on your desktop.
 * **Shop**: furniture and materials. Some furniture opens when the home reaches a higher level.
 * **Backpack**: what you own. Sell what the pets made here.
 * **Goals**: first steps, three commissions a day, and wishes. Double-click a commission to send a pet to make what is missing.

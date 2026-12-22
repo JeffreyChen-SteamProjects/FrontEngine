@@ -91,7 +91,7 @@ Procurando algo? Pressione `Ctrl+K` e digite o que quer fazer.
   pelas bordas da tela e senta nas suas janelas. Dê comida, faça carinho, jogue uma bola e vista-o com as 43 peças do
   guarda-roupa. Ele se lembra de você e se apega com o tempo.
 - **[Casa dos bichinhos](https://frontengine.readthedocs.io/en/latest/docs/Eng/pet_home.html)**: uma casinha onde eles vivem por conta própria. Dormem, comem, cozinham, brincam, fazem
-  amigos e trabalham para ganhar moedas. Você mobília os cômodos, atende encomendas, manda-os viajar, recebe
+  amigos e trabalham para ganhar moedas. Você mobília os cômodos, escolhe o papel de parede, atende encomendas, manda-os viajar, recebe
   visitas e vê as estações passarem. A casa também
   pode ficar na parte de baixo da área de trabalho.
 

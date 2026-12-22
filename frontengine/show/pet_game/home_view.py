@@ -13,6 +13,7 @@ from PySide6.QtCore import QEvent, QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QMouseEvent, QPainter, QPaintEvent, QPen
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
+from frontengine.show.pet_game.decor_art import FLOOR_UNIT, paint_pattern, paint_wall, pattern_color
 from frontengine.show.pet_game.furniture_art import SURFACES, aspect, item_picture, picture
 from frontengine.show.pet_game.themes import floor_color, paint_sky, sky_color
 from frontengine.utils.multi_language.retranslate import translate
@@ -30,6 +31,7 @@ FLOOR_HEIGHT = 16
 CART_ART = "merchant_cart"
 MIN_CELL = 20.0          # below this, furniture labels stop being readable
 MAX_CELL = 40.0
+EDGE = 2                          # pixels of the view the cells leave free
 # A character stands four cells tall: 128 px on the desktop strip at 100 %, the size a desktop
 # pet starts at. Furniture keeps its size, so pets read larger than the pieces they use.
 SPRITE_CELLS = 4.0
@@ -174,7 +176,12 @@ class HomeView(QWidget):
         if self.world is None or self.zone not in self.world.zones:
             return MIN_CELL
         cells = self.world.zones[self.zone].width_cells
-        return max(MIN_CELL * self.zoom, min(MAX_CELL * self.zoom, (self.width() - 2) / cells))
+        return max(MIN_CELL * self.zoom, min(MAX_CELL * self.zoom, (self.width() - EDGE) / cells))
+
+    def _ground(self, top: float, bottom: float) -> QRectF:
+        """The zone from its first cell to its last, and over the pixels left at the edge of the view."""
+        cells = self.world.zones[self.zone].width_cells
+        return QRectF(self.cell_x(0), top, self.cell_width() * cells + EDGE, bottom - top)
 
     def _floor_y(self) -> float:
         return self.height() - FLOOR_HEIGHT - 4
@@ -211,13 +218,24 @@ class HomeView(QWidget):
         zone = self.world.zones[self.zone]
         paint_sky(painter, QRectF(self.rect()), zone.theme, self.world.home, self.world.time_ms,
                   not self.reduced_motion)
+        wall = self._pattern("wall")
+        if wall is not None:
+            paint_wall(painter, self._ground(0, self._floor_y()), wall, self.cell_width(), self.world.time_ms)
         self._paint_floor(painter)
+
+    def _pattern(self, surface: str):
+        """The zone's wallpaper or flooring; None for the theme's own, also while its pack is missing."""
+        return self.world.catalog.patterns.get(getattr(self.world.zones[self.zone], surface))
 
     def _paint_floor(self, painter: QPainter) -> None:
         zone = self.world.zones[self.zone]
         width = self.cell_width()
-        floor = QRectF(self.cell_x(0), self._floor_y(), width * zone.width_cells, FLOOR_HEIGHT)
-        painter.fillRect(floor, floor_color(zone.theme))
+        floor = self._ground(self._floor_y(), self._floor_y() + FLOOR_HEIGHT)
+        flooring = self._pattern("floor")
+        if flooring is None:
+            painter.fillRect(floor, floor_color(zone.theme))
+        else:                                             # down to the edge: no sky below a laid floor
+            paint_pattern(painter, floor.adjusted(0, 0, 0, self.height() - floor.bottom()), flooring, FLOOR_UNIT)
         self._paint_areas(painter, floor)
         for cell in zone.restricted:
             painter.fillRect(QRectF(self.cell_x(cell), floor.top(), width, FLOOR_HEIGHT),
@@ -487,7 +505,7 @@ class HomeView(QWidget):
         box = self.caption_rect(resident)
         caption = painter.fontMetrics().elidedText(caption, Qt.TextElideMode.ElideRight,
                                                    max(0, int(box.width()) - 10))
-        if self.caption_backdrop:
+        if self.caption_backdrop or self._pattern("wall") is not None:      # readable on any wallpaper
             painter.setPen(Qt.PenStyle.NoPen)
             painter.setBrush(QColor(0, 0, 0, 150))
             plate = painter.fontMetrics().horizontalAdvance(caption) + 10
@@ -502,7 +520,9 @@ class HomeView(QWidget):
         bright by day in the dark theme too, where the palette's own text is white."""
         if self.world is None or self.zone not in self.world.zones:
             return self.palette().text().color()
-        sky = sky_color(self.world.zones[self.zone].theme, self.world.time_ms, False)
+        wall = self._pattern("wall")
+        sky = sky_color(self.world.zones[self.zone].theme, self.world.time_ms, False) if wall is None \
+            else pattern_color(wall)
         light = sum(weight * (channel / 255) ** 2.2 for weight, channel in zip(
             (.2126, .7152, .0722), (sky.red(), sky.green(), sky.blue())))
         return QColor(14, 14, 14) if light > .19 else QColor(255, 255, 255)     # the higher contrast of the two

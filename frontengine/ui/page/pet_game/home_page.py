@@ -123,7 +123,9 @@ def packs_text(store) -> str:
     lines = [translate("pet_home_pack_line", "{name} - {count} pieces · {source} · {license}").format(
         name=pack.name, count=len(pack.furniture), source=pack.source, license=pack.license)
         + (" · " + translate("pet_home_pack_themes", "{count} themes").format(count=len(pack.themes))
-           if pack.themes else "") for pack in packs]
+           if pack.themes else "")
+        + (" · " + translate("pet_home_pack_patterns", "{count} wallpapers and floors").format(
+            count=len(pack.patterns)) if pack.patterns else "") for pack in packs]
     lines += [translate("pet_home_pack_refused", "{name} was not loaded: {reason}").format(name=name, reason=reason)
               for name, reason in sorted(errors.items())]
     return "\n".join(lines) or translate("pet_home_no_packs",

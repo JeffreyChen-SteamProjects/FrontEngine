@@ -41,7 +41,8 @@ Registerkarte.
 * **Arbeit**: was jedes Tier gerade macht. Schreiben braucht einen Schreibtisch, Gärtnern einen Pflanzkasten, Basteln eine Werkbank, Kochen einen Herd. Mit
   Übung werden sie besser, sie helfen einander und warten, wenn Material fehlt.
 * **Möbel**: *Einrichten* drücken und ziehen. Ein roter Rahmen sagt, warum etwas nicht passt. ``Strg+Z`` macht rückgängig. Sie
-  können auch Bereiche benennen, eine fertige Einrichtung nehmen, ein Thema wählen oder einem zweiten Bildschirm einen Teil geben.
+  können auch Bereiche benennen, eine fertige Einrichtung nehmen, oder einem zweiten Bildschirm einen Teil geben. *Thema*, *Tapete* und
+  *Boden* bestimmen das Aussehen jedes Teils; die Tapete sehen Sie auf dieser Seite, nicht auf dem Desktop.
 * **Laden**: Möbel und Material. Manche Möbel gibt es erst ab einer höheren Stufe.
 * **Rucksack**: was Ihnen gehört. Verkaufen Sie hier, was die Tiere gemacht haben.
 * **Ziele**: erste Schritte, drei Aufträge am Tag und Wünsche. Ein Doppelklick auf einen Auftrag schickt ein Tier los, das Fehlende zu

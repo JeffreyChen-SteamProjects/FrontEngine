@@ -40,7 +40,8 @@ La casa resta sempre visibile in alto. I piccoli pulsanti sotto mostrano che cos
 * **Lavoro**: che cosa sta facendo ognuno. Per scrivere serve una scrivania, per il giardino una fioriera, per l'artigianato un banco da
   lavoro, per cucinare una cucina a gas. Con la pratica migliorano, si aiutano, e aspettano se mancano i materiali.
 * **Mobili**: premete *Sistema* e trascinate. Un bordo rosso dice perché qualcosa non ci sta. ``Ctrl+Z`` annulla. Potete anche dare un
-  nome alle zone, usare una disposizione pronta, scegliere un tema o dare una parte della casa a un secondo schermo.
+  nome alle zone, usare una disposizione pronta, o dare una parte della casa a un secondo schermo. *Tema*,
+  *Carta da parati* e *Pavimento* danno l'aspetto a ogni parte; la carta da parati si vede in questa pagina, non sul desktop.
 * **Negozio**: mobili e materiali. Alcuni mobili si aprono quando la casa sale di livello.
 * **Zaino**: ciò che possedete. Vendete qui quello che gli animali hanno fatto.
 * **Obiettivi**: primi passi, tre commissioni al giorno e desideri. Fate doppio clic su una commissione per mandare un animale a fare ciò che manca.

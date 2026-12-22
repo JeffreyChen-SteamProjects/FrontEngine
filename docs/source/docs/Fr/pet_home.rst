@@ -40,7 +40,8 @@ La maison reste visible en haut. Les petits boutons dessous indiquent ce qui vou
 * **Travail** : ce que chacun fabrique. Écrire demande un bureau, jardiner une jardinière, bricoler un établi, cuisiner une cuisinière. Ils progressent avec la
   pratique, s'entraident, et attendent s'il manque des matériaux.
 * **Meubles** : cliquez sur *Aménager* et faites glisser. Un cadre rouge dit pourquoi un meuble ne tient pas. ``Ctrl+Z`` annule. Vous
-  pouvez aussi nommer des zones, prendre un agencement tout fait, choisir un thème, ou donner une partie de la maison à un second écran.
+  pouvez aussi nommer des zones, prendre un agencement tout fait, ou donner une partie de la maison à un second écran.
+  *Thème*, *Papier peint* et *Sol* règlent l'aspect de chaque partie ; le papier peint se voit sur cette page, pas sur le bureau.
 * **Boutique** : meubles et matériaux. Certains meubles s'ouvrent quand la maison monte de niveau.
 * **Sac à dos** : ce que vous possédez. Vendez-y ce que les animaux ont fait.
 * **Objectifs** : premiers pas, trois commandes par jour, et des vœux. Double-cliquez sur une commande pour envoyer un animal faire ce qui

@@ -20,6 +20,7 @@ from PySide6.QtGui import QGuiApplication, QIcon
 from frontengine.show.pet_game.captions import (
     activity_text, favourite_text, friends_text, item_label, traits_text, wish_text,
 )
+from frontengine.show.pet_game.decor_art import SWATCH, swatch
 from frontengine.utils.pet_game.arrangement import (
     PRESETS, LayoutHistory, apply_layout, decode_layout, encode_layout, plan,
 )
@@ -271,6 +272,13 @@ class LayoutPanel:
         self.theme = QComboBox()
         self.theme.activated.connect(self._theme_chosen)
         section.add_row("pet_home_theme", self.theme, "Theme")
+        self.patterns: dict[str, QComboBox] = {}
+        for surface, key, fallback in (("wall", "pet_home_wallpaper", "Wallpaper"),
+                                       ("floor", "pet_home_flooring", "Floor")):
+            combo = self.patterns[surface] = QComboBox()
+            combo.setIconSize(QSize(*SWATCH))
+            combo.activated.connect(lambda _index, name=surface: self._pattern_chosen(name))
+            section.add_row(key, combo, fallback)
         self._build_layouts()
         self._build_zones()
 
@@ -323,13 +331,7 @@ class LayoutPanel:
                     label = translate("pet_home_stack", "{name} × {count}").format(name=label, count=count)
                 things.append((definition, thing_icon(FURNITURE_PREFIX + definition, theme), label))
         self.storage.set_things(things)
-        if world is not None:
-            self.theme.clear()
-            for name in THEMES:
-                self.theme.addItem(translate("pet_game_theme_" + name, name), name)
-            for name, definition in sorted(world.catalog.themes.items()):     # from content packs
-                self.theme.addItem(definition.name, name)
-            self.theme.setCurrentIndex(self.theme.findData(theme))
+        self._refresh_looks(world, zone, theme)
         self.place_button.setEnabled(bool(things))
         self._refresh_presets(world)
         self._refresh_zones()
@@ -337,6 +339,26 @@ class LayoutPanel:
         self.redo_button.setEnabled(self.history.can_redo())
         self._refresh_selected()
         self.update_preview()
+
+    def _refresh_looks(self, world, zone: str | None, theme: str) -> None:
+        """Theme, wallpaper and floor; a content pack's come after the built-in ones."""
+        if world is None:
+            return
+        self.theme.clear()
+        for name in THEMES:
+            self.theme.addItem(translate("pet_game_theme_" + name, name), name)
+        for name, definition in sorted(world.catalog.themes.items()):
+            self.theme.addItem(definition.name, name)
+        self.theme.setCurrentIndex(self.theme.findData(theme))
+        for surface, combo in self.patterns.items():
+            combo.clear()
+            combo.addItem(translate("pet_home_pattern_none", "Same as the theme"), None)
+            for name, pattern in world.catalog.patterns.items():
+                if pattern.surface == surface:
+                    label = translate(pattern.label_key, pattern.fallback) if pattern.label_key else pattern.fallback
+                    combo.addItem(swatch(pattern), label, name)
+            chosen = getattr(world.zones[zone], surface) if zone else None
+            combo.setCurrentIndex(max(0, combo.findData(chosen)) if chosen is not None else 0)
 
     def _refresh_zones(self) -> None:
         self.area_tag.blockSignals(True)
@@ -434,6 +456,13 @@ class LayoutPanel:
         if theme and zone:
             self.page.report(self.page.service.run(lambda world: world.set_theme(zone, theme)))
             thing_pixmap.cache_clear()
+            self.page.refresh()
+
+    @owned_action
+    def _pattern_chosen(self, surface: str) -> None:
+        pattern, zone = self.patterns[surface].currentData(), self.page.zone
+        if zone:
+            self.page.report(self.page.service.run(lambda world: world.set_pattern(zone, surface, pattern)))
             self.page.refresh()
 
     # ----- whole-zone changes -----------------------------------------------------------------

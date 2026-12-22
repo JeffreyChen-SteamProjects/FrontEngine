@@ -45,9 +45,11 @@ class BlueprintVisit(QDialog):
 
 
 def missing_packs(world, missing: dict[str, int]) -> list[str]:
-    """Content packs the blueprint uses that are not installed here, from its pieces and themes."""
+    """Content packs the blueprint uses that are not installed here, from its pieces, themes and patterns."""
     names = [key for key in missing if key not in world.catalog.furniture]
     names += [zone.theme for zone in world.zones.values() if zone.theme not in world.catalog.themes]
+    names += [pattern for zone in world.zones.values() for pattern in zone.decor().values()
+              if pattern not in world.catalog.patterns]
     return sorted({name.split("__", 1)[0] for name in names if "__" in name})
 
 

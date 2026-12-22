@@ -7,6 +7,9 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from typing import Iterable
+
+from frontengine.utils.pet_game.decor import BUILTIN_PATTERNS, PatternDefinition, check_pattern
 
 CELL_PIXELS = 32          # one layout grid cell in logical pixels
 NEEDS = ("energy", "fullness", "mood", "comfort", "social", "hygiene")
@@ -209,8 +212,15 @@ class Catalog:
     """Immutable lookup of validated furniture and recipes with unique identities."""
 
     def __init__(self, furniture: list[FurnitureDefinition], recipes: list[Recipe],
-                 items: list[ItemDefinition] | None = None, themes: list[ThemeDefinition] | None = None) -> None:
+                 items: list[ItemDefinition] | None = None, themes: list[ThemeDefinition] | None = None,
+                 patterns: Iterable[PatternDefinition] = ()) -> None:
         self.themes: dict[str, ThemeDefinition] = {theme.identifier: theme for theme in themes or []}
+        self.patterns: dict[str, PatternDefinition] = {}
+        for pattern in patterns:
+            check_pattern(pattern)
+            if pattern.identifier in self.patterns:
+                raise ValueError("Duplicate pattern identity")
+            self.patterns[pattern.identifier] = pattern
         self.furniture: dict[str, FurnitureDefinition] = {}
         self.recipes: dict[str, Recipe] = {}
         self.items: dict[str, ItemDefinition] = {}
@@ -493,7 +503,7 @@ def _items() -> list[ItemDefinition]:
 
 def builtin_catalog() -> Catalog:
     """The playable built-in content; content packs extend this through the same checks."""
-    return Catalog(_furniture(), _recipes(), _items())
+    return Catalog(_furniture(), _recipes(), _items(), patterns=BUILTIN_PATTERNS)
 
 
 STARTER_KIT = {"furniture:bed_basic": 1, "furniture:table_basic": 1, "furniture:desk_basic": 1}

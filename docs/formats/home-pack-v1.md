@@ -1,6 +1,6 @@
 # Pet home pack, version 1
 
-A pack adds furniture and themes to the pet home. It is a folder with a description and pictures. FrontEngine reads it and
+A pack adds furniture, themes, wallpaper and floors to the pet home. It is a folder with a description and pictures. FrontEngine reads it and
 never runs anything in it.
 
 ```text
@@ -50,12 +50,22 @@ when FrontEngine starts. A pack with a mistake is refused as a whole, and the sa
       "day": [255, 226, 196],
       "night": [52, 44, 78]
     }
+  ],
+  "patterns": [
+    {
+      "id": "tartan",
+      "name": "Tartan",
+      "surface": "wall",
+      "style": "checks",
+      "color": [150, 52, 48],
+      "accent": [46, 92, 66]
+    }
   ]
 }
 ```
 
 Unknown fields are refused. `id` is the folder name: small letters, digits and `_`, up to 24 characters, starting with a
-letter. `furniture` may be an empty list when there are themes.
+letter. `furniture` may be an empty list when there are themes or patterns. `themes` and `patterns` may be left out.
 
 ### Furniture
 
@@ -80,6 +90,18 @@ Only `id`, `name`, `category`, `width` and `solid` are required.
 `base` is the built-in theme whose furniture pictures are used: `warm_home`, `green_studio` or `night_studio`. `floor`, `day`
 and `night` are colours as red, green and blue from 0 to 255.
 
+### Wallpaper and floors
+
+A pattern needs no picture: it is a style drawn in two colours. FrontEngine versions from before wallpaper existed refuse a pack
+that has `patterns`.
+
+| Field | Meaning |
+| --- | --- |
+| `id`, `name` | Like a piece of furniture. The home calls the pattern `<pack>__<id>` |
+| `surface` | `wall` or `floor` |
+| `style` | `plain`, `stripes`, `dots`, `checks`, `panels`, `stars`, `bricks`, `planks` or `mats`. Any style fits either surface |
+| `color`, `accent` | The ground colour and the colour drawn on it, as red, green and blue from 0 to 255 |
+
 ## Pictures
 
 - PNG, up to 2 MB each. The built-in ones are 96 pixels wide per cell, and the lower edge is the floor.
@@ -88,5 +110,5 @@ and `night` are colours as red, green and blue from 0 to 255.
 
 ## Limits
 
-64 pieces, 8 themes, 400 files, 64 KB for `pack.json`, 32 packs in all. Links, and files that could run (`.py`, `.exe`, `.js`,
+64 pieces, 8 themes, 16 patterns, 400 files, 64 KB for `pack.json`, 32 packs in all. Links, and files that could run (`.py`, `.exe`, `.js`,
 `.html` and others), are refused.
