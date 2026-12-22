@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Callable
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QFileDialog, QInputDialog, QMessageBox
 
-from frontengine.user_setting.preset_repository import PresetRepository
+from frontengine.user_setting.preset_repository import LAST_SESSION_PRESET, PresetRepository
 from frontengine.utils.imervue.puppet_asset import MAX_ARCHIVE_BYTES, MAX_ARCHIVE_MEMBERS, ArchiveBudgetError
 from frontengine.utils.workshop.workshop_content import (
     KIND_PRESET, find_workshop_dir, preset_files, scan_workshop_items,
@@ -173,6 +173,11 @@ def _save_action(ui: "FrontEngineMainUI") -> Callable[[], None]:
     return handler
 
 
+def save_preset(ui: "FrontEngineMainUI") -> None:
+    """Ask for a name and save every page's settings under it."""
+    _save_action(ui)()
+
+
 def _load_action(ui: "FrontEngineMainUI") -> Callable[[], None]:
     def handler() -> None:
         front_engine_logger.info("[PresetMenu] load")
@@ -295,9 +300,6 @@ def apply_named_preset(ui: "FrontEngineMainUI", name: str) -> bool:
         return False
     _apply_state(ui, data)
     return True
-
-
-LAST_SESSION_PRESET = "__last_session__"
 
 
 def save_last_session(ui: "FrontEngineMainUI") -> bool:

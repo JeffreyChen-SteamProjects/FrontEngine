@@ -1189,6 +1189,13 @@ class PetHomePage(SettingPage):
                               "Pause" if self.service.running else "Start")
         self.status.setText(self._status_text(world, protected))
 
+    def summary(self) -> tuple[bool, str, tuple[str, ...]]:
+        """Whether there is a home, how it is going, and what waits in it - for the Start page."""
+        world = self.service.world
+        protected = self.load_result.status in ("corrupt", "newer") and world is None
+        return (world is not None, self._status_text(world, protected),
+                tuple(text for text, _tab in pending(world, self.inbox.unread)))
+
     def _status_text(self, world, protected: bool) -> str:
         if protected:
             key = "pet_home_newer" if self.load_result.status == "newer" else "pet_home_corrupt"

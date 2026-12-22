@@ -102,6 +102,10 @@ The sidebar groups the pages by what they are for, and the sections under
 
 Every page has an icon in the sidebar, and the search box at its top (Ctrl+K) opens Commands. The menu bar has four menus: Features, Presets, Settings (the interface language is the first entry) and Help (with the online documentation). On a wide window the setting pages keep their cards in one centred column; the pet home and the scene editor use the full width.
 
+**Start**, the page at the top of the sidebar, is the quickest way in: drop a picture, video, GIF, sound or `.puppet` file anywhere on it, or press *Choose a file...*, and it goes on the screen with the settings of its own page. Eight buttons lead to the page for writing on the screen, showing a web page, composing a scene, changing the wallpaper, notes and meters, resting your eyes, concentrating and presenting. Below them are what is on screen now, the last files you showed (one click shows a file again), your presets, and what is waiting in the pet home.
+
+**Settings** is also a page, just below the Control Center: every option of the application on one page, grouped into Appearance, Startup, Automation, Hotkeys and remote, Privacy and data, and Advanced, each with a line saying what it does and whether it is on. The Settings menu holds the same entries in submenus, and Commands finds each by name, so a path such as *Settings → Rules* in this document means that entry in either place.
+
 **Features**, the first menu, holds every tool grouped by purpose (media, scenes and wallpaper, widgets, focus and eye care, presenting, capture, pets, automation, content and Workshop, overlay control, settings and help), plus *Search features* (Ctrl+K), *Pinned* and *Recent*. Entries open the same pages and run the same commands as before, so hotkeys, presets, rules, the phone remote and MIDI keep working; the Presets, Settings, Language and Help menus appear inside it as they are. Sidebar groups fold with a click on their heading and stay folded. The tray menu gains *Open Pet home*.
 
 The window folds. The button at the top of the sidebar, or Ctrl+B, folds the sidebar to a rail of icons; a narrow window folds it by itself and opens it again when it widens. Every section folds from its heading, and pages with several sections have a Fold all / Open all button; both choices are remembered. On a short window the page header gives up its subtitle. The right end of the menu bar says how many overlays are on screen and hides, shows or closes them all; on macOS, which shows the menus itself, this sits under the page. The sidebar rows share the window's height, so every page is in sight without scrolling except in a very short window, and FrontEngine reopens on the page you left it on. The picture behind the window is your desktop wallpaper, read on this computer and blurred; *Settings → Theme → Background from the desktop wallpaper* turns that off.
@@ -124,7 +128,7 @@ Loaded plugin pages also appear in command search. Opening a result returns to t
 
 ### Pet home
 
-**Pet home** — the first page. Your saved pets move into a small home, live there on their own and work for home coins.
+**Pet home** — the page the window opens on the first time. Your saved pets move into a small home, live there on their own and work for home coins.
 
 #### Creating, arranging and running the home
 

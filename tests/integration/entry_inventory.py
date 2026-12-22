@@ -72,8 +72,8 @@ def page_rows():
             continue
         page_id = item.data(ROLE_PAGE_ID)
         widget = ui.page_stack.widget(sidebar.page_index(page_id))
-        if page_id == "tab_pet_home_text":
-            new, ok = "First page", ui.sidebar.select_page_id(page_id)
+        if page_id in ("tab_start_text", "tab_pet_home_text"):        # above the groups, not in Features
+            new, ok = "Top of the sidebar", ui.sidebar.select_page_id(page_id)
         else:
             new = f"Features › {CATEGORY_OF.get(('page', page_id), 'Extensions')} › {item.text()}"
             ok = run_entry(ui, Entry("page", page_id)) and ui.page_stack.currentWidget() is widget

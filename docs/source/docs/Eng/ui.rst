@@ -23,6 +23,8 @@ Your first overlay
 2. Choose the file or type the address.
 3. Press the start button at the bottom of that page.
 
+Or go the short way: drop the file on the :doc:`start` page.
+
 It appears above everything else and stays there until you close it. Nothing
 else you do puts it away by accident.
 
@@ -100,6 +102,7 @@ The pages
 
 Putting something on screen
 
+* :doc:`start` - drop a file, or pick what you want to do.
 * :doc:`video`, :doc:`image`, :doc:`web`, :doc:`gif_and_webp`, :doc:`sound`,
   :doc:`text` - one kind of thing each.
 * :doc:`scene` - several of them together, saved as a file.

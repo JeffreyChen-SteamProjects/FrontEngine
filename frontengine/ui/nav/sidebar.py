@@ -39,7 +39,7 @@ from frontengine.utils.multi_language.retranslate import retranslator, translate
 SIDEBAR_WIDTH = 196
 RAIL_WIDTH = 46                        # folded: icons only
 ROW_HEIGHT, GROUP_HEIGHT, DIVIDER_HEIGHT = 36, 24, 14
-ROW_HEIGHT_MIN = 28                    # a page row in a short window; below this the list scrolls
+ROW_HEIGHT_MIN = 26                    # a page row in a short window; below this the list scrolls
 
 # 群組標題與分頁列用 UserRole 區分，樣式與點擊行為都看這個值。
 # Group headings and page rows are told apart by this UserRole value, which

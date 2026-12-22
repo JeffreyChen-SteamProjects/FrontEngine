@@ -17,6 +17,8 @@ _STROKE = ('fill="none" stroke="{c}" stroke-width="1.8" stroke-linecap="round" s
 
 # name -> SVG body (paths, circles, rects) using {c} for the colour.
 SHAPES = {
+    "start": '<rect x="3.5" y="3.5" width="17" height="17" rx="4" S/><path d="m10 8.5 5.5 3.5-5.5 3.5z" S/>',
+    "add": '<circle cx="12" cy="12" r="9" S/><path d="M12 8v8M8 12h8" S/>',
     "home": '<path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6h-6v6H4.5a1 1 0 0 1-1-1z" S/>',
     "video": '<rect x="3" y="6" width="13" height="12" rx="2" S/><path d="m16 10.5 5-3v9l-5-3" S/>',
     "image": '<rect x="3" y="4" width="18" height="16" rx="2" S/><circle cx="9" cy="9.5" r="1.8" S/>'
@@ -44,6 +46,8 @@ SHAPES = {
              '4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z" S/>',
     "control": '<path d="M5 4v16M12 4v16M19 4v16" S/><circle cx="5" cy="9" r="2" S/><circle cx="12" cy="15" r="2" S/>'
                '<circle cx="19" cy="8" r="2" S/>',
+    "settings": '<circle cx="12" cy="12" r="3" S/><path d="M12 3v2.6M12 18.4V21M3 12h2.6M18.4 12H21M5.6 5.6l1.9 1.9'
+                'M16.5 16.5l1.9 1.9M18.4 5.6l-1.9 1.9M7.5 16.5l-1.9 1.9" S/><circle cx="12" cy="12" r="6.4" S/>',
     "extension": '<path d="M9 4.5a2 2 0 1 1 4 0V6h4v4h1.5a2 2 0 1 1 0 4H17v5H6v-4H4.5a2 2 0 1 1 0-4H6V6h3z" S/>',
     "chevron-down": '<path d="m8 10 4 4 4-4" S/>',
     "chevron-left": '<path d="m14 8-4 4 4 4" S/>',

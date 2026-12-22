@@ -136,7 +136,7 @@ background repository persistence retain their existing shutdown contracts.
   `plugins/<name>.py` under the working directory. A module exposes
   `FRONTENGINE_TABS = {name: QWidget subclass}` and/or `register(registry)`; both fill
   `FrontEngine_EXTEND_TAB`. Loading is off by default (`load_plugins` setting, toggled in
-  `ui/menu/settings_menu.py`) because plugins run with full app privileges. A versioned permission declaration (or explicit legacy full-trust approval) is checked before import; grants are bound to plugin content and location. See `docs/formats/interoperability.md`.
+  `ui/menu/settings_entries.py`) because plugins run with full app privileges. A versioned permission declaration (or explicit legacy full-trust approval) is checked before import; grants are bound to plugin content and location. See `docs/formats/interoperability.md`.
 - **Host-supplied tabs**: add to `FrontEngine_EXTEND_TAB` before start
   (see `tests/unit_test/start/extend_front_engine.py`).
 - **Control-center registry**: `ControlCenterUI.register_overlay_source(provider)` and
@@ -152,6 +152,9 @@ background repository persistence retain their existing shutdown contracts.
   - an `__init__.py` in each new folder.
 - **Scene kinds**: `show/overlay_factory.py` plus `ui/page/scene_setting/scene_page/registry.py`.
 - **Languages**: `language_wrapper.register(name, word_dict)` (`utils/multi_language/language_wrapper.py`).
+- **Settings**: one `SettingsEntry` in `ui/menu/settings_entries.py`; the Settings menu, the Settings
+  page and the command palette are all built from that list.
+- **Media types**: one `MediaRoute` in `ui/media_routes.py`, whose page has `show_file(path)`.
 - **Hotkey actions**: `default_hotkeys` (`user_setting/user_setting_file.py`) plus
   `main_ui._handle_hotkey()`.
 

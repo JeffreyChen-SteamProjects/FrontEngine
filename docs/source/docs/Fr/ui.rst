@@ -23,6 +23,8 @@ Votre premier calque
 2. Choisissez le fichier ou saisissez l'adresse.
 3. Appuyez sur le bouton de démarrage de cette page.
 
+Plus court encore : déposez le fichier sur la page :doc:`start`.
+
 Le calque apparaît par-dessus tout le reste et y demeure jusqu'à ce que vous le
 fermiez. Rien de ce que vous faites par ailleurs ne le range par accident.
 
@@ -102,6 +104,7 @@ Les pages
 
 Mettre quelque chose à l'écran
 
+* :doc:`start` - déposer un fichier ou choisir ce que vous voulez faire.
 * :doc:`video`, :doc:`image`, :doc:`web`, :doc:`gif_and_webp`, :doc:`sound`,
   :doc:`text` - une sorte par page.
 * :doc:`scene` - plusieurs ensemble, enregistrées dans un fichier.

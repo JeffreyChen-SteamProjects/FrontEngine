@@ -28,8 +28,10 @@ from frontengine.ui.menu.help_menu import build_help_menu
 from frontengine.ui.menu.language_menu import build_language_menu
 from frontengine.ui.menu.preset_menu import (
     apply_named_preset, apply_startup_preset, build_preset_menu, restore_last_session,
-    save_last_session,
+    save_last_session, save_preset,
 )
+from frontengine.ui import media_routes
+from frontengine.ui.menu.settings_entries import GROUPS as SETTINGS_GROUPS, shown as setting_shown
 from frontengine.ui.menu.settings_menu import build_settings_menu
 from frontengine.ui.page.control_center.control_center_ui import ControlCenterUI, capture_report_message
 from frontengine.ui.page.control_center.overlay_entries import OverlayKind
@@ -43,13 +45,16 @@ from frontengine.ui.menu.features_menu import build_features_menu, open_page
 from frontengine.ui.page.scene_setting.scene_setting_ui import SceneSettingUI
 from frontengine.ui.page.presentation.presentation_setting_ui import PresentationSettingUI
 from frontengine.ui.page.screen_care.screen_care_setting_ui import ScreenCareSettingUI
+from frontengine.ui.page.settings.settings_page import SettingsPage
 from frontengine.ui.page.sound_player.sound_player_setting_ui import SoundPlayerSettingUI
+from frontengine.ui.page.start.start_page import HomeSummary, RecentFile, StartPage, StartSources
 from frontengine.ui.page.text.text_setting_ui import TextSettingUI
 from frontengine.ui.page.tools.tools_setting_ui import ToolsSettingUI
 from frontengine.ui.page.video.video_setting_ui import VideoSettingUI
 from frontengine.ui.page.wallpaper.wallpaper_setting_ui import WallpaperSettingUI
 from frontengine.ui.page.web.web_setting_ui import WEBSettingUI
 from frontengine.ui.page.widgets.widgets_setting_ui import WidgetsSettingUI
+from frontengine.user_setting.preset_repository import PresetRepository
 from frontengine.user_setting.user_setting_file import (
     import_waits_for_restart,
     get_hotkey_bindings,
@@ -258,6 +263,8 @@ class FrontEngineMainUI(QMainWindow):
             lifetime=self.lifetime,
         )
         self._register_extra_overlays()
+        self.start_page = StartPage(self._start_sources(), lifetime=self.lifetime)
+        self.settings_page = SettingsPage(lifetime=self.lifetime)
         self.lifetime.connect_owned(self.control_center_ui.page_requested, self.sidebar.select_page_id)
         self.lifetime.connect_owned(self.pet_home_ui.open_requested, self._open_pet_home)
         self.lifetime.connect_owned(self.pet_home_ui.desktop_requested, self.step_aside)
@@ -295,6 +302,8 @@ class FrontEngineMainUI(QMainWindow):
         build_settings_menu(self)
         build_language_menu(self)
         build_help_menu(self)
+        self.settings_page.populate(self, SETTINGS_GROUPS, setting_shown)
+        self._register_setting_commands()
         self._setup_command_palette()
         build_features_menu(self)
 
@@ -541,6 +550,21 @@ class FrontEngineMainUI(QMainWindow):
                      self.focus_setting_ui, self.tools_setting_ui):
             centre.register_cleanup(page.stop_overlays)
 
+    def _start_sources(self) -> StartSources:
+        """What the Start page shows and does, without it knowing any other page."""
+        return StartSources(
+            overlays=self.control_center_ui.overlay_entries,
+            open_page=self.sidebar.select_page_id,
+            file_types=media_routes.SUFFIXES,
+            show_file=lambda path, category=None: media_routes.show_file(self, path, category),
+            recent=lambda limit: [
+                RecentFile(route.icon, translate(route.label_key), path, route.category)
+                for route, path in media_routes.recent_media(limit)],
+            presets=lambda: PresetRepository().list_presets(),
+            apply_preset=lambda name: apply_named_preset(self, name),
+            save_preset=lambda: save_preset(self),
+            home=lambda: HomeSummary(*self.pet_home_ui.summary()))
+
     def _extra_overlay_lists(self) -> tuple:
         """(page, page ID, icon, ((list, label key, fallback, the page's own stop), ...)).
 
@@ -697,6 +721,7 @@ class FrontEngineMainUI(QMainWindow):
         self.plugin_pages = {}
         groups = [
             ("nav_group_home", "", [
+                (self.start_page, "tab_start_text", "start"),
                 (self.pet_home_ui, "tab_pet_home_text", "home"),
                 (self.pet_setting_ui, "tab_pet_text", "pet"),
             ]),
@@ -733,9 +758,10 @@ class FrontEngineMainUI(QMainWindow):
         # Last, whatever plugins added: the pages about everything else.
         self._add_page_group("nav_group_control", "", [
             (self.control_center_ui, "tab_control_center_text", "control"),
+            (self.settings_page, "tab_settings_text", "settings"),
         ])
 
-        self.sidebar.select_page(0)
+        self.sidebar.select_page_id("tab_pet_home_text")
         collapsed = user_setting_dict.get("sidebar_collapsed_groups")
         for group in collapsed if isinstance(collapsed, list) else []:
             if isinstance(group, str) and self.sidebar.has_group(group):
@@ -1045,6 +1071,14 @@ class FrontEngineMainUI(QMainWindow):
         self.lifetime.connect_owned(action.triggered, self.open_command_palette)
         self.addAction(action)              # the shortcut; the sidebar's search field is the visible way in
         self.command_palette_action = action
+
+    def _register_setting_commands(self) -> None:
+        """Every setting is found by its name in the palette too, and runs through the menu's own action."""
+        for entry in (entry for group in SETTINGS_GROUPS for entry in group.entries):
+            action = self.settings_actions.get(entry.name)
+            if action is not None:
+                self.action_registry.register(Action("setting." + entry.name, entry.key, entry.fallback,
+                                                     lambda _value, run=action.trigger: run()))
 
     def bring_to_front(self) -> None:
         """Show the window the way it was left: a maximised one stays maximised."""

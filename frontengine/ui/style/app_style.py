@@ -152,6 +152,7 @@ QToolButton#actionMenu {{ padding-right: 26px; max-height: {CONTROL_HEIGHT - 12}
 QToolButton#actionMenu::menu-indicator {{
     image: {{arrow}}; subcontrol-origin: padding; subcontrol-position: center right; right: 10px;
 }}
+QPushButton#tile {{ border-radius: {RADIUS_FIELD}px; padding: 0px; min-height: 0px; }}
 QPushButton#primaryAction {{
     background-color: {c['accent']}; color: {c['on_accent']}; border: 1px solid {c['accent']};
     border-radius: 18px; font-weight: 600; padding: 7px 26px;
@@ -237,6 +238,7 @@ def _choice_rules(c: Dict[str, str], theme: str) -> str:
     """Switches (check boxes), radio buttons, sliders and progress bars."""
     return f"""
 QCheckBox, QRadioButton {{ color: {c['text']}; spacing: 8px; background: transparent; }}
+QWidget#settingRow QCheckBox {{ spacing: 0px; }}       /* no text beside it: flush with the row's edge */
 QCheckBox:disabled, QRadioButton:disabled {{ color: {c['faint']}; }}
 QCheckBox::indicator {{ width: 34px; height: 20px; border: none; background: transparent;
     image: {_switch('off', theme)}; }}

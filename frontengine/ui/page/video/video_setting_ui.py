@@ -197,6 +197,10 @@ class VideoSettingUI(SettingPage):
         reload_recent_combobox(self.recent_files_combobox, "video")
         self.start_play_video()  # a dropped file is shown at once
 
+    def show_file(self, path: str) -> None:
+        """Put a file on screen with this page's settings, as dropping it here does."""
+        self._on_file_dropped(path)
+
     @owned_action
     def opacity_trick(self) -> None:
         front_engine_logger.info("[VideoSettingUI] opacity_trick")

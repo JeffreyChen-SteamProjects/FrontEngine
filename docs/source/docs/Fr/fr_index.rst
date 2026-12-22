@@ -5,6 +5,7 @@ Documentation FrontEngine en français
     :maxdepth: 4
 
     ui.rst
+    start.rst
     pet_home.rst
     video.rst
     image.rst

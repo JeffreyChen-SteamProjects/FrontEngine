@@ -18,6 +18,12 @@ Menü „Voreinstellungen“
 
 Menü „Einstellungen“
 
+Jede Einstellung steht auch auf der Seite **Einstellungen** in der Seitenleiste, direkt unter dem
+Kontrollzentrum: dieselben Einträge in denselben Gruppen - Darstellung, Start, Automatik,
+Tastenkürzel und Fernsteuerung, Privatsphäre und Daten, Erweitert -, jeder mit einer Zeile dazu, was
+er tut und ob er an ist. *Alle Einstellungen …* im Menü öffnet sie, und die Befehle (Strg+K) finden
+jede Einstellung beim Namen. Im Menü sind die Gruppen Untermenüs, Sprache und Design stehen darüber.
+
 * Sprache - der erste Eintrag: sieben Sprachen, sofort gewechselt; die aktuelle trägt den Haken.
 * Tastenkürzel… - global für alle ausblenden, anzeigen, schließen,
   stummschalten, Deckkraft hoch und runter, nächste Dashboard-Seite, sperren,
@@ -27,7 +33,7 @@ Menü „Einstellungen“
 * Design - wie das System, hell oder dunkel. Das Fenster ist geschichtetes Glas über einer unscharfen Kopie des Desktopbilds oder, wenn „Hintergrund vom Desktopbild“ im selben Menü aus ist, über einem eingebauten Bild; die Haustierseiten und ihre Dialoge haben einen warmen Ton und die runde Schrift jf open huninn (vereinfachtes Chinesisch behält die Systemschrift).
 * Tag-/Nacht-Design nach Zeitplan - tagsüber hell, nachts dunkel.
 * Mit dem System starten - FrontEngine bei der Anmeldung starten.
-* Letzte Sitzung wiederherstellen - wieder öffnen, was zuletzt zu sehen war.
+* Letzte Sitzung wiederherstellen - jede Seite behält ihre letzten Einstellungen; Overlays werden nicht neu gestartet.
 * Plugins laden (fortgeschritten) - Plugins sind Python und laufen mit
   denselben Rechten wie FrontEngine; installieren Sie nur, was Sie kennen.
 * Intelligente Pause… - Overlays wegräumen, solange eine Vollbild-Anwendung

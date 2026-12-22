@@ -19,6 +19,12 @@ Presets menu
 
 Settings menu
 
+Every setting is also on the **Settings** page of the sidebar, just below the Control Center: the
+same entries in the same groups - Appearance, Startup, Automation, Hotkeys and remote, Privacy and
+data, Advanced - each with a line saying what it does and whether it is on. *All settings...* in the
+menu opens it, and Commands (Ctrl+K) finds each setting by name. In the menu the groups are
+submenus, with Language and Theme above them.
+
 * Language - the first entry: seven languages, changed immediately; the current one is ticked.
 * Hotkeys... - global shortcuts for hide all, show all, close all, mute all,
   opacity up and down, next dashboard page, lock, freeze the screen, the
@@ -27,7 +33,7 @@ Settings menu
 * Theme - follow the system, light or dark. The window is layered glass over a blurred copy of the desktop wallpaper, or a built-in picture when *Background from the desktop wallpaper* in the same menu is off; the pet pages and their dialogs use a warm tint and the rounded jf open huninn typeface (Simplified Chinese keeps the system font).
 * Scheduled day/night theme - a light theme by day and a dark one at night.
 * Start with the system - launch FrontEngine at login.
-* Restore last session - reopen what was on screen last time.
+* Restore last session - every page keeps the settings you left it with; overlays are not started again.
 * Load plugins (advanced) - plugins are Python and run with the same rights as
   FrontEngine, so only install ones you trust.
 * Smart pause... - hide the overlays while a fullscreen application is running,

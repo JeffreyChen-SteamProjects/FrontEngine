@@ -24,6 +24,8 @@ Ihr erstes Overlay
 2. Wählen Sie die Datei oder tippen Sie die Adresse.
 3. Drücken Sie auf dieser Seite die Start-Schaltfläche.
 
+Kürzer geht es, wenn Sie die Datei auf die Seite :doc:`start` ziehen.
+
 Es erscheint über allem anderen und bleibt dort, bis Sie es schließen. Nichts,
 was Sie sonst tun, räumt es versehentlich weg.
 
@@ -103,6 +105,7 @@ Die Seiten
 
 Etwas auf den Bildschirm bringen
 
+* :doc:`start` - eine Datei ablegen oder wählen, was Sie tun möchten.
 * :doc:`video`, :doc:`image`, :doc:`web`, :doc:`gif_and_webp`, :doc:`sound`,
   :doc:`text` - je eine Art pro Seite.
 * :doc:`scene` - mehrere zusammen, als Datei gesichert.

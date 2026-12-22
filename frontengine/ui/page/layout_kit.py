@@ -142,7 +142,7 @@ class _SectionShell(QWidget):
         self.title_label.setIndent(0)              # lines up with the fields below it
         set_hand(self.title_label)
         self.title_label.installEventFilter(self)
-        heading = FlowLayout(spacing=8, last_at_end=True)      # the chevron sits at the right edge
+        heading = self._heading = FlowLayout(spacing=8, last_at_end=True)     # the chevron sits at the right edge
         heading.addWidget(self.title_label)
         self.toggle_button = QToolButton()
         self.toggle_button.setObjectName("sectionToggle")
@@ -232,6 +232,22 @@ class ContentSection(_SectionShell):
         """Append content in visual and keyboard-navigation order."""
         self._contents.addWidget(widget)
         return widget
+
+    def set_row_inset(self, inset: int) -> None:
+        """For rows with a highlight of their own: they reach ``inset`` further out than the heading,
+        so their text lines up with it."""
+        left, top, right, bottom = self._column_layout.getContentsMargins()
+        self._column_layout.setContentsMargins(left - inset, top, right - inset, bottom)
+        self._heading.setContentsMargins(inset, 0, inset, 0)
+
+    def add_inline(self, *widgets: QWidget) -> QWidget:
+        """Buttons at their own size, side by side, wrapping when the page is narrow."""
+        holder = QWidget()
+        holder.setObjectName("inlineActions")
+        row = FlowLayout(holder, spacing=10, centred=True)
+        for widget in widgets:
+            row.addWidget(widget)
+        return self.add_widget(holder)
 
 
 class Section(_SectionShell):

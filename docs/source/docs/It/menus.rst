@@ -19,6 +19,12 @@ Menu Preimpostazioni
 
 Menu Impostazioni
 
+Ogni impostazione è anche nella pagina **Impostazioni** della barra laterale, subito sotto il Centro
+di controllo: le stesse voci negli stessi gruppi - Aspetto, Avvio, Automazione, Scorciatoie e
+telecomando, Privacy e dati, Avanzate -, ognuna con una riga che dice che cosa fa e se è attiva.
+*Tutte le impostazioni…* la apre dal menu, e i comandi (Ctrl+K) trovano ogni impostazione per nome.
+Nel menu i gruppi sono sottomenu, sotto la lingua e il tema.
+
 * Lingua - la prima voce: sette lingue, cambiate subito; quella in uso ha il segno di spunta.
 * Scorciatoie… - combinazioni globali per nascondi tutto, mostra tutto, chiudi
   tutto, disattiva l'audio, opacità su e giù, pagina successiva della dashboard,
@@ -28,7 +34,7 @@ Menu Impostazioni
 * Tema - segui il sistema, chiaro o scuro. La finestra è fatta di vetri sovrapposti su una copia sfocata dello sfondo del desktop o, se nello stesso menu «Sfondo dal desktop» è disattivato, su un’immagine integrata; le pagine delle mascotte e le loro finestre usano una tinta calda e il carattere arrotondato jf open huninn (il cinese semplificato mantiene il carattere di sistema).
 * Tema giorno/notte programmato - chiaro di giorno, scuro di notte.
 * Avvia con il sistema - aprire FrontEngine all'accesso.
-* Ripristina l'ultima sessione - riaprire ciò che c'era sullo schermo.
+* Ripristina l'ultima sessione - ogni pagina conserva le impostazioni lasciate; gli overlay non vengono riavviati.
 * Carica plugin (avanzato) - i plugin sono Python e girano con gli stessi
   privilegi di FrontEngine; installa solo quelli di cui ti fidi.
 * Pausa intelligente… - mettere via gli overlay mentre un'applicazione è a

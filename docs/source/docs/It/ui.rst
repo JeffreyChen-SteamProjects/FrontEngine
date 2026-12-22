@@ -22,6 +22,8 @@ Il tuo primo overlay
 2. Scegli il file o digita l'indirizzo.
 3. Premi il pulsante di avvio di quella pagina.
 
+Più breve ancora: trascina il file sulla pagina :doc:`start`.
+
 Comparirà sopra a tutto il resto e resterà lì finché non lo chiudi. Nient'altro
 di ciò che fai lo rimuove per sbaglio.
 
@@ -99,6 +101,7 @@ Le schede
 
 Mettere qualcosa sullo schermo
 
+* :doc:`start` - trascina un file o scegli che cosa vuoi fare.
 * :doc:`video`, :doc:`image`, :doc:`web`, :doc:`gif_and_webp`, :doc:`sound`,
   :doc:`text` - un tipo per pagina.
 * :doc:`scene` - più di uno insieme, salvati in un file.

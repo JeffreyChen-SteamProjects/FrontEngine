@@ -176,7 +176,7 @@ FrontEngine 是一個 PySide6 桌面**覆蓋層（overlay）框架**：把影片
 | 檔案 | 行數 | 功用 |
 | --- | ---: | --- |
 | `main_ui.py` | 1,770 | `FrontEngineMainUI(QMainWindow)`。組裝帶功能搜尋入口的側欄、分頁、選單與系統匣，持有背景服務並分派全域快速鍵／手機遙控／MIDI 動作，負責關閉時完整收尾；設定 `last_page` 記住使用者最後選的頁面，下次開在那一頁。另有 `start_front_engine()` 與 CLI `main()`。 |
-| `nav/sidebar.py` | 360 | `NavigationSidebar(QListWidget)`：分組的分頁清單（家園與寵物／On screen／Work／Extensions／控制中心；沒有名稱的群組用 `add_divided_group()`，只畫一條線、不能收合），頁面列在 `ROW_HEIGHT_MIN` 到 `ROW_HEIGHT` 之間平分高度（`_fit_rows()`），選取時送 `page_requested`，完整名稱以工具提示顯示。由 `NavigationDelegate` 自繪（群組小字、選取頁是實心膠囊）；`set_compact()` 收成只有圖示的 `RAIL_WIDTH`。每列頁面帶 `nav_icons` 線條圖示，群組標題一律大寫；調色盤改變時重繪圖示。 |
+| `nav/sidebar.py` | 360 | `NavigationSidebar(QListWidget)`：分組的分頁清單（開始、家園與寵物／On screen／Work／Extensions／控制中心與設定；沒有名稱的群組用 `add_divided_group()`，只畫一條線、不能收合），頁面列在 `ROW_HEIGHT_MIN` 到 `ROW_HEIGHT` 之間平分高度（`_fit_rows()`），選取時送 `page_requested`，完整名稱以工具提示顯示。由 `NavigationDelegate` 自繪（群組小字、選取頁是實心膠囊）；`set_compact()` 收成只有圖示的 `RAIL_WIDTH`。每列頁面帶 `nav_icons` 線條圖示，群組標題一律大寫；調色盤改變時重繪圖示。 |
 | `nav/shell.py` | 360 | 外框元件：`BrandMark`、`CommandSearchButton`、`FoldButton`、`NavigationPanel`（浮在底圖上的玻璃面板）與 `OverlayStatusBar`（選單列右端的 corner widget：畫面上有幾個覆蓋層、全部隱藏／顯示、全部關閉；顯示時才每秒重新問控制中心一次；寬度變了送 `relabelled`，主視窗的 `_fit_menu_corner()` 重排選單列；低於 `NARROW_STATUS` 只留圖示；選單由系統顯示時改放頁面下方，見 `_place_overlay_status()`）。`NavigationPanel` 收合有兩種來源：使用者（按鈕／Ctrl+B，`compact_changed` → 設定 `sidebar_compact`）與窄視窗（`set_window_width()`，低於 `NARROW_WINDOW` 自動收、變寬還原、期間手動展開優先，不寫設定）。最小寬度固定為 `RAIL_PANEL_WIDTH`，否則展開的側欄會撐住視窗、永遠縮不到會自動收合的寬度。 |
 | `style/tokens.py` | 165 | 自有設計系統的色票與尺寸刻度：亮／暗兩組。外觀是疊放的玻璃：`glass*`（面板）、`well*`（輸入與清單，凹進面板）、`pill`（選取頁）、一個暖色 `accent`；帶透明度的色票寫成 `#AARRGGBB`，`window`／`surface`／`input` 維持不透明，給對話框、選單與自繪元件。`backdrop`／`glow_*`／`BACKDROP_MIX` 決定底圖。寵物頁用 `glass_warm` 與圓體字 `INK_FONT`（jf open 粉圓，簡體中文不用它，因為缺字）。`resolve_theme()` / `normalise_theme()` 把 system / light / dark 與舊版 qt-material 主題名稱對應成亮或暗。 |
 | `style/glass.py` | 105 | 繪製玻璃面板：半透明填色、上亮下暗的邊、只畫在面板外的陰影（形狀快取，避免捲動變慢）。`tone_of()` 由視窗上的 `feTheme` 屬性（`apply_app_style` 設）判斷亮暗——不能看元件自己的 palette，樣式表的背景會改寫它；`colors_of()` 在 `inkStyle` 底下換成暖色面板。 |
@@ -217,6 +217,10 @@ FrontEngine 是一個 PySide6 桌面**覆蓋層（overlay）框架**：把影片
 | `page/presentation/presentation_setting_ui.py` | 477 | 簡報：塗鴉、游標效果、按鍵顯示、放大鏡、白板、凍結畫面。 |
 | `page/tools/tools_setting_ui.py` | 710 | 工具：量測取色、區域截圖與釘選、畫面文字辨識（Claude）、錄影成 GIF、虛擬攝影機、攝影機覆蓋層、視窗釘選／複本／版面。 |
 | `page/overlay_list.py` | 252 | `OverlayList`：目前在畫面上的東西，一項一列（`OverlayRow`：不透明度、靜音、隱藏／顯示、開啟來源頁、關閉）。顯示時每秒重問一次，仍在的列不重建，所以拖到一半的滑桿不會被換掉。 |
+| `page/tiles.py` | 116 | `Tile`（圖示、標題、一行細節的按鈕）與 `TileGrid`：依可用寬度分成等寬欄，窄視窗自動變成一欄。開始頁的「想做什麼」「再放一次」「預設集」都用它。 |
+| `page/drop_zone.py` | 70 | `DropZone`：虛線框、說明與「選擇檔案」。`area` 給整頁時，檔案拖到頁面任何地方都算數，拖著檔案經過時框會亮起。拖放判斷沿用 `page/utils.enable_file_drop`。 |
+| `page/start/start_page.py` | 217 | **開始頁**：拖放檔案、八個常用動作、目前在畫面上（同一個 `OverlayList`）、最近放過的檔案、預設集、家園摘要。只透過 `StartSources` 的函式讀寫，不認識主視窗。 |
+| `page/settings/settings_page.py`、`setting_row.py` | 62、133 | **設定頁**：把 `menu/settings_entries.GROUPS` 逐組畫成一列一項（名稱、說明、狀態、開關／下拉／開啟）。按下去觸發的就是選單上的那個 QAction，兩邊不會各記一份。 |
 | `page/control_center/overlay_entries.py` | 146 | 即時清單的內容：`OverlayKind`（名稱鍵、圖示、來源頁、該頁自己的 `stop`）與 `OverlayEntry`。有 `stop` 的來源整份清單算一項、經由該頁關閉，按鈕狀態才會對；沒有的一個覆蓋層一項。不 import 任何分頁。 |
 | `page/control_center/control_center_ui.py` | 814 | **控制中心**：最上面是 `overlay_entries()` 的即時清單，其後是開關與整批操作：全部隱藏／顯示／關閉／靜音／接收滑鼠（鎖定）／綠幕／重設位置／畫質檔位／不透明度加減，以及 log 面板。其他分頁用 `register_overlay_source(provider, kind)` 把自己的覆蓋層清單與名稱交過來（主視窗的 `_extra_overlay_lists()` 是那張表），用 `register_cleanup(cb)` 交出批次關閉後要收的資源。；擷取隱藏分開記手動（`set_hide_from_capture`）與會議偵測（`set_auto_hide_from_capture`），任一開啟就排除；`capture_report_message` 依結果選提示 |
 
@@ -224,11 +228,14 @@ FrontEngine 是一個 PySide6 桌面**覆蓋層（overlay）框架**：把影片
 
 | 檔案 | 行數 | 功用 |
 | --- | ---: | --- |
-| `menu/preset_menu.py` | 387 | 預設集：儲存／載入／刪除／匯出／匯入、單檔與**封包（含媒體的 zip）**、啟動預設集、上次工作階段還原、Steam 創意工坊內容匯入。 |
-| `menu/settings_menu.py` | 377 | 設定選單：快速鍵、智慧暫停、程式對應預設集、提醒、遙控/MIDI、分享隱私、螢幕保護、看板、排程、剪貼簿、使用報告、保持喚醒、開機自啟、外掛開關、設定匯出入。 |
+| `menu/preset_menu.py` | 454 | 預設集：儲存／載入／刪除／匯出／匯入、單檔與**封包（含媒體的 zip）**、啟動預設集、上次工作階段還原、Steam 創意工坊內容匯入。 |
+| `menu/settings_menu.py` | 88 | 設定選單：語言、主題、「所有設定…」，其餘依 `settings_entries` 的分組各成一個子選單。只負責排版，內容都來自 `settings_entries`。 |
+| `menu/settings_entries.py` | 271 | **所有設定的清單**：`SettingsEntry`（名稱鍵、說明、開關／對話框／下拉、目前狀態、這台電腦能不能用）與六個 `SettingsGroup`。選單、設定頁與指令搜尋（`setting.<name>`）都由它產生；`add_action` 建立唯一的 QAction，掛在 `ui.<name>_action` 與 `ui.settings_actions`。 |
+| `menu/settings_actions.py` | 293 | 各項設定按下去做的事：開對話框、開機自啟、外掛載入與撤銷、匯出入設定、繪製後端、主題與日夜排程。 |
 | `menu/language_menu.py` | 76 | 七種語言切換，**即時重寫畫面文字**，不必重啟；是設定選單的第一項，目前語言打勾。 |
 | `menu/help_menu.py` | 111 | 說明選單 + 使用說明對話框 + 線上文件 + 「如何強制退出」。 |
-| `menu/features_menu.py` | 150 | **Features** menu, first in the menu bar. `CATEGORIES` groups every page (by stable page ID), ActionRegistry command and existing menu (Presets/Settings/Language/Help, the same QMenu objects) by purpose; plugin pages appear under Extensions. Rebuilt on open and on language change, with Search (opens the palette), Pinned and Recent from `CommandHistory`; menu use is recorded as recent like palette use. `test_features_menu.py` fails if a sidebar page or menu action is not reachable from it. |
+| `menu/features_menu.py` | 167 | **Features** menu, first in the menu bar. `CATEGORIES` groups every page (by stable page ID), ActionRegistry command and existing menu (Presets/Settings/Language/Help, the same QMenu objects) by purpose; plugin pages appear under Extensions. Rebuilt on open and on language change, with Search (opens the palette), Pinned and Recent from `CommandHistory`; menu use is recorded as recent like palette use. `test_features_menu.py` fails if a sidebar page or menu action is not reachable from it. |
+| `media_routes.py` | 63 | 哪一頁顯示哪一種檔案（`ROUTES`：副檔名、最近使用的分類、頁面）。開始頁用它把任意檔案交給對應頁面的 `show_file(path)`，並把跨頁面的最近檔案（`recent_media`）濾掉已不存在的。 |
 
 #### 對話框（`ui/dialog/`）
 
@@ -259,10 +266,10 @@ FrontEngine 是一個 PySide6 桌面**覆蓋層（overlay）框架**：把影片
 
 | 檔案 | 行數 | 功用 |
 | --- | ---: | --- |
-| `user_setting_file.py` | 291 | 全域 `user_setting_dict` 與其預設值（語言、主題、快速鍵、各功能開關與規則）。`default_settings()` 從原始預設值深複製，避免新儲存工作階段沿用其他工作階段的修改。提供讀寫、匯出匯入、覆蓋層位置記憶、最近使用檔案、快速鍵對照表。全域讀寫使用已取得的 default binding，固定於該所有者的資料目錄；未開啟生命週期時拒絕存取。 |
+| `user_setting_file.py` | 380 | 全域 `user_setting_dict` 與其預設值（語言、主題、快速鍵、各功能開關與規則）。`default_settings()` 從原始預設值深複製，避免新儲存工作階段沿用其他工作階段的修改。提供讀寫、匯出匯入、覆蓋層位置記憶、最近使用檔案（各分類一份，加上跨頁面的 `recent_media`）、快速鍵對照表。全域讀寫使用已取得的 default binding，固定於該所有者的資料目錄；未開啟生命週期時拒絕存取。 |
 | `storage_session.py` | 286 | Explicit `StorageSession.open(directory)` acquires a persistent native file lock before reading settings, pins the physical root, and keeps ownership through registered clients and admitted I/O. Windows uses a nonblocking CRT byte lock; POSIX uses `flock`, with child descriptors closed after fork and inherited sessions rejected. Managed-file aliases and access failures are refused; invalid JSON retains the existing defaults fallback. Old bound writers cannot reopen a retired session. Cached owner-bound PetProfiles serialize complete read/modify/save/rollback transactions with settings writes; admitted operations keep close busy even while waiting for the settings mutex. Explicit pet sessions hold a client use until successful prepared finalization, retaining it on failure/cancel and unwinding only their own claim on constructor failure. Profile identity keys distinguish independent owners; memory-injected mappings remain supported. Profile exports validate final and temporary paths against reserved managed names and linked files, including Windows filename aliases. Bound portrait operations retain captured paths and enter owner transactions. Home mode claims are acquired before reads and retained by the attached service. Borrowed raw mapping mutations still require caller coordination. |
 | `default_storage.py` | 93 | First binding acquires storage before loading the existing exported dictionary. Concurrent scopes share that binding without reloading; a different directory or retiring generation is rejected. Last close retains ownership until registered clients and I/O finish. PID checks precede the registry mutex after fork. |
-| `preset_repository.py` | 345 | 預設集儲存庫：`presets/` 下一個預設集一個 JSON。含檔名淨化、匯出／匯入、**封包（zip，內含 `media/`）**；解壓時只取檔名最後一段以防 zip-slip。；封包只收 `_PORTABLE_MEDIA_FIELDS` 列出的媒體欄位（文字與標籤原樣往返）；匯出前以 `puppet_asset.check_archive_budget` 檢查 4,096 個成員／256 MiB，寫到暫存檔再原子取代 |
+| `preset_repository.py` | 351 | 預設集儲存庫：`presets/` 下一個預設集一個 JSON（`last_session` 是內部檔，`list_presets()` 不列出）。含檔名淨化、匯出／匯入、**封包（zip，內含 `media/`）**；解壓時只取檔名最後一段以防 zip-slip。；封包只收 `_PORTABLE_MEDIA_FIELDS` 列出的媒體欄位（文字與標籤原樣往返）；匯出前以 `puppet_asset.check_archive_budget` 檢查 4,096 個成員／256 MiB，寫到暫存檔再原子取代 |
 | `scene_setting.py` | 150 | 場景檔的選檔與寫檔（⚠ 目前反向依賴 `ui/dialog`）。開啟由 `SceneActions.request(load_only=True)` 在背景讀，寫檔由 `_SceneWrite` 在背景存，失敗顯示訊息。 |
 | `desktop_pets.py` | 91 | Which desktop pets come back on the next start: `pet_desktop_pets` holds `{id}` per live layered pet and `{id, path[, script]}` per Puppet pet (written by `PetSettingUI.remember_desktop_pets()` during shutdown preparation), `pet_desktop_return` (default on) gates it, and `checked_returning()` drops malformed, duplicate, missing-Puppet and excess (over 16) entries at the boundary; an older entry's picture path is ignored, so it comes back as its identity's character. `PetSettingUI.bring_pets_back()` respawns them after startup through `_spawn_profile_pet(returning=True)`, skipping identities that are gone or already live (in the home) without a dialog. |
 
@@ -485,6 +492,9 @@ Qt 訊號 + `QueuedConnection`** 回到 UI 執行緒。另外：
 - 場景新種類 → `show/overlay_factory.py` 加一個 Factory + `scene_page/registry.py`
 - 外部分頁 → 外掛模組提供 `FRONTENGINE_TABS`（使用者需自行開啟外掛載入）
 - 新語言 → `language_wrapper.register()`
+- 新設定 → `ui/menu/settings_entries.py` 加一個 `SettingsEntry`（與七種語言的名稱、`settings_note_<name>`），
+  選單、設定頁與指令搜尋會一起出現；動作寫在 `settings_actions.py`
+- 新媒體類型 → `ui/media_routes.py` 加一個 `MediaRoute`，該頁提供 `show_file(path)`
 - 新快速鍵動作 → `user_setting_file.default_hotkeys` + `main_ui._handle_hotkey()`
   （順便會出現在速查表與手機遙控白名單裡）
 

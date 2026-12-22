@@ -19,6 +19,13 @@ Menu Préréglages
 
 Menu Réglages
 
+Tous les réglages figurent aussi sur la page **Réglages** de la barre latérale, juste sous le Centre
+de contrôle : les mêmes entrées dans les mêmes groupes - Apparence, Démarrage, Automatisation,
+Raccourcis et télécommande, Confidentialité et données, Avancé -, chacune avec une ligne disant ce
+qu'elle fait et si elle est active. *Tous les réglages…* l'ouvre depuis le menu, et les commandes
+(Ctrl+K) trouvent chaque réglage par son nom. Dans le menu, les groupes sont des sous-menus, sous la
+langue et le thème.
+
 * Langue - la première entrée : sept langues, changées aussitôt ; celle en cours est cochée.
 * Raccourcis clavier… - raccourcis globaux pour tout masquer, tout afficher,
   tout fermer, tout couper, l'opacité, la page suivante du tableau de bord, le
@@ -28,7 +35,7 @@ Menu Réglages
 * Thème - suivre le système, clair ou sombre. La fenêtre est faite de verre superposé sur une copie floue du fond d'écran, ou sur une image intégrée si « Arrière-plan d’après le fond d’écran » est désactivé dans le même menu ; les pages des mascottes et leurs fenêtres ont une teinte chaude et la police arrondie jf open huninn (le chinois simplifié garde la police système).
 * Thème jour/nuit programmé - clair le jour, sombre la nuit.
 * Lancer au démarrage du système - ouvrir FrontEngine à l'ouverture de session.
-* Restaurer la dernière session - rouvrir ce qui était affiché la dernière fois.
+* Restaurer la dernière session - chaque page garde les réglages où vous l'avez laissée ; les calques ne sont pas relancés.
 * Charger des extensions (avancé) - les extensions sont du Python et tournent
   avec les mêmes droits que FrontEngine ; n'installez que ce en quoi vous avez
   confiance.

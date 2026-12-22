@@ -10,6 +10,7 @@ from frontengine.show.sound_player.sound_player import SoundPlayer
 from frontengine.ui.dialog.choose_file_dialog import choose_player_sound, choose_wav_sound
 from frontengine.ui.page.layout_kit import SettingPage
 from frontengine.ui.page.utils import coerce_int, preset_media_path
+from frontengine.user_setting.user_setting_file import add_recent_file
 from frontengine.utils.logging.loggin_instance import front_engine_logger
 from frontengine.utils.multi_language.language_wrapper import language_wrapper
 from frontengine.utils.multi_language.retranslate import retranslator, tr, translate
@@ -130,8 +131,15 @@ class SoundPlayerSettingUI(SettingPage):
         retranslator.set_text(self.player_ready_label, _NOT_READY)
         self.player_sound_path = self.lifetime.after_dialog(choose_player_sound(self))
         if self.player_sound_path:
-            retranslator.set_text(self.player_ready_label, "Ready")
-            self.start_play_sound()                   # chosen means playing: no second click
+            self.show_file(self.player_sound_path)    # chosen means playing: no second click
+
+    @owned_action
+    def show_file(self, path: str) -> None:
+        """Play a sound file at once with this page's settings."""
+        self.player_sound_path = path
+        retranslator.set_text(self.player_ready_label, "Ready")
+        add_recent_file("sound", path)
+        self.start_play_sound()
 
     @owned_action
     def volume_trick(self) -> None:

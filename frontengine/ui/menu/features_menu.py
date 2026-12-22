@@ -55,7 +55,7 @@ CATEGORIES: tuple[tuple[str, str, tuple[Entry, ...]], ...] = (
         Entry("page", "tab_control_center_text"), Entry("action", "show_all"), Entry("action", "hide_all"),
         Entry("action", "close_all"), Entry("action", "mute_all"), Entry("action", "toggle_lock"))),
     ("features_settings_help", "Settings and help", (
-        Entry("menu", "language_menu"), Entry("menu", "help_menu"))),
+        Entry("page", "tab_settings_text"), Entry("menu", "language_menu"), Entry("menu", "help_menu"))),
 )
 
 

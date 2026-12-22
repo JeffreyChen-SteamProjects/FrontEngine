@@ -255,10 +255,12 @@ class _DropFileFilter(QObject):
     ``on_file(path)`` with it. Installed via ``enable_file_drop``.
     """
 
-    def __init__(self, extensions, on_file: Callable[[str], None], parent: Optional[QObject] = None) -> None:
+    def __init__(self, extensions, on_file: Callable[[str], None], parent: Optional[QObject] = None,
+                 on_held: Optional[Callable[[bool], None]] = None) -> None:
         super().__init__(parent)
         self._extensions = {ext.lower() for ext in extensions}
         self._on_file = on_file
+        self._on_held = on_held or (lambda _held: None)
 
     def matching_path(self, mime_data) -> Optional[str]:
         if mime_data is None or not mime_data.hasUrls():
@@ -274,8 +276,12 @@ class _DropFileFilter(QObject):
         if event_type in (QEvent.Type.DragEnter, QEvent.Type.DragMove):
             if self.matching_path(event.mimeData()) is not None:
                 event.acceptProposedAction()
+                self._on_held(True)
                 return True
+        elif event_type == QEvent.Type.DragLeave:
+            self._on_held(False)
         elif event_type == QEvent.Type.Drop:
+            self._on_held(False)
             path = self.matching_path(event.mimeData())
             if path is not None:
                 event.acceptProposedAction()
@@ -294,15 +300,17 @@ def ask_for_input(field: QWidget) -> None:
         field.setPlaceholderText(language_wrapper.language_word_dict.get("fill_this_in", "Fill this in first"))
 
 
-def enable_file_drop(widget: QWidget, extensions, on_file: Callable[[str], None]) -> _DropFileFilter:
+def enable_file_drop(widget: QWidget, extensions, on_file: Callable[[str], None],
+                     on_held: Optional[Callable[[bool], None]] = None) -> _DropFileFilter:
     """
     讓 widget 接受拖放檔案；副檔名符合時以路徑呼叫 on_file。回傳的過濾器需由
     呼叫端保留參考以免被回收。
     Let `widget` accept dropped files, calling ``on_file(path)`` for an allowed
-    suffix. The returned filter must be kept alive by the caller.
+    suffix. The returned filter must be kept alive by the caller. ``on_held`` is
+    told when such a file enters the widget and when it has gone.
     """
     widget.setAcceptDrops(True)
-    drop_filter = _DropFileFilter(extensions, on_file, widget)
+    drop_filter = _DropFileFilter(extensions, on_file, widget, on_held)
     widget.installEventFilter(drop_filter)
     return drop_filter
 

@@ -36,12 +36,12 @@ def test_features_is_the_first_menu(window):
     assert window.menu_bar.actions()[0].menu() is window.features_menu
 
 
-def test_every_sidebar_page_except_home_has_a_features_entry(window):
+def test_every_sidebar_page_except_start_and_home_has_a_features_entry(window):
     from frontengine.ui.nav.sidebar import KIND_PAGE, ROLE_KIND, ROLE_PAGE_ID
     listed = {entry.target for _key, _fallback, entries in CATEGORIES for entry in entries if entry.kind == "page"}
     pages = {window.sidebar.item(row).data(ROLE_PAGE_ID) for row in range(window.sidebar.count())
              if window.sidebar.item(row).data(ROLE_KIND) == KIND_PAGE}
-    assert pages - listed == {"tab_pet_home_text"}
+    assert pages - listed == {"tab_start_text", "tab_pet_home_text"}
     assert listed <= pages
 
 
