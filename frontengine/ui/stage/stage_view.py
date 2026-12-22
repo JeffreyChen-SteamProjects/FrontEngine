@@ -179,7 +179,7 @@ class StageView(QWidget):
         screens, primary = QGuiApplication.screens(), QGuiApplication.primaryScreen()
         for number, (tab, screen) in enumerate(zip(self.tabs, screens), 1):
             key, fallback = ("stage_screen_main", "Screen {number} (main)") if screen is primary \
-                else ("stage_screen", "Screen {number}")
+                else ("target_monitor_number", "Screen {number}")
             tab.setText(translate(key, fallback).format(number=number))
             size = screen.size() * screen.devicePixelRatio()
             tab.setToolTip(f"{screen.name()}  {size.width()} × {size.height()}")

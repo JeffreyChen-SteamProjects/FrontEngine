@@ -2248,7 +2248,6 @@ traditional_chinese_word_dict = {
     "stage_hint": "拖曳可以移動，拉角落可以縮放。",
     "stage_empty": "這個螢幕上還沒有東西。把檔案拖進來，或從左邊挑一個。",
     "stage_drop": "放開就從這裡開始。",
-    "stage_screen": "螢幕 {number}",
     "stage_screen_main": "螢幕 {number}（主要）",
     "stage_layers": "目前在畫面上，上面的蓋住下面的",
     "stage_place": "在螢幕上的位置",

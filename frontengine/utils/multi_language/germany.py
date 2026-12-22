@@ -2245,7 +2245,6 @@ germany_word_dict = {
     "stage_hint": "Ziehen verschiebt, eine Ecke ändert die Größe.",
     "stage_empty": "Auf diesem Bildschirm ist nichts. Ziehen Sie eine Datei hierher oder wählen Sie links etwas aus.",
     "stage_drop": "Loslassen, und es startet hier.",
-    "stage_screen": "Bildschirm {number}",
     "stage_screen_main": "Bildschirm {number} (Haupt)",
     "stage_layers": "Auf dem Desktop, das Oberste zuerst",
     "stage_place": "Platz auf dem Bildschirm",

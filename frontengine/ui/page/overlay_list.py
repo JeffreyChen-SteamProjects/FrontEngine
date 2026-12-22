@@ -210,7 +210,9 @@ class OverlayRow(QWidget):
 
     def paintEvent(self, event) -> None:
         painter, colors, area = QPainter(self), colors_of(self), QRectF(self.rect())
-        outline = colors["accent_line"] if self.hasFocus() else colors["selected"] if self.is_selected else None
+        outline = colors["selected"] if self.is_selected else None
+        if self.hasFocus():
+            outline = colors["accent_line"]
         paint_panel(painter, area, colors, nested=True, radius=RADIUS_FIELD, outline=outline)
         kind = kind_of(self.entry.kind.icon)
         bar = QPainterPath()

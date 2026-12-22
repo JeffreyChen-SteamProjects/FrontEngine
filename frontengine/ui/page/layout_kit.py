@@ -176,10 +176,12 @@ class _SectionShell(QWidget):
             self.update()
 
     def _fit_margins(self) -> None:
-        side = 0 if self._docked else 16 if self._nested else 20
-        inset = 0 if self._docked else self._inset
-        top = (4 if self._first else 16) if self._docked else 14
-        self._column_layout.setContentsMargins(side - inset, top, side - inset, 16 if self._docked else 18)
+        if self._docked:
+            side, inset, bottom = 0, 0, 16
+            top = 4 if self._first else 16
+        else:
+            side, inset, top, bottom = 16 if self._nested else 20, self._inset, 14, 18
+        self._column_layout.setContentsMargins(side - inset, top, side - inset, bottom)
         self._heading.setContentsMargins(inset, 0, inset, 0)
 
     @property

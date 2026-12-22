@@ -2241,7 +2241,6 @@ simplified_chinese_word_dict = {
     "stage_hint": "拖动可以移动，拉角落可以缩放。",
     "stage_empty": "这个屏幕上还没有东西。把文件拖进来，或从左边挑一个。",
     "stage_drop": "松开就从这里开始。",
-    "stage_screen": "屏幕 {number}",
     "stage_screen_main": "屏幕 {number}（主要）",
     "stage_layers": "目前在画面上，上面的盖住下面的",
     "stage_place": "在屏幕上的位置",

@@ -249,7 +249,9 @@ def test_floating_controls_use_the_dark_themes_colours_and_a_shipped_arrow():
     assert (floating.TEXT, floating.EDGE, floating.HOVER) == (DARK["text"], DARK["well_edge"], DARK["hover"])
     assert (floating.CHOSEN, floating.ON_CHOSEN) == (DARK["selected"], DARK["on_selected"])
     assert floating.SHEET[-6:] == DARK["header"].lstrip("#")
-    assert (floating.ACCENT, floating.ACCENT_HOVER) == KINDS["pet"]
+    plain, hover = KINDS["pet"]
+    assert floating.ACCENT == plain
+    assert floating.ACCENT_HOVER == hover
     for ground in (floating.SHEET[-6:], floating.HOVER.lstrip("#")):
         assert app_style.contrast_ratio(floating.TEXT, "#" + ground) >= 4.5
     assert app_style.contrast_ratio(floating.ON_CHOSEN, floating.ACCENT) >= 4.5

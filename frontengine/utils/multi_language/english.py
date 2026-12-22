@@ -2248,7 +2248,6 @@ english_word_dict = {
     "stage_hint": "Drag to move it. Pull a corner to resize it.",
     "stage_empty": "Nothing is on this screen. Drop a file here, or pick something on the left.",
     "stage_drop": "Let go and it starts here.",
-    "stage_screen": "Screen {number}",
     "stage_screen_main": "Screen {number} (main)",
     "stage_layers": "On the desktop, the topmost first",
     "stage_place": "Place on the screen",

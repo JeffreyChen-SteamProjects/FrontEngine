@@ -11,7 +11,7 @@ from __future__ import annotations
 from typing import Callable, Iterable, Optional
 
 from PySide6.QtCore import QPoint, QPointF, QRect, QRectF, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QCursor, QFont, QGuiApplication, QImage, QPainter, QPainterPath, QPen, QPixmap, QScreen
+from PySide6.QtGui import QColor, QFont, QGuiApplication, QImage, QPainter, QPainterPath, QPen, QPixmap, QScreen
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from frontengine.ui.stage.layer import FILM, SHARE_WHEN_PLACED, SMALLEST, Layer
@@ -31,6 +31,12 @@ STEP, FINE_STEP = 10, 1          # arrow keys, in screen pixels
 CORNERS = {(-1, -1): Qt.CursorShape.SizeFDiagCursor, (1, 1): Qt.CursorShape.SizeFDiagCursor,
            (1, -1): Qt.CursorShape.SizeBDiagCursor, (-1, 1): Qt.CursorShape.SizeBDiagCursor}
 _ARROWS = {Qt.Key.Key_Left: (-1, 0), Qt.Key.Key_Right: (1, 0), Qt.Key.Key_Up: (0, -1), Qt.Key.Key_Down: (0, 1)}
+
+
+def _corner_point(rect: QRectF, corner: tuple[int, int]) -> QPointF:
+    """Where a corner of ``rect`` is; -1 is left or top, 1 is right or bottom."""
+    across, down = corner
+    return QPointF(rect.left() if across < 0 else rect.right(), rect.top() if down < 0 else rect.bottom())
 
 
 class StageCanvas(QWidget):
@@ -174,10 +180,10 @@ class StageCanvas(QWidget):
         if self.selected is None or not self.selected.alive or not self.selected.resizable:
             return None
         rect = self._shown_part(self.selected)
-        for across, down in CORNERS:
-            corner = QPointF(rect.left() if across < 0 else rect.right(), rect.top() if down < 0 else rect.bottom())
-            if abs(corner.x() - point.x()) <= REACH and abs(corner.y() - point.y()) <= REACH:
-                return across, down
+        for corner in CORNERS:
+            spot = _corner_point(rect, corner)
+            if abs(spot.x() - point.x()) <= REACH and abs(spot.y() - point.y()) <= REACH:
+                return corner
         return None
 
     def _shown_part(self, layer: Layer) -> QRectF:
@@ -245,8 +251,10 @@ class StageCanvas(QWidget):
             self.setCursor(CORNERS[corner])
             return
         layer = self.layer_at(point) if self.screen_area().contains(point) else None
-        self.setCursor(QCursor() if layer is None else
-                       Qt.CursorShape.SizeAllCursor if layer.movable else Qt.CursorShape.PointingHandCursor)
+        if layer is None:
+            self.unsetCursor()
+        else:
+            self.setCursor(Qt.CursorShape.SizeAllCursor if layer.movable else Qt.CursorShape.PointingHandCursor)
 
     # ----- the keyboard --------------------------------------------------------------------
 
@@ -378,9 +386,9 @@ class StageCanvas(QWidget):
             return
         painter.setPen(QPen(QColor(colors["bezel"]), 1.5))
         painter.setBrush(QColor(colors["stage_line"]))
-        for across, down in CORNERS:
-            corner = QPointF(rect.left() if across < 0 else rect.right(), rect.top() if down < 0 else rect.bottom())
-            painter.drawRect(QRectF(corner.x() - HANDLE / 2, corner.y() - HANDLE / 2, HANDLE, HANDLE))
+        for corner in CORNERS:
+            spot = _corner_point(rect, corner)
+            painter.drawRect(QRectF(spot.x() - HANDLE / 2, spot.y() - HANDLE / 2, HANDLE, HANDLE))
 
     def _paint_tag(self, painter: QPainter, rect: QRectF, layer: Layer, colors) -> None:
         """Its name, on a flag in the colour of its kind, above it or inside when there is no room."""

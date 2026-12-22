@@ -2239,7 +2239,6 @@ italian_word_dict = {
     "stage_hint": "Trascina per spostare, tira un angolo per ridimensionare.",
     "stage_empty": "Su questo schermo non c'è nulla. Trascina qui un file o scegli qualcosa a sinistra.",
     "stage_drop": "Rilascia e parte da qui.",
-    "stage_screen": "Schermo {number}",
     "stage_screen_main": "Schermo {number} (principale)",
     "stage_layers": "Sul desktop, prima quello più in alto",
     "stage_place": "Posizione sullo schermo",

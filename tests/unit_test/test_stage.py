@@ -122,7 +122,8 @@ def test_clicking_selects_the_topmost_and_clicking_beside_them_selects_none(desk
     assert [row.detail.full_text() for row in desk.stage.overlays.rows if row.is_selected] == ["low.png"]
     empty = desk.stage.canvas.to_stage(QRect(area.x() + 600, area.y() + 600, 1, 1)).topLeft().toPoint()
     QTest.mouseClick(desk.stage.canvas, LEFT, pos=empty)
-    assert desk.stage.selected is None and [layer and layer.widget for layer in seen] == [top, low, None]
+    assert desk.stage.selected is None
+    assert [layer and layer.widget for layer in seen] == [top, low, None]
 
 
 def test_one_that_covers_the_screen_is_taken_only_where_nothing_else_is(desk, area):
@@ -144,8 +145,10 @@ def test_dragging_moves_the_overlay_and_remembers_it_once(desk, area):
     assert card.settled == 0
     QTest.mouseRelease(canvas, LEFT, pos=start + QPoint(40, 30))
     moved = card.pos() - QPoint(area.x() + 100, area.y() + 100)
-    assert abs(moved.x() - 40 / canvas.scale) <= 2 and abs(moved.y() - 30 / canvas.scale) <= 2
-    assert card.size() == QSize(200, 100) and card.settled == 1
+    assert abs(moved.x() - 40 / canvas.scale) <= 2
+    assert abs(moved.y() - 30 / canvas.scale) <= 2
+    assert card.size() == QSize(200, 100)
+    assert card.settled == 1
 
 
 def _drag(canvas, point: QPoint, modifiers=Qt.KeyboardModifier.NoModifier) -> None:
@@ -162,10 +165,12 @@ def test_a_corner_resizes_it_in_its_shape_and_shift_frees_the_shape(desk, area):
     corner = desk.at(card, 1, 1)
     QTest.mousePress(canvas, LEFT, pos=corner)
     _drag(canvas, corner + QPoint(50, 0))
-    assert card.width() > 220 and card.width() == pytest.approx(card.height() * 2, abs=2)
+    assert card.width() > 220
+    assert card.width() == pytest.approx(card.height() * 2, abs=2)
     height = card.height()
     _drag(canvas, corner + QPoint(80, 0), Qt.KeyboardModifier.ShiftModifier)
-    assert card.height() < height and card.pos() == QPoint(area.x() + 100, area.y() + 100)
+    assert card.height() < height
+    assert card.pos() == QPoint(area.x() + 100, area.y() + 100)
     QTest.mouseRelease(canvas, LEFT, pos=corner + QPoint(80, 0))
 
 
@@ -207,10 +212,12 @@ def test_a_file_let_go_on_the_stage_says_where_on_the_desktop(desk, area):
     enter = QDragEnterEvent(place.toPoint(), copy, data, LEFT, none)
     QCoreApplication.sendEvent(canvas, enter)
     QCoreApplication.sendEvent(canvas, QDragMoveEvent(place.toPoint(), copy, data, LEFT, none))
-    assert enter.isAccepted() and not canvas.grab().isNull()                  # the outline of what would come
+    assert enter.isAccepted()                  # the outline of what would come
+    assert not canvas.grab().isNull()
     QCoreApplication.sendEvent(canvas, QDropEvent(place, copy, data, LEFT, none))
     [(path, point)] = dropped
-    assert path == Path("C:/clip.mp4") and (point - target).manhattanLength() <= 4
+    assert path == Path("C:/clip.mp4")
+    assert (point - target).manhattanLength() <= 4
     data.setUrls([QUrl.fromLocalFile("C:/notes.txt")])
     refused = QDragEnterEvent(place.toPoint(), copy, data, LEFT, none)
     refused.ignore()
@@ -263,7 +270,8 @@ def test_the_picture_wears_the_overlays_own_opacity(area):
     pixel = picture_of(card, QSize(40, 40)).pixelColor(20, 20)
     assert pixel.alpha() == pytest.approx(128, abs=2)
     card.draw_content = lambda _painter: 1 / 0
-    assert picture_of(card, QSize(40, 40)) is None and picture_of(card, QSize()) is None
+    assert picture_of(card, QSize(40, 40)) is None
+    assert picture_of(card, QSize()) is None
 
 
 # ----- the list under it ------------------------------------------------------------------
@@ -291,14 +299,16 @@ def test_what_is_closed_is_no_longer_selected(desk, area):
     desk.widgets.remove(card)
     card.close()
     desk.stage.refresh()
-    assert desk.stage.selected is None and desk.stage.canvas.selected is None
+    assert desk.stage.selected is None
+    assert desk.stage.canvas.selected is None
 
 
 def test_a_low_stage_keeps_its_height_for_the_miniature(desk):
     assert desk.stage.list_area.isVisible()
     desk.stage.resize(700, 420)
     _settle()
-    assert not desk.stage.list_area.isVisible() and not desk.stage.list_title.isVisible()
+    assert not desk.stage.list_area.isVisible()
+    assert not desk.stage.list_title.isVisible()
     desk.stage.resize(700, 760)
     _settle()
     assert desk.stage.list_area.isVisible()
@@ -318,11 +328,13 @@ def test_a_layer_goes_to_nine_places_and_one_that_fills_the_screen_shrinks_first
     layer.align(1, 1)
     assert card.geometry().bottomRight() == area.bottomRight() - QPoint(EDGE, EDGE)
     layer.align(-1, 0)
-    assert card.x() == area.x() + EDGE and abs(card.geometry().center().y() - area.center().y()) <= 1
+    assert card.x() == area.x() + EDGE
+    assert abs(card.geometry().center().y() - area.center().y()) <= 1
     assert card.settled == 2
     card.setGeometry(QGuiApplication.primaryScreen().geometry())
     layer.align(0, 0)
-    assert card.width() < area.width() / 2 and not layer.fills_screen
+    assert card.width() < area.width() / 2
+    assert not layer.fills_screen
     layer.restore_size()
     assert card.size() == QSize(120, 60)
 
@@ -330,7 +342,8 @@ def test_a_layer_goes_to_nine_places_and_one_that_fills_the_screen_shrinks_first
 def test_a_new_overlay_opens_around_the_point_and_stays_on_the_screen(area):
     card = Card("cat.png", "#d02020", QRect(0, 0, 10, 10))
     place_at(card, area.center())
-    assert (card.geometry().center() - area.center()).manhattanLength() <= 2 and card.isVisible()
+    assert (card.geometry().center() - area.center()).manhattanLength() <= 2
+    assert card.isVisible()
     place_at(card, area.bottomRight())
     assert area.contains(card.geometry())
     card.close()
@@ -361,7 +374,8 @@ def test_the_inspector_acts_on_the_overlay_itself(inspected, area):
     inspector, card = inspected
     changed = []
     inspector.changed.connect(lambda: changed.append(True))
-    assert inspector.name.full_text() == "cat.png" and inspector.opacity.value() == 100
+    assert inspector.name.full_text() == "cat.png"
+    assert inspector.opacity.value() == 100
     inspector.opacity.setValue(40)
     assert card.opacity == pytest.approx(.4)
     inspector.places[(-1, -1)].click()
@@ -369,24 +383,29 @@ def test_the_inspector_acts_on_the_overlay_itself(inspected, area):
     inspector.size_button.click()
     assert card.size() == QSize(120, 60)
     inspector.mouse.click()
-    assert card.overlay_locked is False and inspector.mouse.isChecked()
+    assert card.overlay_locked is False
+    assert inspector.mouse.isChecked()
     inspector.behind.click()
-    assert card.overlay_show_on_bottom and inspector.behind.isChecked()
+    assert card.overlay_show_on_bottom
+    assert inspector.behind.isChecked()
     inspector.show_button.click()
     assert not card.isVisible()
     inspector.show_button.click()
-    assert card.isVisible() and len(changed) == 6
+    assert card.isVisible()
+    assert len(changed) == 6
 
 
 def test_the_inspector_offers_only_what_the_overlay_has(inspected):
     inspector, card = inspected
-    assert not inspector.volume.isVisible() and not inspector.speed.isVisible()
+    assert not inspector.volume.isVisible()
+    assert not inspector.speed.isVisible()
     pages, fronts = [], []
     inspector.page_requested.connect(pages.append)
     inspector.front_requested.connect(lambda: fronts.append(True))
     inspector.page_button.click()
     inspector.front_button.click()
-    assert pages == ["tab_image_text"] and fronts == [True]
+    assert pages == ["tab_image_text"]
+    assert fronts == [True]
     card.overlay_draggable = False
     inspector.refresh()
     assert not any(button.isEnabled() for button in inspector.places.values())
@@ -398,8 +417,10 @@ def test_following_the_overlay_changes_nothing_on_it(inspected):
     card.set_ui_variable(.55)
     card.overlay_locked = False
     inspector.refresh()
-    assert inspector.opacity.value() == 55 and card.opacity == pytest.approx(.55)
-    assert inspector.mouse.isChecked() and card.overlay_locked is False
+    assert inspector.opacity.value() == 55
+    assert card.opacity == pytest.approx(.55)
+    assert inspector.mouse.isChecked()
+    assert card.overlay_locked is False
 
 
 # ----- where pages stand ------------------------------------------------------------------
@@ -429,25 +450,34 @@ def space():
 def test_a_page_stands_beside_the_stage_and_the_inspector_on_its_other_side(space):
     space.pages.setCurrentWidget(space.beside)
     _settle()
-    assert PAGE_LEAST <= space.pages.width() <= PAGE_MOST and space.pages.x() == 0 < space.stage.x()
-    assert space.beside.docked is True and space.stage.isVisible()
+    assert PAGE_LEAST <= space.pages.width() <= PAGE_MOST
+    assert space.pages.x() == 0 < space.stage.x()
+    assert space.beside.docked is True
+    assert space.stage.isVisible()
     space.pages.setCurrentWidget(space.desk)
     _settle()
-    assert space.pages.width() == INSPECTOR_WIDTH and space.stage.x() == 0 < space.pages.x()
+    assert space.pages.width() == INSPECTOR_WIDTH
+    assert space.stage.x() == 0 < space.pages.x()
     space.pages.setCurrentWidget(space.full)
     _settle()
-    assert space.pages.width() == space.width() and not space.stage.isVisible() and space.full.docked is False
+    assert space.pages.width() == space.width()
+    assert not space.stage.isVisible()
+    assert space.full.docked is False
 
 
 def test_a_narrow_window_gives_a_page_everything_and_the_inspector_a_place_below(space):
     space.pages.setCurrentWidget(space.beside)
     space.resize(PAGE_LEAST + STAGE_LEAST - 1, 700)
     _settle()
-    assert not space.stage.isVisible() and space.pages.width() == space.width() and space.beside.docked is False
+    assert not space.stage.isVisible()
+    assert space.pages.width() == space.width()
+    assert space.beside.docked is False
     space.pages.setCurrentWidget(space.desk)
     space.resize(INSPECTOR_WIDTH + STAGE_LEAST - 1, 700)
     _settle()
-    assert space.stage.isVisible() and space.pages.y() > space.stage.y() and space.desk.docked is True
+    assert space.stage.isVisible()
+    assert space.pages.y() > space.stage.y()
+    assert space.desk.docked is True
 
 
 # ----- in the window ----------------------------------------------------------------------
@@ -477,13 +507,18 @@ def test_a_dropped_file_opens_there_selected_with_its_settings_beside_it(window,
     window._drop_on_stage(_picture_file(tmp_path), point)
     _settle()
     [overlay] = window.image_setting_ui.image_widget_list
-    assert (overlay.geometry().center() - point).manhattanLength() <= 2 and overlay.size() == QSize(120, 60)
+    assert (overlay.geometry().center() - point).manhattanLength() <= 2
+    assert overlay.size() == QSize(120, 60)
     assert window.stage.selected.widget is overlay
     page = window.start_page
-    assert page.inspector.isVisible() and page.inspector.layer.widget is overlay and not page.banner.isVisible()
+    assert page.inspector.isVisible()
+    assert page.inspector.layer.widget is overlay
+    assert not page.banner.isVisible()
     page.inspector.done_button.click()
     _settle()
-    assert window.stage.selected is None and page.banner.isVisible() and not page.inspector.isVisible()
+    assert window.stage.selected is None
+    assert page.banner.isVisible()
+    assert not page.inspector.isVisible()
 
 
 def test_a_double_click_on_the_stage_beside_a_page_opens_the_inspector(window, tmp_path, area):
@@ -498,7 +533,8 @@ def test_a_double_click_on_the_stage_beside_a_page_opens_the_inspector(window, t
     assert window.start_page.inspector.layer.widget is overlay
     window.start_page.inspector.close_button.click()
     _settle()
-    assert window.stage.selected is None and window.image_setting_ui.image_widget_list == []
+    assert window.stage.selected is None
+    assert window.image_setting_ui.image_widget_list == []
 
 
 @pytest.mark.parametrize("language", ["English", "Traditional_Chinese", "Simplified_Chinese", "Deutsch", "Russian",
@@ -524,13 +560,16 @@ def test_the_wallpaper_choice_is_kept_and_applied(make_main_window, monkeypatch,
     window.show()
     window.sidebar.select_page_id("tab_start_text")
     _settle()
-    assert not window.stage.canvas.wallpaper.isNull() and window.wallpaper_backdrop_action.isChecked()
+    assert not window.stage.canvas.wallpaper.isNull()
+    assert window.wallpaper_backdrop_action.isChecked()
     window.wallpaper_backdrop_action.trigger()
-    assert user_setting_dict["wallpaper_backdrop"] is False and window.stage.canvas.wallpaper.isNull()
+    assert user_setting_dict["wallpaper_backdrop"] is False
+    assert window.stage.canvas.wallpaper.isNull()
     again = make_main_window({"language": "English", "theme": "dark", "wallpaper_backdrop": False})
     again.show()
     _settle()
-    assert again.stage.canvas.wallpaper.isNull() and not again.wallpaper_backdrop_action.isChecked()
+    assert again.stage.canvas.wallpaper.isNull()
+    assert not again.wallpaper_backdrop_action.isChecked()
 
 
 # ----- the wallpaper ----------------------------------------------------------------------
@@ -539,11 +578,13 @@ def test_the_wallpaper_is_read_small_and_again_only_when_it_changed(tmp_path):
     path = tmp_path / "wall.png"
     QImage(3000, 1500, QImage.Format.Format_RGB32).save(str(path))
     wallpaper = Wallpaper(lambda: path)
-    assert wallpaper.refresh() and wallpaper.image.size() == QSize(1280, 640)
+    assert wallpaper.refresh()
+    assert wallpaper.image.size() == QSize(1280, 640)
     assert not wallpaper.refresh()
     os.utime(path, (1, 1))
     assert wallpaper.refresh()
-    assert wallpaper.set_used(False) and wallpaper.image.isNull()
+    assert wallpaper.set_used(False)
+    assert wallpaper.image.isNull()
 
 
 @pytest.mark.parametrize("content", [b"", b"not a picture", None])
@@ -568,9 +609,12 @@ def test_a_huge_wallpaper_file_is_not_read(tmp_path, monkeypatch):
 def test_a_wallpaper_on_the_network_is_never_touched(monkeypatch, tmp_path):
     monkeypatch.setenv("APPDATA", str(tmp_path))
     remote = Path(r"\\server\share\wall.jpg")
-    assert wallpaper_module.is_remote(remote) and not wallpaper_module.is_remote(tmp_path / "wall.png")
+    assert wallpaper_module.is_remote(remote)
+    assert not wallpaper_module.is_remote(tmp_path / "wall.png")
     copy = wallpaper_module.local_wallpaper(remote)
-    assert copy.name == "TranscodedWallpaper" and tmp_path in copy.parents
+    assert copy.name == "TranscodedWallpaper"
+    assert tmp_path in copy.parents
     assert wallpaper_module.local_wallpaper(tmp_path / "wall.png") == tmp_path / "wall.png"
     monkeypatch.delenv("APPDATA")
-    assert wallpaper_module.local_wallpaper(remote) is None and wallpaper_module.local_wallpaper(None) is None
+    assert wallpaper_module.local_wallpaper(remote) is None
+    assert wallpaper_module.local_wallpaper(None) is None

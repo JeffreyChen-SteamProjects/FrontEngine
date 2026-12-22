@@ -782,8 +782,8 @@ class FrontEngineMainUI(QMainWindow):
         else:
             self.sidebar.add_divided_group(group_key)
         for widget, lang_key, icon_name in entries:
-            self.workspace.set_way(widget, STAGE if widget is self.start_page
-                                   else FULL if lang_key in FULL_PAGES else BESIDE)
+            way = FULL if lang_key in FULL_PAGES else BESIDE
+            self.workspace.set_way(widget, STAGE if widget is self.start_page else way)
             widget.set_mark(icon_name)
             index = self.page_stack.addWidget(widget)
             self.sidebar.add_page(lang_key, index, icon_name=icon_name)

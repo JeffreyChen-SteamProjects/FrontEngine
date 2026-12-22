@@ -2239,7 +2239,6 @@ french_word_dict = {
     "stage_hint": "Glissez pour déplacer, tirez un coin pour redimensionner.",
     "stage_empty": "Rien sur cet écran. Déposez un fichier ici ou choisissez à gauche.",
     "stage_drop": "Relâchez : ça démarre ici.",
-    "stage_screen": "Écran {number}",
     "stage_screen_main": "Écran {number} (principal)",
     "stage_layers": "Sur le bureau, le plus haut d'abord",
     "stage_place": "Place à l'écran",

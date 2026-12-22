@@ -126,10 +126,10 @@ class LayerInspector(QWidget):
         grid.setContentsMargins(0, 0, 0, 0)
         grid.setSpacing(5)
         self.places: dict[tuple[int, int], PlaceButton] = {}
-        for across, down in PLACES:
-            button = self.places[(across, down)] = PlaceButton(across, down)
-            button.clicked.connect(lambda _checked=False, where=(across, down): self._do(
-                lambda layer: layer.align(*where)))
+        for place in PLACES:
+            across, down = place
+            button = self.places[place] = PlaceButton(across, down)
+            button.clicked.connect(lambda _checked=False, where=place: self._do(lambda layer: layer.align(*where)))
             grid.addWidget(button, down + 1, across + 1)
         grid.setColumnStretch(3, 1)
         self.place.add_widget(grid_holder)
