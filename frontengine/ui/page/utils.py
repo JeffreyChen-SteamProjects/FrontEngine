@@ -76,20 +76,6 @@ def show_on_selected_monitor(widget: QWidget, fullscreen_checkbox: QCheckBox, mo
         widget.show()
 
 
-def show_on_primary_screen(widget: QWidget, fullscreen_checkbox: QCheckBox) -> None:
-    """
-    在主要螢幕顯示視窗，並依據是否全螢幕顯示
-    Show the widget on the primary screen, fullscreen if checked
-
-    :param widget: 要顯示的視窗 (Widget to display)
-    :param fullscreen_checkbox: 是否全螢幕的勾選框 (Checkbox for fullscreen option)
-    """
-    if fullscreen_checkbox.isChecked():
-        widget.showFullScreen()
-    else:
-        widget.show()
-
-
 def dispatch_to_monitors(
     parent: QWidget,
     show_all_screen: bool,

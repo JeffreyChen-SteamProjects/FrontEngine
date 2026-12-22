@@ -758,11 +758,16 @@ class FrontEngineMainUI(QMainWindow):
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
-        self.navigation.set_window_width(event.size().width())
-        self.overlay_status.set_compact(event.size().width() < NARROW_STATUS)
+        if self.lifetime.closed:                     # its parts are already being deleted
+            return
+        # Not event.size(): shown maximised, Windows delivers one event that still carries the size from
+        # before, and no other after it, which left the sidebar folded on a full screen.
+        size = self.size()
+        self.navigation.set_window_width(size.width())
+        self.overlay_status.set_compact(size.width() < NARROW_STATUS)
         if self._status_row:
             # After this layout pass, and only while the row lives.
-            room = event.size().height() >= STATUS_ROW_FROM_HEIGHT
+            room = size.height() >= STATUS_ROW_FROM_HEIGHT
             bar = self.overlay_status
             QTimer.singleShot(0, bar, lambda: bar.setVisible(room))
 

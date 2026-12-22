@@ -429,10 +429,6 @@ class ControlCenterUI(SettingPage):
     def desktop_pinned(self) -> bool:
         return self._desktop_pinned
 
-    @owned_action
-    def toggle_desktop_pin(self) -> None:
-        self.set_desktop_pin(not self._desktop_pinned)
-
     def _all_overlay_widget_lists(self) -> list:
         """回傳所有覆蓋層 widget 清單 / All overlay widget lists."""
         lists = [
@@ -625,11 +621,6 @@ class ControlCenterUI(SettingPage):
         self._show_switch(self.chroma_key_check, self._chroma_key)
 
     @owned_action
-    def toggle_chroma_key(self) -> None:
-        """切換綠幕背景 / Toggle the chroma key background."""
-        self.set_chroma_key(not getattr(self, "_chroma_key", False))
-
-    @owned_action
     def reset_overlay_positions(self) -> None:
         """忘掉記住的覆蓋層位置，之後開的覆蓋層回到各自的預設顯示方式。"""
         front_engine_logger.info("ControlCenterUI reset_overlay_positions")
@@ -727,11 +718,6 @@ class ControlCenterUI(SettingPage):
     @property
     def hidden_from_capture_by_user(self) -> bool:
         return self._capture_manual
-
-    @owned_action
-    def toggle_low_power(self) -> None:
-        """切換省電模式 / Toggle low-power mode."""
-        self.set_low_power(not getattr(self, "_low_power", False))
 
     def current_quality_tier(self) -> str:
         """目前選到的畫質檔位。"""
