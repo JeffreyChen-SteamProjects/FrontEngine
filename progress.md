@@ -171,7 +171,7 @@
 
 - [ ] #133 寵物家園頁。家園畫面固定在上方，分頁在下方自己捲動，歡迎卡與居民需求改為精簡版。
 
-- [ ] #139 重寫 README 與文件。`README.md`、九種翻譯與 `docs/source/docs/` 七棵文件樹整份重寫，不是補段落：依使用者想做的事重新編排，先講怎麼開始與怎麼收掉，再逐頁說明；長段落拆成短句與清單，過時與重複的內容刪掉，按鈕與選單名稱和畫面一致。十份 README、七棵文件樹的章節與內容要對齊。排在 #132 之後、#133 之前。
+- [ ] #139 重寫 `docs/source/docs/` 七棵文件樹其餘各頁（十份 README、`docs/development.md` 與七個媒體頁已完成，見 `docs/updates/2026-12.md`）。整份重寫，不是補段落：每頁先講怎麼做，再列設定；長段落拆成短句與清單，按鈕名稱和畫面一致。`menus`、`runtime_interoperability`、`how_to_extend_ui`、`release_process` 四頁拆成 `presets`、`settings`、`privacy`、`platforms`、`add_ons`，開發者內容移到 `docs/development.md`。順序：接著就做，早於 #133。
 
 ## 寵物家園擴充計畫
 

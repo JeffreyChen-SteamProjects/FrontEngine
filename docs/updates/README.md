@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261222-05 | 2026-12-22 | README 與九種翻譯整份重寫，開發內容移到獨立的指南 | #docs #readme | [2026-12.md](2026-12.md) |
 | U-20261222-04 | 2026-12-22 | 媒體頁重做：一張來源卡片、一個「顯示在哪裡」、調整立即生效、每頁能關掉自己開的東西 | #done #ui #ux #overlays | [2026-12.md](2026-12.md) |
 | U-20261222-03 | 2026-12-22 | 開始頁與設定頁：從一個地方把東西放上畫面、從一個地方改所有設定 | #done #ui #ux #settings | [2026-12.md](2026-12.md) |
 | U-20261222-02 | 2026-12-22 | 控制中心：目前在畫面上的東西逐項列出，各自可調整與關閉 | #done #ui #ux #overlays | [2026-12.md](2026-12.md) |
@@ -499,7 +500,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | File | Period | Entries |
 |---|---|---:|
-| [2026-12.md](2026-12.md) | 2026-12 | 6 |
+| [2026-12.md](2026-12.md) | 2026-12 | 7 |
 | [2026-11-b.md](2026-11-b.md) | 2026-11 | 23 |
 | [2026-11.md](2026-11.md) | 2026-11 | 265 |
 | [2026-10.md](2026-10.md) | 2026-10 | 129 |
