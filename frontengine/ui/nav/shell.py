@@ -1,6 +1,6 @@
 """
 The window frame's own pieces: the brand mark, the command-search entry and the
-navigation panel that holds them with the sidebar; and the overlay status bar.
+navigation panel that holds them with the sidebar; and the overlay status.
 
 They paint their icons from the design tokens of the current theme and redraw
 them when the palette changes, like the sidebar does. The panel folds to a rail
@@ -9,18 +9,19 @@ of icons - by its button, Ctrl+B, or by itself while the window is narrow.
 from __future__ import annotations
 
 from PySide6.QtCore import QEvent, QRectF, QSize, QTimer, Qt, Signal
-from PySide6.QtGui import QColor, QImage, QPainter, QPixmap
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtGui import QColor, QIcon, QImage, QPainter, QPixmap
+from PySide6.QtWidgets import QBoxLayout, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from frontengine.ui.nav.sidebar import RAIL_WIDTH, SIDEBAR_WIDTH, NavigationSidebar
 from frontengine.ui.style.glass import colors_of, paint_panel, tone_of as _tone
-from frontengine.ui.style.nav_icons import pixmap
-from frontengine.ui.style.tokens import SHADOW_DEPTH, palette_for
+from frontengine.ui.style.nav_icons import icon, pixmap
+from frontengine.ui.style.tokens import palette_for
 from frontengine.utils.multi_language.retranslate import retranslator, translate
 
 SHORTCUT_HINT = "Ctrl+K"
 FOLD_SHORTCUT = "Ctrl+B"
 NARROW_WINDOW = 860         # below this window width the panel folds by itself
+NARROW_STATUS = 720         # and below this one the overlay status shows icons instead of words
 OUTER = 12                  # between the window's edge and the panel
 EDGE = 8                    # between the panel's edge and what is on it
 PANEL_WIDTH = SIDEBAR_WIDTH + 2 * EDGE + OUTER
@@ -54,7 +55,7 @@ class BrandMark(QWidget):
         super().__init__(parent)
         self.setObjectName("brandMark")
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(6, 0, 6, 4)
+        layout.setContentsMargins(6, 0, 0, 0)
         layout.setSpacing(10)
         self.mark = QLabel()
         self.mark.setFixedSize(30, 30)
@@ -69,6 +70,7 @@ class BrandMark(QWidget):
 
     def set_compact(self, compact: bool) -> None:
         self.name.setVisible(not compact)
+        self.layout().setContentsMargins(8 if compact else 6, 0, 0, 0)
 
     def changeEvent(self, event: QEvent) -> None:
         super().changeEvent(event)
@@ -115,46 +117,32 @@ class CommandSearchButton(QPushButton):
 
 
 class FoldButton(QPushButton):
-    """Folds and opens the navigation panel."""
+    """Folds and opens the navigation panel: an icon beside the brand, its name in the tool tip."""
+
+    SIDE = 30
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setObjectName("foldButton")
         self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setMinimumHeight(34)
-        self._compact = False
-        self._caption = QLabel()
-        self._caption.setObjectName("foldCaption")
-        self._arrow = QLabel()
-        layout = QHBoxLayout(self)
-        layout.setContentsMargins(10, 0, 10, 0)
-        layout.setSpacing(8)
-        for label in (self._arrow, self._caption):
-            label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
-        layout.addWidget(self._arrow)
-        layout.addWidget(self._caption, 1)
+        self.setFixedSize(self.SIDE, self.SIDE)
+        self._text = ("nav_fold", "Fold the sidebar")
         retranslator.bind_call(self._retranslate)
         self.set_compact(False)
 
     def set_compact(self, compact: bool) -> None:
-        self._compact = compact
-        key, fallback = ("nav_unfold", "Open the sidebar") if compact else ("nav_fold", "Fold the sidebar")
-        self._text = (key, fallback)
-        self._caption.setVisible(not compact)
+        self._text = ("nav_unfold", "Open the sidebar") if compact else ("nav_fold", "Fold the sidebar")
         self._retranslate()
-        self.layout().setContentsMargins(14 if compact else 13, 0, 10, 0)
         self._refresh()
 
     def _retranslate(self) -> None:
-        """The tool tip carries the shortcut, so the caption has the panel's width to itself."""
         text = translate(*self._text)
-        self._caption.setText(text)
         self.setAccessibleName(text)
         self.setToolTip(f"{text} ({FOLD_SHORTCUT})")
 
     def _refresh(self) -> None:
-        name = "chevron-right" if self._compact else "chevron-left"
-        self._arrow.setPixmap(pixmap(name, palette_for(_tone(self))["muted"], 16))
+        self.setIcon(icon("panel", palette_for(_tone(self))["muted"]))
+        self.setIconSize(QSize(18, 18))
 
     def changeEvent(self, event: QEvent) -> None:
         super().changeEvent(event)
@@ -163,7 +151,7 @@ class FoldButton(QPushButton):
 
 
 class NavigationPanel(QWidget):
-    """A floating glass panel: brand, command search, the pages and the fold button."""
+    """A floating glass panel: the brand with the fold button, command search and the pages."""
 
     compact_changed = Signal(bool)      # the user's own choice, for persistence
 
@@ -178,13 +166,16 @@ class NavigationPanel(QWidget):
         self._chosen = False            # folded by the user
         self._narrow = False            # the window leaves no room
         self._opened_narrow = False     # opened by hand although it is narrow
+        self._head = QBoxLayout(QBoxLayout.Direction.LeftToRight)      # one above the other on the rail
+        self._head.setSpacing(4)
+        self._head.addWidget(self.brand, 1)
+        self._head.addWidget(self.fold_button, 0, Qt.AlignmentFlag.AlignHCenter)
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(OUTER + EDGE, 18, EDGE, 24)
-        layout.setSpacing(10)
-        layout.addWidget(self.brand)
+        layout.setContentsMargins(OUTER + EDGE, 14, EDGE, 18)
+        layout.setSpacing(8)
+        layout.addLayout(self._head)
         layout.addWidget(self.search)
         layout.addWidget(sidebar, 1)
-        layout.addWidget(self.fold_button)
         self._apply()
 
     def paintEvent(self, event) -> None:
@@ -231,29 +222,37 @@ class NavigationPanel(QWidget):
         self.setMinimumWidth(RAIL_PANEL_WIDTH)
         self.setMaximumWidth(RAIL_PANEL_WIDTH if compact else PANEL_WIDTH)
         self.updateGeometry()
+        self._head.setDirection(QBoxLayout.Direction.TopToBottom if compact else QBoxLayout.Direction.LeftToRight)
         for part in (self.brand, self.search, self.fold_button):
             part.set_compact(compact)
 
 
 class OverlayStatusBar(QWidget):
-    """What is on screen right now, and the two things to do about it, on every page."""
+    """What is on screen right now, and the two things to do about it, on every page.
+
+    It sits at the end of the menu bar, so it takes no height from the page."""
 
     toggle_requested = Signal(bool)          # True: hide every overlay; False: show them again
     close_requested = Signal()
+    relabelled = Signal()                    # its width changed: whoever placed it lays it out again
 
     POLL_MS = 1000
+    HEIGHT = 29                              # a menu title's height, so the words share its line
 
     def __init__(self, overlays, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setObjectName("overlayStatus")
         self._overlays = overlays            # returns the live overlays, asked again every time
         self.visible_count, self.hidden_count, self.heard_count = 0, 0, 0
-        self.text = QLabel()
+        self._compact = False
+        self.lamp, self.text = QLabel(), QLabel()
         self.text.setObjectName("statusText")
         self.toggle_button, self.close_button = QPushButton(), QPushButton()
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(20, 5, 10, 5 + SHADOW_DEPTH)
-        layout.setSpacing(4)
+        layout.setContentsMargins(12, 0, 16, 0)
+        self.setMinimumHeight(self.HEIGHT)
+        layout.setSpacing(6)
+        layout.addWidget(self.lamp)
         layout.addWidget(self.text, 1)
         for button in (self.toggle_button, self.close_button):
             button.setObjectName("statusAction")
@@ -261,7 +260,6 @@ class OverlayStatusBar(QWidget):
             layout.addWidget(button)
         self.toggle_button.clicked.connect(lambda: self.toggle_requested.emit(self.visible_count > 0))
         self.close_button.clicked.connect(self.close_requested.emit)
-        retranslator.bind(self.close_button, "control_center_close_all", "Close all")
         self._timer = QTimer(self)
         self._timer.setInterval(self.POLL_MS)
         self._timer.timeout.connect(self.refresh)
@@ -276,6 +274,22 @@ class OverlayStatusBar(QWidget):
     def hideEvent(self, event) -> None:
         self._timer.stop()
         super().hideEvent(event)
+
+    def changeEvent(self, event: QEvent) -> None:
+        super().changeEvent(event)
+        if event.type() == QEvent.Type.PaletteChange:
+            self._retranslate()
+
+    def set_compact(self, compact: bool) -> None:
+        """Icons and a count instead of words, where the menus need the room."""
+        if compact == self._compact:
+            return
+        self._compact = compact
+        for button in (self.toggle_button, self.close_button):
+            button.setProperty("iconOnly", compact)
+            button.style().unpolish(button)
+            button.style().polish(button)
+        self._retranslate()
 
     def refresh(self) -> None:
         """Count the overlays again and relabel only when something changed."""
@@ -298,20 +312,49 @@ class OverlayStatusBar(QWidget):
             self.visible_count, self.hidden_count, self.heard_count = visible, hidden, heard
             self._retranslate()
 
-    def _retranslate(self) -> None:
+    def _summary(self) -> str:
         if self.visible_count:
-            text = translate("overlay_status_visible", "Overlays on screen: {count}").format(count=self.visible_count)
-        elif self.hidden_count:
-            text = translate("overlay_status_hidden", "Overlays hidden: {count}").format(count=self.hidden_count)
-        else:
-            text = translate("overlay_status_none", "Nothing on screen")
-        self.text.setText(text)
-        key, fallback = ("control_center_hide_all", "Hide all") if self.visible_count or not self.hidden_count \
-            else ("control_center_show_all", "Show all")
-        self.toggle_button.setText(translate(key, fallback))
+            return translate("overlay_status_visible", "Overlays on screen: {count}").format(count=self.visible_count)
+        if self.hidden_count:
+            return translate("overlay_status_hidden", "Overlays hidden: {count}").format(count=self.hidden_count)
+        return translate("overlay_status_none", "Nothing on screen")
+
+    def _retranslate(self) -> None:
+        colors = palette_for(_tone(self))
+        self.lamp.setPixmap(_lamp(colors["accent"] if self.visible_count else colors["faint"]))
+        summary, count = self._summary(), self.visible_count or self.hidden_count
+        self.text.setText((str(count) if count else "") if self._compact else summary)
+        self.setToolTip(summary if self._compact else "")
+        self.setAccessibleName(summary)
+        hides = bool(self.visible_count or not self.hidden_count)
+        toggle = ("control_center_hide_all", "Hide all") if hides else ("control_center_show_all", "Show all")
+        self._label(self.toggle_button, *toggle, "hide" if hides else "eye")
+        self._label(self.close_button, "control_center_close_all", "Close all", "close")
         self.toggle_button.setEnabled(bool(self.visible_count or self.hidden_count))
         self.close_button.setEnabled(bool(self.visible_count or self.hidden_count or self.heard_count))
+        # With nothing to act on the buttons are only noise beside the menus.
+        for button in (self.toggle_button, self.close_button):
+            button.setVisible(button.isEnabled())
+        self.updateGeometry()
+        self.relabelled.emit()
 
-    def paintEvent(self, event) -> None:
-        painter = QPainter(self)
-        paint_panel(painter, QRectF(self.rect()), colors_of(self), radius=17)
+    def _label(self, button: QPushButton, key: str, fallback: str, icon_name: str) -> None:
+        text = translate(key, fallback)
+        button.setText("" if self._compact else text)
+        button.setIcon(icon(icon_name, palette_for(_tone(self))["text"]) if self._compact else QIcon())
+        button.setAccessibleName(text)
+        button.setToolTip(text if self._compact else "")
+
+
+def _lamp(color: str, size: int = 8, ratio: float = 2.0) -> QPixmap:
+    """A small round light in ``color``."""
+    result = QPixmap(round(size * ratio), round(size * ratio))
+    result.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(result)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(QColor(color))
+    painter.drawEllipse(QRectF(0, 0, size * ratio, size * ratio))
+    painter.end()
+    result.setDevicePixelRatio(ratio)
+    return result

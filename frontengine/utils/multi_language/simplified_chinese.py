@@ -1,6 +1,6 @@
 simplified_chinese_word_dict = {
     # 菜單欄
-    "menu_bar_language": "选择语言",
+    "menu_bar_language": "语言",
     "menu_bar_ui_style": "选择界面风格",
     # 语言菜单栏
     "language_menu_bar_english": "英文",
@@ -22,9 +22,7 @@ simplified_chinese_word_dict = {
     "tab_control_center_text": "控制中心",
     # 左側导览的群组标题 / Group headings in the left-hand navigation
     "nav_group_on_screen": "显示在屏幕上",
-    "nav_group_desktop": "桌面",
     "nav_group_work": "工作",
-    "nav_group_control": "控制",
     "nav_group_extensions": "扩展",
     # 分区标题 / Section headings
     "wallpaper_react_strength": "强度",
@@ -236,8 +234,7 @@ simplified_chinese_word_dict = {
     "how_to_critical_exit_action": "怎么强制关闭",
     "how_to_critical_exit": "按下 F12 可以紧急关闭",
     # HowTo Menu
-    "doc_menu_label": "文档",
-    "doc_menu_open_doc": "开启文件",
+    "doc_menu_open_doc": "在线文档",
     # 预设集、控制中心、简报、护眼、桌布与专注
     "workshop_menu_import": "导入创意工坊内容…",
     "workshop_pick_steam": "Steam 装在哪里?",
@@ -1500,7 +1497,6 @@ simplified_chinese_word_dict = {
     'pet_light_started': "已放置光点。选择结束互动可收起。",
     # Pet home
     "tab_pet_home_text": "宠物家园",
-    "nav_group_home": "家园",
     "pet_home_title": "宠物家园",
     "pet_home_subtitle": "宠物在自己的小家园里生活、工作与休息。摆好家具、安排工作，它们会自己安排一天。",
     "pet_home_view": "家园画面",

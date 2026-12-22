@@ -3,7 +3,7 @@ _SIZE_LABEL = 'Размер'
 
 russian_word_dict = {
     # Menubar
-    "menu_bar_language": "Выбор языка",
+    "menu_bar_language": "Язык",
     "menu_bar_ui_style": "Выбор стиля интерфейса",
     # Language Menubar
     "language_menu_bar_english": "Английский",
@@ -25,9 +25,7 @@ russian_word_dict = {
     "tab_control_center_text": "Центр управления",
     # 左側導覽的群組標題 / Group headings in the left-hand navigation
     "nav_group_on_screen": "НА ЭКРАНЕ",
-    "nav_group_desktop": "РАБОЧИЙ СТОЛ",
     "nav_group_work": "РАБОТА",
-    "nav_group_control": "УПРАВЛЕНИЕ",
     "nav_group_extensions": "РАСШИРЕНИЯ",
     # 分區標題 / Section headings
     "wallpaper_react_strength": "Сила",
@@ -239,8 +237,7 @@ russian_word_dict = {
     "how_to_critical_exit_action": "Как принудительно закрыть",
     "how_to_critical_exit": "Нажмите F12, чтобы срочно закрыть",
     # HowTo Menu
-    "doc_menu_label": "Документация",
-    "doc_menu_open_doc": "Открыть документацию",
+    "doc_menu_open_doc": "Онлайн-документация",
     # Presety, pitomets, vidzhety, instrumenty, privatnost, pult i vitrina
     "workshop_menu_import": "Импортировать содержимое Мастерской…",
     "workshop_pick_steam": "Где установлен Steam?",
@@ -929,8 +926,8 @@ russian_word_dict = {
     "nav_unfold": "Развернуть боковую панель",
     "ui_fold_all": "Свернуть все",
     "ui_unfold_all": "Развернуть все",
-    "overlay_status_visible": "Оверлеев на экране: {count}",
-    "overlay_status_hidden": "Скрыто оверлеев: {count}",
+    "overlay_status_visible": "На экране: {count}",
+    "overlay_status_hidden": "Скрыто: {count}",
     "overlay_status_none": "На экране ничего нет",
     "settings_menu_wallpaper_backdrop": "Фон по обоям рабочего стола",
     'ui_hide_details': 'Скрыть настройки',
@@ -1501,7 +1498,6 @@ russian_word_dict = {
     'pet_light_started': "Световая точка установлена. Завершение взаимодействия убирает её.",
     # Pet home
     "tab_pet_home_text": "Дом питомцев",
-    "nav_group_home": "Дом",
     "pet_home_title": "Дом питомцев",
     "pet_home_subtitle": "Питомцы живут, работают и отдыхают в собственном маленьком доме. Расставьте мебель, дайте им работу — и они сами распорядятся своим днём.",
     "pet_home_view": "Вид дома",

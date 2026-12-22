@@ -72,7 +72,15 @@ responding, pressing **F12** shuts FrontEngine down immediately.
 The menu bar
 ============
 
-* **Language** - seven languages: English, 繁體中文, 简体中文, Deutsch,
+* **Features** - every tool grouped by purpose, with a search. See :doc:`menus`.
+* **Presets** - save how every page is set up under a name and bring it back
+  later. See :doc:`menus`.
+* **Settings** - the interface language and the theme come first (light, dark or following the system,
+  optionally on a day/night schedule), then hotkeys, autostart, smart pause, app profiles, reminders,
+  signage mode, phone remote, screen-sharing privacy, screen time and clipboard
+  history. Also :doc:`menus`.
+
+  There are seven languages: English, 繁體中文, 简体中文, Deutsch,
   Русский, Français, Italiano. The interface changes immediately; no restart,
   and whatever you have open stays open.
 
@@ -80,16 +88,12 @@ The menu bar
   seven, FrontEngine starts in that language instead of English. It only
   happens once: after you pick a language here, yours is the one that is
   used. Steam is read locally - no account, no network, nothing is sent.
-* **UI Style** - the colour theme, optionally on a day/night schedule.
-* **Presets** - save how every page is set up under a name and bring it back
-  later. See :doc:`menus`.
-* **Settings** - hotkeys, autostart, smart pause, app profiles, reminders,
-  signage mode, phone remote, screen-sharing privacy, screen time and clipboard
-  history. Also :doc:`menus`.
 * **Help** - *How to use...* opens a short guide inside the application, the
-  same ground this page covers. It also holds the issue tracker and a reminder
-  of the F12 shortcut.
-* **Doc** - opens this documentation in a browser.
+  same ground this page covers. It also opens this documentation in a browser and
+  holds the issue tracker and a reminder of the F12 shortcut.
+
+The right end of the menu bar shows how many overlays are on screen, with buttons to
+hide, show or close them all.
 
 The pages
 =========
@@ -123,4 +127,4 @@ Target-monitor choices and the Recent placeholder update when you change the int
 
 Pet interaction feedback appears above Perform interaction so it remains near the keyboard focus. In narrow windows, section headings and their details buttons wrap; pet identity and interaction fields keep a readable minimum width and move below their labels when needed. Selected pets, field values and commands are preserved.
 
-The window folds. The button at the bottom of the sidebar, or Ctrl+B, folds the sidebar to a rail of icons; a narrow window folds it by itself and opens it again when it widens. Every section folds from its heading, and pages with several sections have a Fold all / Open all button; both choices are remembered. On a short window the page header gives up its subtitle. A status bar at the bottom of every page says how many overlays are on screen and hides, shows or closes them all. The picture behind the window is your desktop wallpaper, read on this computer and blurred; *Settings → Theme → Background from the desktop wallpaper* turns that off.
+The window folds. The button at the top of the sidebar, or Ctrl+B, folds the sidebar to a rail of icons; a narrow window folds it by itself and opens it again when it widens. Every section folds from its heading, and pages with several sections have a Fold all / Open all button; both choices are remembered. On a short window the page header gives up its subtitle. The right end of the menu bar says how many overlays are on screen and hides, shows or closes them all; on macOS, which shows the menus itself, this sits under the page. The sidebar rows share the window's height, so every page is in sight without scrolling except in a very short window, and FrontEngine reopens on the page you left it on. The picture behind the window is your desktop wallpaper, read on this computer and blurred; *Settings → Theme → Background from the desktop wallpaper* turns that off.

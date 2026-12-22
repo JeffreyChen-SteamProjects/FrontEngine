@@ -20,7 +20,8 @@ bind(); this uses the bind_call() escape hatch and rewrites the lot on a
 language change.
 
 Rows are painted by their own delegate: the selected page is a solid pill.
-``set_compact`` folds the list to a rail of icons.
+``set_compact`` folds the list to a rail of icons. Page rows share the list's
+height, so every page is in sight without scrolling in all but a short window.
 """
 from __future__ import annotations
 
@@ -37,7 +38,8 @@ from frontengine.utils.multi_language.retranslate import retranslator, translate
 
 SIDEBAR_WIDTH = 196
 RAIL_WIDTH = 46                        # folded: icons only
-ROW_HEIGHT, GROUP_HEIGHT, RAIL_GROUP_HEIGHT = 36, 30, 14
+ROW_HEIGHT, GROUP_HEIGHT, DIVIDER_HEIGHT = 36, 24, 14
+ROW_HEIGHT_MIN = 28                    # a page row in a short window; below this the list scrolls
 
 # 群組標題與分頁列用 UserRole 區分，樣式與點擊行為都看這個值。
 # Group headings and page rows are told apart by this UserRole value, which
@@ -50,6 +52,7 @@ ROLE_PAGE_ID = Qt.ItemDataRole.UserRole + 2
 ROLE_GROUP = Qt.ItemDataRole.UserRole + 3     # the group key a page row belongs to
 ROLE_ICON = Qt.ItemDataRole.UserRole + 4      # nav_icons name of a page row
 KIND_GROUP = "group"
+KIND_DIVIDER = "divider"               # a line above a group that has no heading
 KIND_PAGE = "page"
 
 
@@ -61,8 +64,11 @@ class NavigationDelegate(QStyledItemDelegate):
         colors = palette_for(tone_of(sidebar))
         painter.save()
         painter.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.SmoothPixmapTransform)
-        if index.data(ROLE_KIND) == KIND_GROUP:
-            self._paint_group(painter, option, index, colors, sidebar.compact)
+        kind = index.data(ROLE_KIND)
+        if kind == KIND_DIVIDER or (kind == KIND_GROUP and sidebar.compact):
+            self._paint_divider(painter, option, colors, sidebar.compact)
+        elif kind == KIND_GROUP:
+            self._paint_group(painter, option, index, colors)
         else:
             self._paint_page(painter, option, index, colors, sidebar.compact)
         painter.restore()
@@ -72,21 +78,22 @@ class NavigationDelegate(QStyledItemDelegate):
         painter.drawText(rect, Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft,
                          painter.fontMetrics().elidedText(text, Qt.TextElideMode.ElideRight, rect.width()))
 
-    def _paint_group(self, painter, option, index, colors, compact: bool) -> None:
-        if compact:
-            middle = QRectF(option.rect).center()
-            painter.setPen(QPen(QColor(colors["well_edge"]), 1.5))
-            painter.drawLine(int(middle.x()) - 9, int(middle.y()), int(middle.x()) + 9, int(middle.y()))
-            return
+    @staticmethod
+    def _paint_divider(painter, option, colors, compact: bool) -> None:
+        middle, half = QRectF(option.rect).center(), 9 if compact else option.rect.width() // 2 - 14
+        painter.setPen(QPen(QColor(colors["well_edge"]), 1.5))
+        painter.drawLine(int(middle.x()) - half, int(middle.y()), int(middle.x()) + half, int(middle.y()))
+
+    def _paint_group(self, painter, option, index, colors) -> None:
         font = QFont(option.font)
         font.setPixelSize(11)
         painter.setFont(font)
         hovered = bool(option.state & QStyle.StateFlag.State_MouseOver)
         painter.setPen(QColor(colors["text" if hovered else "muted"]))
-        self._text(painter, QRect(option.rect).adjusted(14, 8, -30, 0), index.data(Qt.ItemDataRole.DisplayRole))
+        self._text(painter, QRect(option.rect).adjusted(14, 6, -30, 0), index.data(Qt.ItemDataRole.DisplayRole))
         chevron = index.data(Qt.ItemDataRole.DecorationRole)
         if chevron is not None:
-            chevron.paint(painter, QRect(option.rect.right() - 28, option.rect.center().y() - 3, 14, 14))
+            chevron.paint(painter, QRect(option.rect.right() - 28, option.rect.center().y() - 4, 14, 14))
 
     def _paint_page(self, painter, option, index, colors, compact: bool) -> None:
         selected = bool(option.state & QStyle.StateFlag.State_Selected)
@@ -126,6 +133,7 @@ class NavigationSidebar(QListWidget):
         super().__init__(parent)
         self.setObjectName("navSidebar")
         self.compact = False
+        self._row_height = ROW_HEIGHT
         self.setFixedWidth(SIDEBAR_WIDTH)
         self.setMouseTracking(True)
         self.setItemDelegate(NavigationDelegate(self))
@@ -159,6 +167,18 @@ class NavigationSidebar(QListWidget):
         self._labels.append((item, title_key, fallback))
         return item
 
+    def add_divided_group(self, key: str) -> Optional[QListWidgetItem]:
+        """A group without a heading: a line above it, or nothing when it opens the list. It never folds."""
+        self._group = key
+        if not self.count():
+            return None
+        item = QListWidgetItem()
+        item.setData(ROLE_KIND, KIND_DIVIDER)
+        item.setFlags(Qt.ItemFlag.NoItemFlags)
+        item.setSizeHint(self._row_size(KIND_DIVIDER))
+        self.addItem(item)
+        return item
+
     def add_page(self, title_key: str, page_index: int, fallback: str = "",
                  page_id: Optional[str] = None, icon_name: str = "extension") -> QListWidgetItem:
         """加一列分頁。page_index 對應 QStackedWidget 裡的索引；page_id 預設為語言鍵。"""
@@ -173,6 +193,7 @@ class NavigationSidebar(QListWidget):
         item.setSizeHint(self._row_size(KIND_PAGE))
         self.addItem(item)
         self._labels.append((item, title_key, fallback))
+        self._fit_rows()
         return item
 
     def select_page(self, page_index: int) -> bool:
@@ -191,8 +212,31 @@ class NavigationSidebar(QListWidget):
     def _row_size(self, kind: str) -> QSize:
         width = RAIL_WIDTH if self.compact else SIDEBAR_WIDTH
         if kind == KIND_PAGE:
-            return QSize(width, ROW_HEIGHT)
-        return QSize(width, RAIL_GROUP_HEIGHT if self.compact else GROUP_HEIGHT)
+            return QSize(width, self._row_height)
+        return QSize(width, DIVIDER_HEIGHT if self.compact or kind == KIND_DIVIDER else GROUP_HEIGHT)
+
+    def _fit_rows(self) -> None:
+        """Give the page rows the height there is, from ROW_HEIGHT_MIN to ROW_HEIGHT.
+
+        Every page counts, folded away or not, so folding a group does not make the rest jump."""
+        kinds = [self.item(row).data(ROLE_KIND) for row in range(self.count())]
+        pages = kinds.count(KIND_PAGE)
+        if not pages:
+            return
+        taken = sum(self._row_size(kind).height() for kind in kinds if kind != KIND_PAGE)
+        height = min(ROW_HEIGHT, max(ROW_HEIGHT_MIN, (self.viewport().height() - taken) // pages))
+        if height != self._row_height:
+            self._row_height = height
+            self._resize_rows()
+
+    def _resize_rows(self) -> None:
+        for row in range(self.count()):
+            item = self.item(row)
+            item.setSizeHint(self._row_size(item.data(ROLE_KIND)))
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        self._fit_rows()
 
     def set_compact(self, compact: bool) -> None:
         """Fold to a rail of icons (names stay as tool tips), or open again."""
@@ -200,9 +244,8 @@ class NavigationSidebar(QListWidget):
             return
         self.compact = compact
         self.setFixedWidth(RAIL_WIDTH if compact else SIDEBAR_WIDTH)
-        for row in range(self.count()):
-            item = self.item(row)
-            item.setSizeHint(self._row_size(item.data(ROLE_KIND)))
+        self._resize_rows()
+        self._fit_rows()
         current = self.currentItem()
         if not compact and current is not None:          # picked on the rail, out of a folded group
             self._collapsed.discard(current.data(ROLE_GROUP))
@@ -217,7 +260,7 @@ class NavigationSidebar(QListWidget):
             collapsed = item.data(ROLE_GROUP) in self._collapsed
             if item.data(ROLE_KIND) == KIND_GROUP:
                 self._set_arrow(item, collapsed)
-            else:
+            elif item.data(ROLE_KIND) == KIND_PAGE:
                 item.setHidden(collapsed and not self.compact)
 
     # ----- folding groups ---------------------------------------------------------------
@@ -241,7 +284,7 @@ class NavigationSidebar(QListWidget):
                 item = self.item(row)
                 if item.data(ROLE_KIND) == KIND_GROUP:
                     self._set_arrow(item, item.data(ROLE_GROUP) in self._collapsed)
-                else:
+                elif item.data(ROLE_KIND) == KIND_PAGE:
                     item.setIcon(icon(item.data(ROLE_ICON) or "extension", *colors))
 
     def _toggle_if_group(self, item: QListWidgetItem) -> None:
@@ -252,6 +295,11 @@ class NavigationSidebar(QListWidget):
 
     def collapsed_groups(self) -> List[str]:
         return sorted(self._collapsed)
+
+    def has_group(self, key: str) -> bool:
+        """Whether a heading with this key is in the list: only those can be folded."""
+        return any(self.item(row).data(ROLE_KIND) == KIND_GROUP and self.item(row).data(ROLE_GROUP) == key
+                   for row in range(self.count()))
 
     def set_group_collapsed(self, key: str, collapsed: bool) -> None:
         """Hide or show a group's pages; the current page is never hidden away."""
@@ -271,6 +319,14 @@ class NavigationSidebar(QListWidget):
             if item.data(ROLE_KIND) == KIND_PAGE and item.data(ROLE_PAGE_ID) == page_id:
                 return item.data(ROLE_PAGE_INDEX)
         return None
+
+    def page_id(self, page_index: int) -> str:
+        """The stable ID of the page at a stack index, or an empty string."""
+        for row in range(self.count()):
+            item = self.item(row)
+            if item.data(ROLE_KIND) == KIND_PAGE and item.data(ROLE_PAGE_INDEX) == page_index:
+                return item.data(ROLE_PAGE_ID)
+        return ""
 
     def select_page_id(self, page_id: str) -> bool:
         """Select a page by its stable ID rather than its position."""

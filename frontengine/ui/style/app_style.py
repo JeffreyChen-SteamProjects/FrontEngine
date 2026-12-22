@@ -94,14 +94,15 @@ QMainWindow, QDialog {{ background-color: {c['window']}; color: {c['text']}; }}
 QWidget#navigationPanel, QWidget#navInset, QWidget#brandMark, QWidget#overlayStatus {{
     background: transparent; border: none; }}
 QLabel#appBrand {{ color: {c['text']}; font-size: 18px; font-weight: 600; }}
-QPushButton#commandSearch, QPushButton#foldButton {{
+QPushButton#commandSearch {{
     color: {c['muted']}; background-color: {c['well']}; border: 1px solid {c['well_edge']};
     border-radius: 17px; text-align: left; padding: 0px; font-weight: 400; min-height: 32px;
 }}
-QPushButton#foldButton {{ background-color: transparent; border-color: transparent; }}
+QPushButton#foldButton {{ background-color: transparent; border: 1px solid transparent; border-radius: 9px;
+    padding: 0px; min-height: 28px; }}
 QPushButton#commandSearch:hover, QPushButton#foldButton:hover {{ background-color: {c['glass_hover']}; }}
 QPushButton#commandSearch:focus, QPushButton#foldButton:focus {{ border-color: {c['accent_line']}; }}
-QLabel#commandSearchCaption, QLabel#foldCaption {{ color: {c['muted']}; }}
+QLabel#commandSearchCaption {{ color: {c['muted']}; }}
 QLabel#shortcutHint {{
     color: {c['muted']}; font-size: 11px; border: 1px solid {c['well_edge']}; border-radius: 8px;
     padding: 0px 6px;
@@ -116,6 +117,7 @@ QLabel#pageSubtitle {{ font-size: {FONT_SIZE}px; color: {c['muted']}; }}
 QLabel#pageStatus, QLabel#statusText {{ color: {c['muted']}; }}
 QPushButton#statusAction {{ background: transparent; border: 1px solid transparent; color: {c['text']};
     padding: 1px 12px; min-height: 22px; border-radius: 12px; font-weight: 500; }}
+QPushButton#statusAction[iconOnly="true"] {{ padding: 1px 5px; }}
 QPushButton#statusAction:hover {{ background-color: {c['glass_hover']}; }}
 QPushButton#statusAction:focus {{ border-color: {c['accent_line']}; }}
 QPushButton#statusAction:disabled {{ color: {c['faint']}; background: transparent; }}

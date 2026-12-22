@@ -71,7 +71,15 @@ qualcosa smette di rispondere, **F12** chiude subito FrontEngine.
 La barra dei menu
 =================
 
-* **Lingua** - sette lingue: English, 繁體中文, 简体中文, Deutsch, Русский,
+* **Funzioni** - tutti gli strumenti per scopo, con una ricerca. Si veda :doc:`menus`.
+* **Preimpostazioni** - salvare sotto un nome com'è configurata ogni pagina e
+  richiamarla in seguito. Si veda :doc:`menus`.
+* **Impostazioni** - prima la lingua e il tema (chiaro, scuro o quello del sistema, se si vuole
+  secondo un orario giorno/notte), poi scorciatoie, avvio automatico, pausa intelligente, profili
+  applicazione, promemoria, modalità vetrina, telecomando, privacy nella
+  condivisione schermo, tempo di utilizzo e appunti. Anche qui :doc:`menus`.
+
+  Sette lingue: English, 繁體中文, 简体中文, Deutsch, Русский,
   Français, Italiano. L'interfaccia cambia subito; nessun riavvio, e tutto ciò
   che è aperto resta aperto.
 
@@ -79,17 +87,12 @@ La barra dei menu
   queste sette, FrontEngine parte in quella lingua anziché in inglese. Accade
   una sola volta: dopo che hai scelto una lingua qui, vale la tua. Steam viene
   letto in locale - nessun account, nessuna rete, non viene inviato nulla.
-* **Stile dell'interfaccia** - il tema di colori, se si vuole secondo un orario
-  giorno/notte.
-* **Preimpostazioni** - salvare sotto un nome com'è configurata ogni pagina e
-  richiamarla in seguito. Si veda :doc:`menus`.
-* **Impostazioni** - scorciatoie, avvio automatico, pausa intelligente, profili
-  applicazione, promemoria, modalità vetrina, telecomando, privacy nella
-  condivisione schermo, tempo di utilizzo e appunti. Anche qui :doc:`menus`.
 * **Aiuto** - «Come si usa…» apre una guida breve dentro l'applicazione, sullo
-  stesso terreno di questa pagina. Lì stanno anche la segnalazione problemi e il
-  promemoria del tasto F12.
-* **Documentazione** - apre questa documentazione nel browser.
+  stesso terreno di questa pagina. Da lì si apre anche questa documentazione nel browser, e ci sono
+  la segnalazione problemi e il promemoria del tasto F12.
+
+L'estremità destra della barra dei menu dice quanti overlay sono sullo schermo, con pulsanti
+per nasconderli, mostrarli o chiuderli tutti.
 
 Le schede
 =========
@@ -123,4 +126,4 @@ Il cambio della lingua aggiorna le opzioni dello schermo di destinazione e l’i
 
 I messaggi delle interazioni appaiono sopra il pulsante di esecuzione, vicino al focus della tastiera. Nelle finestre strette, i titoli delle sezioni e i pulsanti dei dettagli vanno a capo. I campi di identità e interazione mantengono una larghezza minima leggibile e, se necessario, passano sotto le etichette. Selezione, valori e comandi restano invariati.
 
-La finestra si comprime. Il pulsante in fondo alla barra laterale, o Ctrl+B, la riduce a una colonna di icone; una finestra stretta la comprime da sola e la riapre quando si allarga. Ogni sezione si comprime dal titolo e le pagine con più sezioni hanno «Comprimi tutto» / «Espandi tutto»; le scelte vengono ricordate. In una finestra bassa l’intestazione rinuncia al sottotitolo. Una barra di stato in fondo a ogni pagina dice quante sovrapposizioni sono sullo schermo e permette di nasconderle, mostrarle o chiuderle tutte. L’immagine dietro la finestra è lo sfondo del desktop, letto su questo computer e sfocato; *Impostazioni → Tema → Sfondo dal desktop* lo disattiva.
+La finestra si comprime. Il pulsante in alto nella barra laterale, o Ctrl+B, la riduce a una colonna di icone; una finestra stretta la comprime da sola e la riapre quando si allarga. Ogni sezione si comprime dal titolo e le pagine con più sezioni hanno «Comprimi tutto» / «Espandi tutto»; le scelte vengono ricordate. In una finestra bassa l’intestazione rinuncia al sottotitolo. L’estremità destra della barra dei menu dice quante sovrapposizioni sono sullo schermo e permette di nasconderle, mostrarle o chiuderle tutte; su macOS, che mostra i menu da sé, sta sotto la pagina. Le righe della barra laterale si dividono l’altezza della finestra, quindi tutte le pagine sono visibili senza scorrere, tranne in una finestra molto bassa, e FrontEngine si riapre sulla pagina in cui l’hai lasciato. L’immagine dietro la finestra è lo sfondo del desktop, letto su questo computer e sfocato; *Impostazioni → Tema → Sfondo dal desktop* lo disattiva.

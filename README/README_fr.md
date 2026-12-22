@@ -62,7 +62,7 @@ et la version Steam livre la même application avec la prise en charge du Worksh
 
 La barre latérale regroupe les pages selon leur usage. Cette section suit ce classement.
 
-Chaque page a une icône dans la barre latérale, et le champ de recherche en haut (Ctrl+K) ouvre les commandes. Les menus Aide et Documentation de la barre de menus portent simplement ces noms. Sur une fenêtre large, les cartes des pages de réglages restent dans une colonne centrée ; la maison des mascottes et l'éditeur de scène utilisent toute la largeur.
+Chaque page a une icône dans la barre latérale, et le champ de recherche en haut (Ctrl+K) ouvre les commandes. La barre de menus compte quatre menus : Fonctions, Préréglages, Réglages (la langue en est la première entrée) et Aide (avec la documentation en ligne). Sur une fenêtre large, les cartes des pages de réglages restent dans une colonne centrée ; la maison des mascottes et l'éditeur de scène utilisent toute la largeur.
 
 ### Maison
 
@@ -347,7 +347,7 @@ l'activiez.
 
 Sept : English, 繁體中文, 简体中文, Deutsch, Русский, Français, Italiano.
 
-Choisissez-en une dans le menu **Langue** et l'interface change **immédiatement** —
+Choisissez-en une dans **Réglages → Langue** et l'interface change **immédiatement** —
 sans redémarrage. Tout ce que vous aviez ouvert reste ouvert : les superpositions continuent de tourner, et les
 réglages de chaque page restent exactement tels qu'ils étaient. Sur une installation Steam, le
 premier lancement suit la langue propre du client Steam.
@@ -561,7 +561,7 @@ La construction de l’exécutable vérifie dépendances et versions avant compi
 
 Scène → Éditeur visuel propose liste et aperçu des calques image/GIF/texte, déplacement groupé, redimensionnement par le coin, position/taille/échelle/rotation/ordre/opacité, alignement, verrouillage, visibilité, duplication et 100 annulations/rétablissements (Ctrl+Z/Ctrl+Y). Exportez directement .fescene ; l’onglet Script permet aussi de modifier et appliquer le JSON. La lecture restitue taille, échelle, rotation et visibilité explicites. Le JSON externe ouvre un nouvel historique ; les champs existants restent intacts.
 
-Ouvrez Commandes dans le menu ou utilisez Ctrl+K / Ctrl+Maj+P dans FrontEngine. Recherchez dans la langue actuelle, les libellés anglais ou les noms stables ; les flèches sélectionnent et Entrée exécute. Navigation, capture, notes, filtre, Workshop et actions globales sont disponibles. Les actions préréglage/qualité acceptent une valeur. Favoris et 20 dernières commandes persistent ; paramètres et recherche ne sont pas enregistrés.
+Ouvrez Commandes avec le champ de recherche de la barre latérale ou utilisez Ctrl+K / Ctrl+Maj+P dans FrontEngine. Recherchez dans la langue actuelle, les libellés anglais ou les noms stables ; les flèches sélectionnent et Entrée exécute. Navigation, capture, notes, filtre, Workshop et actions globales sont disponibles. Les actions préréglage/qualité acceptent une valeur. Favoris et 20 dernières commandes persistent ; paramètres et recherche ne sont pas enregistrés.
 
 Les noms des extensions ne remplacent pas les entrées des pages intégrées.
 
@@ -799,7 +799,7 @@ Chaque section de la page Outils commence par dire à quoi sert l’outil. Mesur
 
 La page Scène propose de démarrer et d’arrêter la scène en bas de chaque onglet. Dans l’éditeur 3D, la vue repose sur un fond sombre avec une grille : une scène vide et la direction du regard restent visibles ; la grille n’apparaît ni sur le bureau ni dans la sortie. Une scène vide invite à ajouter un objet 3D.
 
-La fenêtre se replie. Le bouton en bas de la barre latérale, ou Ctrl+B, la réduit à une colonne d’icônes ; une fenêtre étroite la replie d’elle-même et la rouvre en s’élargissant. Chaque section se replie par son titre, et les pages à plusieurs sections ont un bouton « Tout replier » / « Tout déplier » ; ces choix sont mémorisés. Dans une fenêtre basse, l’en-tête renonce à son sous-titre. Une barre d’état en bas de chaque page indique le nombre de superpositions à l’écran et permet de toutes les masquer, afficher ou fermer. L’image derrière la fenêtre est votre fond d’écran, lu sur cet ordinateur et flouté ; *Paramètres → Thème → Arrière-plan d’après le fond d’écran* le désactive.
+La fenêtre se replie. Le bouton en haut de la barre latérale, ou Ctrl+B, la réduit à une colonne d’icônes ; une fenêtre étroite la replie d’elle-même et la rouvre en s’élargissant. Chaque section se replie par son titre, et les pages à plusieurs sections ont un bouton « Tout replier » / « Tout déplier » ; ces choix sont mémorisés. Dans une fenêtre basse, l’en-tête renonce à son sous-titre. L’extrémité droite de la barre de menus indique le nombre de superpositions à l’écran et permet de toutes les masquer, afficher ou fermer ; sur macOS, qui affiche lui-même les menus, elle se place sous la page. Les lignes de la barre latérale se partagent la hauteur de la fenêtre : toutes les pages restent visibles sans défilement, sauf dans une fenêtre très basse, et FrontEngine se rouvre sur la page où vous l’aviez laissé. L’image derrière la fenêtre est votre fond d’écran, lu sur cet ordinateur et flouté ; *Paramètres → Thème → Arrière-plan d’après le fond d’écran* le désactive.
 
 Identités → Supprimer l’identité retire définitivement un animal enregistré, après confirmation ; s’il est à l’écran ou dans la maison, il faut d’abord le ranger ou le faire déménager. Un animal revient du bureau à la maison avec l’affection qu’il y a gagnée. « Rester tranquille pendant la frappe » fait partie des préréglages, et un personnage intégré choisi pour un animal n’en habille plus un autre.
 

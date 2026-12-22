@@ -3,7 +3,7 @@ Voreinstellungen und Einstellungen
 
 Menü Funktionen
 
-**Funktionen**, das erste Menü, enthält alle Werkzeuge nach Zweck gruppiert (Medien, Szenen und Hintergrund, Widgets, Fokus und Augenschutz, Präsentieren, Aufnahme, Haustiere, Automatisierung, Inhalte und Workshop, Overlay-Steuerung, Einstellungen und Hilfe) sowie *Funktionen suchen* (Strg+K), *Angeheftet* und *Zuletzt verwendet*. Die Einträge öffnen dieselben Seiten und führen dieselben Befehle aus wie bisher, daher funktionieren Tastenkürzel, Voreinstellungen, Regeln, die Handy-Fernbedienung und MIDI weiter; die Menüs Voreinstellungen, Einstellungen, Sprache und Hilfe erscheinen unverändert darin. Gruppen in der Seitenleiste klappen mit einem Klick auf ihre Überschrift zu und bleiben zu. Das Tray-Menü bietet *Haustier-Zuhause öffnen*. Jede Seite hat in der Seitenleiste ein Symbol; das Suchfeld oben (Strg+K) öffnet die Befehle. Die Menüs der Menüleiste heißen Hilfe und Dokumentation. Auf einem breiten Fenster bleiben die Karten der Einstellungsseiten in einer zentrierten Spalte; das Haustier-Zuhause und der Szeneneditor nutzen die volle Breite.
+**Funktionen**, das erste Menü, enthält alle Werkzeuge nach Zweck gruppiert (Medien, Szenen und Hintergrund, Widgets, Fokus und Augenschutz, Präsentieren, Aufnahme, Haustiere, Automatisierung, Inhalte und Workshop, Overlay-Steuerung, Einstellungen und Hilfe) sowie *Funktionen suchen* (Strg+K), *Angeheftet* und *Zuletzt verwendet*. Die Einträge öffnen dieselben Seiten und führen dieselben Befehle aus wie bisher, daher funktionieren Tastenkürzel, Voreinstellungen, Regeln, die Handy-Fernbedienung und MIDI weiter; die Menüs Voreinstellungen, Einstellungen, Sprache und Hilfe erscheinen unverändert darin. Gruppen in der Seitenleiste klappen mit einem Klick auf ihre Überschrift zu und bleiben zu. Das Tray-Menü bietet *Haustier-Zuhause öffnen*. Jede Seite hat in der Seitenleiste ein Symbol; das Suchfeld oben (Strg+K) öffnet die Befehle. Die Menüleiste hat vier Menüs: Funktionen, Voreinstellungen, Einstellungen (die Sprache steht ganz oben) und Hilfe (mit der Online-Dokumentation). Auf einem breiten Fenster bleiben die Karten der Einstellungsseiten in einer zentrierten Spalte; das Haustier-Zuhause und der Szeneneditor nutzen die volle Breite.
 
 Menü „Voreinstellungen“
 
@@ -18,6 +18,7 @@ Menü „Voreinstellungen“
 
 Menü „Einstellungen“
 
+* Sprache - der erste Eintrag: sieben Sprachen, sofort gewechselt; die aktuelle trägt den Haken.
 * Tastenkürzel… - global für alle ausblenden, anzeigen, schließen,
   stummschalten, Deckkraft hoch und runter, nächste Dashboard-Seite, sperren,
   Bildschirm einfrieren, die Kürzelliste sowie Medien abspielen/pausieren,
@@ -71,6 +72,7 @@ Menü „Hilfe“
 * **Tastenkürzel-Liste…** - die globalen Tastenkürzel so, wie sie tatsächlich
   belegt sind, über dem Bildschirm. Neu belegen ändert auch diese Liste. Erneut
   das Kürzel drücken oder Escape blendet sie aus.
+* **Online-Dokumentation** - öffnet diese Seiten im Browser.
 * Fehler-Tracker, und der Hinweis, dass F12 FrontEngine sofort beendet.
 
 Plugins: Aktiviertes Laden ist noch keine Freigabe. plugin.json oder eine Begleitdatei für ein einzelnes Plugin deklariert Version, Identität, Einstiegspunkt und Fähigkeiten. Zustimmung wird vor Python-Import geprüft und an die Inhaltsprüfsumme gebunden. Geänderter Code oder geänderte Deklarationen erfordern neue Zustimmung; alte Plugins benötigen ausdrückliches volles Vertrauen. Einstellungen → Plugin-Freigaben widerrufen löscht gespeicherte Freigaben; laufenden Code entlädt erst ein Neustart. Python-Plugins haben weiterhin alle Anwendungsrechte; Deklaration und Zustimmung sind keine Betriebssystem-Sandbox.
@@ -81,7 +83,7 @@ Darstellung: Einstellungen → Overlay-Darstellung bietet Automatisch, GPU oder 
 
 Einstellungen → macOS-Berechtigungen und Fähigkeiten zeigt jede Funktion als verfügbar, nicht verfügbar oder nicht unterstützt, mit Berechtigungs- oder Installationsgrund.
 
-Öffnen Sie Befehle in der Menüleiste oder drücken Sie in FrontEngine Strg+K / Strg+Umschalt+P. Suchen Sie in der aktuellen Sprache, mit englischen Namen oder festen Befehlsnamen; Pfeiltasten wählen, Enter führt aus. Enthalten sind Seitennavigation, Aufnahme, Notizen, Bildschirmfilter, Workshop und bestehende globale Aktionen. Preset/Qualität akzeptieren einen Wert. Favoriten und die letzten 20 Befehle bleiben erhalten; Parameter und Suchtext werden nicht gespeichert.
+Öffnen Sie Befehle über das Suchfeld oben in der Seitenleiste oder drücken Sie in FrontEngine Strg+K / Strg+Umschalt+P. Suchen Sie in der aktuellen Sprache, mit englischen Namen oder festen Befehlsnamen; Pfeiltasten wählen, Enter führt aus. Enthalten sind Seitennavigation, Aufnahme, Notizen, Bildschirmfilter, Workshop und bestehende globale Aktionen. Preset/Qualität akzeptieren einen Wert. Favoriten und die letzten 20 Befehle bleiben erhalten; Parameter und Suchtext werden nicht gespeichert.
 
 Plugin-Namen ersetzen keine Einträge integrierter Seiten.
 

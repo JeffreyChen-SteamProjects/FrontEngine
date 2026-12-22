@@ -1,6 +1,6 @@
 italian_word_dict = {
     # Menubar
-    "menu_bar_language": "Seleziona lingua",
+    "menu_bar_language": "Lingua",
     "menu_bar_ui_style": "Seleziona stile interfaccia",
     # Language Menubar
     "language_menu_bar_english": "Inglese",
@@ -22,9 +22,7 @@ italian_word_dict = {
     "tab_control_center_text": "Centro di controllo",
     # 左側導覽的群組標題 / Group headings in the left-hand navigation
     "nav_group_on_screen": "SULLO SCHERMO",
-    "nav_group_desktop": "DESKTOP",
     "nav_group_work": "LAVORO",
-    "nav_group_control": "CONTROLLO",
     "nav_group_extensions": "ESTENSIONI",
     # 分區標題 / Section headings
     "wallpaper_react_strength": "Intensità",
@@ -236,8 +234,7 @@ italian_word_dict = {
     "how_to_critical_exit_action": "Come forzare la chiusura",
     "how_to_critical_exit": "Premere F12 per chiudere urgentemente",
     # HowTo Menu
-    "doc_menu_label": "Documentazione",
-    "doc_menu_open_doc": "Apri la documentazione",
+    "doc_menu_open_doc": "Documentazione online",
     # Preimpostazioni, mascotte, widget, strumenti, privacy, telecomando e vetrina
     "workshop_menu_import": "Importa contenuti Workshop…",
     "workshop_pick_steam": "Dove è installato Steam?",
@@ -926,8 +923,8 @@ italian_word_dict = {
     "nav_unfold": "Espandi la barra laterale",
     "ui_fold_all": "Comprimi tutto",
     "ui_unfold_all": "Espandi tutto",
-    "overlay_status_visible": "Sovrapposizioni sullo schermo: {count}",
-    "overlay_status_hidden": "Sovrapposizioni nascoste: {count}",
+    "overlay_status_visible": "Sullo schermo: {count}",
+    "overlay_status_hidden": "Nascoste: {count}",
     "overlay_status_none": "Niente sullo schermo",
     "settings_menu_wallpaper_backdrop": "Sfondo dal desktop",
     'ui_hide_details': 'Nascondi impostazioni',
@@ -1498,7 +1495,6 @@ italian_word_dict = {
     'pet_light_started': "Punto luminoso posizionato. Termina interazione lo rimuove.",
     # Pet home
     "tab_pet_home_text": "Casa delle mascotte",
-    "nav_group_home": "Casa",
     "pet_home_title": "Casa delle mascotte",
     "pet_home_subtitle": "Le tue mascotte vivono, lavorano e riposano in una piccola casa tutta loro. Sistema i mobili, affida loro dei lavori e si organizzano la giornata.",
     "pet_home_view": "Vista della casa",

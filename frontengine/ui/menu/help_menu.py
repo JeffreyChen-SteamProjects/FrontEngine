@@ -47,6 +47,12 @@ def build_help_menu(ui_we_want_to_set: FrontEngineMainUI) -> None:
         lambda: ui_we_want_to_set.toggle_shortcut_sheet(),
         "Shortcut list..."
     )
+    _add_action(
+        help_menu,
+        "doc_menu_open_doc",
+        lambda: open_browser("https://frontengine.readthedocs.io/en/latest/"),
+        "Online documentation"
+    )
     _add_action(help_menu, 'platform_title', lambda: _show_platform(ui_we_want_to_set))
 
     _add_action(

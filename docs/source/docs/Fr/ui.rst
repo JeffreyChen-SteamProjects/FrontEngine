@@ -73,7 +73,15 @@ cesse de répondre, la touche **F12** arrête FrontEngine immédiatement.
 La barre de menus
 =================
 
-* **Langue** - sept langues : English, 繁體中文, 简体中文, Deutsch, Русский,
+* **Fonctions** - tous les outils classés par usage, avec une recherche. Voir :doc:`menus`.
+* **Préréglages** - enregistrer sous un nom la configuration de toutes les
+  pages et la retrouver plus tard. Voir :doc:`menus`.
+* **Réglages** - d'abord la langue et le thème (clair, sombre ou celui du système, éventuellement
+  selon un horaire jour/nuit), puis raccourcis, démarrage automatique, pause intelligente, profils
+  d'application, rappels, mode affichage, télécommande, confidentialité du
+  partage d'écran, temps d'écran et presse-papiers. Également :doc:`menus`.
+
+  Sept langues : English, 繁體中文, 简体中文, Deutsch, Русский,
   Français, Italiano. L'interface change immédiatement ; aucun redémarrage, et
   tout ce qui est ouvert le reste.
 
@@ -82,17 +90,12 @@ La barre de menus
   n'arrive qu'une fois : dès que vous choisissez une langue ici, c'est la vôtre
   qui s'applique. Steam est lu localement - aucun compte, aucun réseau, rien
   n'est envoyé.
-* **Style de l'interface** - le thème de couleurs, éventuellement selon un
-  horaire jour/nuit.
-* **Préréglages** - enregistrer sous un nom la configuration de toutes les
-  pages et la retrouver plus tard. Voir :doc:`menus`.
-* **Réglages** - raccourcis, démarrage automatique, pause intelligente, profils
-  d'application, rappels, mode affichage, télécommande, confidentialité du
-  partage d'écran, temps d'écran et presse-papiers. Également :doc:`menus`.
 * **Aide** - « Comment l'utiliser… » ouvre un guide court dans l'application,
-  sur le même terrain que cette page. On y trouve aussi le suivi des problèmes
-  et le rappel de la touche F12.
-* **Documentation** - ouvre cette documentation dans un navigateur.
+  sur le même terrain que cette page. On y ouvre aussi cette documentation dans un navigateur, et on
+  y trouve le suivi des problèmes et le rappel de la touche F12.
+
+L'extrémité droite de la barre de menus indique le nombre de calques à l'écran, avec des
+boutons pour tous les masquer, les afficher ou les fermer.
 
 Les pages
 =========
@@ -127,4 +130,4 @@ Changer la langue de l’interface actualise les choix d’écran cible et l’i
 
 Les messages d’interaction apparaissent au-dessus du bouton d’exécution, près du focus clavier. Dans les fenêtres étroites, les titres de section et les boutons de détails passent à la ligne. Les champs d’identité et d’interaction gardent une largeur minimale lisible et passent sous leur libellé si nécessaire. La sélection, les valeurs et les commandes sont conservées.
 
-La fenêtre se replie. Le bouton en bas de la barre latérale, ou Ctrl+B, la réduit à une colonne d’icônes ; une fenêtre étroite la replie d’elle-même et la rouvre en s’élargissant. Chaque section se replie par son titre, et les pages à plusieurs sections ont un bouton « Tout replier » / « Tout déplier » ; ces choix sont mémorisés. Dans une fenêtre basse, l’en-tête renonce à son sous-titre. Une barre d’état en bas de chaque page indique le nombre de superpositions à l’écran et permet de toutes les masquer, afficher ou fermer. L’image derrière la fenêtre est votre fond d’écran, lu sur cet ordinateur et flouté ; *Paramètres → Thème → Arrière-plan d’après le fond d’écran* le désactive.
+La fenêtre se replie. Le bouton en haut de la barre latérale, ou Ctrl+B, la réduit à une colonne d’icônes ; une fenêtre étroite la replie d’elle-même et la rouvre en s’élargissant. Chaque section se replie par son titre, et les pages à plusieurs sections ont un bouton « Tout replier » / « Tout déplier » ; ces choix sont mémorisés. Dans une fenêtre basse, l’en-tête renonce à son sous-titre. L’extrémité droite de la barre de menus indique le nombre de superpositions à l’écran et permet de toutes les masquer, afficher ou fermer ; sur macOS, qui affiche lui-même les menus, elle se place sous la page. Les lignes de la barre latérale se partagent la hauteur de la fenêtre : toutes les pages restent visibles sans défilement, sauf dans une fenêtre très basse, et FrontEngine se rouvre sur la page où vous l’aviez laissé. L’image derrière la fenêtre est votre fond d’écran, lu sur cet ordinateur et flouté ; *Paramètres → Thème → Arrière-plan d’après le fond d’écran* le désactive.

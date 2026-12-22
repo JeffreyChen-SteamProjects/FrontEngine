@@ -1,6 +1,6 @@
 traditional_chinese_word_dict = {
     # Menubar
-    "menu_bar_language": "選擇語言",
+    "menu_bar_language": "語言",
     "menu_bar_ui_style": "選擇介面風格",
     # Language Menubar
     "language_menu_bar_english": "英文",
@@ -22,9 +22,7 @@ traditional_chinese_word_dict = {
     "tab_control_center_text": "控制中心",
     # 左側導覽的群組標題 / Group headings in the left-hand navigation
     "nav_group_on_screen": "顯示在螢幕上",
-    "nav_group_desktop": "桌面",
     "nav_group_work": "工作",
-    "nav_group_control": "控制",
     "nav_group_extensions": "擴充",
     # 分區標題 / Section headings
     "wallpaper_react_strength": "強度",
@@ -236,8 +234,7 @@ traditional_chinese_word_dict = {
     "how_to_critical_exit_action": "怎麼強制關閉",
     "how_to_critical_exit": "按下 F12 可以緊急關閉",
     # HowTo Menu
-    "doc_menu_label": "文件",
-    "doc_menu_open_doc": "開啟文件",
+    "doc_menu_open_doc": "線上文件",
     # Presets
     "workshop_menu_import": "匯入創意工坊內容…",
     "workshop_pick_steam": "Steam 安裝在哪裡？",
@@ -1507,7 +1504,6 @@ traditional_chinese_word_dict = {
     'pet_light_started': "已放置光點。選擇結束互動可收起。",
     # Pet home
     "tab_pet_home_text": "寵物家園",
-    "nav_group_home": "家園",
     "pet_home_title": "寵物家園",
     "pet_home_subtitle": "寵物在自己的小家園裡生活、工作與休息。擺好家具、交代工作，牠們會自己安排一天。",
     "pet_home_view": "家園畫面",

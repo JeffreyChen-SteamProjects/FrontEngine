@@ -3,7 +3,7 @@ Presets and Settings
 
 Features menu
 
-**Features**, the first menu, holds every tool grouped by purpose (media, scenes and wallpaper, widgets, focus and eye care, presenting, capture, pets, automation, content and Workshop, overlay control, settings and help), plus *Search features* (Ctrl+K), *Pinned* and *Recent*. Entries open the same pages and run the same commands as before, so hotkeys, presets, rules, the phone remote and MIDI keep working; the Presets, Settings, Language and Help menus appear inside it as they are. Sidebar groups fold with a click on their heading and stay folded. The tray menu gains *Open Pet home*. Every page has an icon in the sidebar; the search box at its top (Ctrl+K) opens Commands. The menu bar's menus are named Help and Docs. On a wide window the setting pages keep their cards in one centred column; the pet home and the scene editor use the full width.
+**Features**, the first menu, holds every tool grouped by purpose (media, scenes and wallpaper, widgets, focus and eye care, presenting, capture, pets, automation, content and Workshop, overlay control, settings and help), plus *Search features* (Ctrl+K), *Pinned* and *Recent*. Entries open the same pages and run the same commands as before, so hotkeys, presets, rules, the phone remote and MIDI keep working; the Presets, Settings, Language and Help menus appear inside it as they are. Sidebar groups fold with a click on their heading and stay folded. The tray menu gains *Open Pet home*. Every page has an icon in the sidebar; the search box at its top (Ctrl+K) opens Commands. The menu bar has four menus: Features, Presets, Settings (the interface language is the first entry) and Help (with the online documentation). On a wide window the setting pages keep their cards in one centred column; the pet home and the scene editor use the full width.
 
 Presets menu
 
@@ -19,6 +19,7 @@ Presets menu
 
 Settings menu
 
+* Language - the first entry: seven languages, changed immediately; the current one is ticked.
 * Hotkeys... - global shortcuts for hide all, show all, close all, mute all,
   opacity up and down, next dashboard page, lock, freeze the screen, the
   shortcut list, media play/pause, next and previous track, and moving the
@@ -70,6 +71,7 @@ Help menu
 * **Shortcut list...** - the global shortcuts as they are actually bound, shown
   over the screen. Rebinding them changes this list too. Press the shortcut for it
   again, or Escape, to put it away.
+* **Online documentation** - opens these pages in a browser.
 * Open issue tracker, and a reminder that F12 closes FrontEngine at once.
 
 Plugins: enabling loading does not authorize a plugin. A plugin.json or single-file sidecar declares version, identity, entrypoint and capabilities; approval is checked before Python import and tied to the content digest. Changed code or declarations require approval again; legacy plugins require explicit full trust. Settings → Revoke plugin grants removes stored approvals; restart to unload already running code. Python plugins still run with full application privileges: declarations and consent are not an OS sandbox.
@@ -80,7 +82,7 @@ Rendering: Settings → Overlay rendering selects Auto, GPU or Software and show
 
 Settings → macOS permissions and capabilities lists each feature as available, unavailable or unsupported and shows the permission or installation reason.
 
-Open Commands from the menu bar or press Ctrl+K / Ctrl+Shift+P inside FrontEngine. Search the current interface language, English labels or stable command names; Up/Down selects and Enter runs. Commands include page navigation, capture, notes, the screen filter, Workshop and existing global actions. Preset/quality actions accept a value. Favorites and the last 20 commands survive restart; arguments and search text are not saved.
+Open Commands from the search box at the top of the sidebar, or press Ctrl+K / Ctrl+Shift+P inside FrontEngine. Search the current interface language, English labels or stable command names; Up/Down selects and Enter runs. Commands include page navigation, capture, notes, the screen filter, Workshop and existing global actions. Preset/quality actions accept a value. Favorites and the last 20 commands survive restart; arguments and search text are not saved.
 
 Plugin names do not replace built-in page entries.
 

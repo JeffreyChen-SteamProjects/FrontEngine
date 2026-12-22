@@ -21,9 +21,7 @@ english_word_dict = {
     "tab_control_center_text": "Control Center",
     # 左側導覽的群組標題 / Group headings in the left-hand navigation
     "nav_group_on_screen": "ON SCREEN",
-    "nav_group_desktop": "DESKTOP",
     "nav_group_work": "WORK",
-    "nav_group_control": "CONTROL",
     "nav_group_extensions": "EXTENSIONS",
     # 分區標題（全大寫，Qt 樣式表沒有 text-transform） / Section headings: uppercase here, Qt QSS has no text-transform
     "wallpaper_react_strength": "Strength",
@@ -236,8 +234,7 @@ english_word_dict = {
     "how_to_critical_exit_action": "How to force close",
     "how_to_critical_exit": "Press F12 to close urgently",
     # HowTo Menu
-    "doc_menu_label": "Docs",
-    "doc_menu_open_doc": "Open doc",
+    "doc_menu_open_doc": "Online documentation",
     # Presets
     "workshop_menu_import": "Import Workshop content...",
     "workshop_pick_steam": "Where is Steam installed?",
@@ -935,8 +932,8 @@ english_word_dict = {
     "nav_unfold": "Open the sidebar",
     "ui_fold_all": "Fold all",
     "ui_unfold_all": "Open all",
-    "overlay_status_visible": "Overlays on screen: {count}",
-    "overlay_status_hidden": "Overlays hidden: {count}",
+    "overlay_status_visible": "On screen: {count}",
+    "overlay_status_hidden": "Hidden: {count}",
     "overlay_status_none": "Nothing on screen",
     "settings_menu_wallpaper_backdrop": "Background from the desktop wallpaper",
     'ui_hide_details': 'Hide details',
@@ -1507,7 +1504,6 @@ english_word_dict = {
     'pet_light_started': "Light placed. End interaction puts it away.",
     # Pet home
     "tab_pet_home_text": "Pet home",
-    "nav_group_home": "Home",
     "pet_home_title": "Pet home",
     "pet_home_subtitle": "Your pets live, work and rest in a small home of their own. Arrange furniture, give them jobs and they get on with their day.",
     "pet_home_view": "Home view",

@@ -90,6 +90,4 @@ def test_every_built_in_page_has_its_own_icon_and_the_search_opens_commands(make
     window.command_search_button.clicked.connect(window.open_command_palette)
     window.command_search_button.click()
     assert opened
-    titles = [action.text() for action in window.menu_bar.actions()]
-    assert "Help" in titles
-    assert "Docs" in titles
+    assert [action.text() for action in window.menu_bar.actions()] == ["Features", "Presets", "Settings", "Help"]

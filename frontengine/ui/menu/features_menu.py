@@ -3,7 +3,7 @@
 The game is the main page now, so the tools live in a menu. Nothing here is a
 second implementation: page entries select the existing page by its stable
 ID, command entries run the existing ActionRegistry action, and the existing
-Presets / Settings / Language / Help menus appear as submenus (the same QMenu
+Presets / Settings / Help menus appear as submenus (the same QMenu
 objects, so their actions and checked states are shared, not copied). Search,
 recent and pinned entries come from the command palette's own history.
 """
@@ -55,7 +55,7 @@ CATEGORIES: tuple[tuple[str, str, tuple[Entry, ...]], ...] = (
         Entry("page", "tab_control_center_text"), Entry("action", "show_all"), Entry("action", "hide_all"),
         Entry("action", "close_all"), Entry("action", "mute_all"), Entry("action", "toggle_lock"))),
     ("features_settings_help", "Settings and help", (
-        Entry("menu", "language_menu"), Entry("menu", "help_menu"), Entry("menu", "how_to_menu"))),
+        Entry("menu", "language_menu"), Entry("menu", "help_menu"))),
 )
 
 

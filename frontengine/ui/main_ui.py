@@ -8,14 +8,14 @@ from pathlib import Path
 from typing import Any, Dict, Optional, Type
 
 from PySide6.QtCore import QByteArray, QEvent, QTimer
-from PySide6.QtGui import QGuiApplication, QIcon, QPainter, Qt, QAction, QKeySequence, QShortcut
+from PySide6.QtGui import QGuiApplication, QIcon, QPainter, Qt, QAction, QKeySequence, QResizeEvent, QShortcut
 from PySide6.QtWidgets import (
     QMainWindow, QApplication, QGridLayout, QHBoxLayout, QStackedWidget, QStyle,
     QMenuBar, QWidget, QMessageBox, QLayout, QVBoxLayout,
 )
 
 from frontengine.ui.nav.sidebar import NavigationSidebar
-from frontengine.ui.nav.shell import FOLD_SHORTCUT, NavigationPanel, OverlayStatusBar
+from frontengine.ui.nav.shell import FOLD_SHORTCUT, NARROW_STATUS, NavigationPanel, OverlayStatusBar
 from frontengine.ui.style.backdrop import Backdrop
 from frontengine.ui.style.glass import tone_of
 from frontengine.ui.style.app_style import apply_app_style
@@ -25,7 +25,6 @@ from frontengine.show.shortcuts.shortcut_sheet import build_sheet
 from frontengine.show.toast.toast_widget import show_toast
 from frontengine.system_tray.extend_system_tray import ExtendSystemTray
 from frontengine.ui.menu.help_menu import build_help_menu
-from frontengine.ui.menu.how_to_menu import build_how_to_menu
 from frontengine.ui.menu.language_menu import build_language_menu
 from frontengine.ui.menu.preset_menu import (
     apply_named_preset, apply_startup_preset, build_preset_menu, restore_last_session,
@@ -120,8 +119,10 @@ def tray_can_restore_window(window: Any) -> bool:
                 and tray is not None and tray.isVisible())
 
 
-# A window shorter than this gives the overlay status bar's height to the page.
-STATUS_BAR_FROM_HEIGHT = 560
+# Where the menus are not in the window (macOS), the overlay status is a row under the page, and a
+# window shorter than this gives that row's height to the page.
+STATUS_ROW_FROM_HEIGHT = 560
+LAST_PAGE_KEY = "last_page"            # setting: the stable ID of the page the window was left on
 
 
 class FrontEngineMainUI(QMainWindow):
@@ -216,10 +217,6 @@ class FrontEngineMainUI(QMainWindow):
         content.setSpacing(0)
         content.addWidget(self.page_stack, 1)
         self.overlay_status = OverlayStatusBar(self._live_overlays)
-        status_row = QHBoxLayout()
-        status_row.setContentsMargins(24, 4, 24, 0)
-        status_row.addWidget(self.overlay_status)
-        content.addLayout(status_row)
         central_layout.addLayout(content, 1)
         self.lifetime.connect_owned(self.overlay_status.toggle_requested, self._toggle_overlays)
         self.lifetime.connect_owned(self.overlay_status.close_requested, self._close_overlays)
@@ -270,6 +267,7 @@ class FrontEngineMainUI(QMainWindow):
         # Menu Bar
         self.menu_bar = QMenuBar()
         self.setMenuBar(self.menu_bar)
+        self._place_overlay_status(content)
 
         # 使用者明確開啟時才載入外掛（外掛與本程式同權限，無法沙箱化）
         # Plugins load only when explicitly enabled; they run with our privileges.
@@ -292,11 +290,10 @@ class FrontEngineMainUI(QMainWindow):
         self.lifetime.connect_owned(self.scene_setting_ui.scene_manager_ui.workshop_requested, lambda: self.open_workshop("scene"))
         self.lifetime.connect_owned(self.pet_setting_ui.focus_phase, self.pet_home_ui.focus_phase_changed)
         self.lifetime.connect_owned(self.pet_setting_ui.workshop_requested, lambda: self.open_workshop("preset"))
-        build_language_menu(self)
-        build_help_menu(self)
-        build_how_to_menu(self)
         build_preset_menu(self)
         build_settings_menu(self)
+        build_language_menu(self)
+        build_help_menu(self)
         self._setup_command_palette()
         build_features_menu(self)
 
@@ -482,7 +479,18 @@ class FrontEngineMainUI(QMainWindow):
         apply_startup_preset(self)
         # Once the window and the home are up: the pets on the desktop at the last close come back.
         QTimer.singleShot(0, self.pet_setting_ui, self.pet_setting_ui.bring_pets_back)
-        self._open_first_pet_page()
+        if not self._open_last_page():
+            self._open_first_pet_page()
+        self.lifetime.connect_owned(self.sidebar.page_requested, self._remember_page)
+
+    def _open_last_page(self) -> bool:
+        """Come back to the page the last session was on, if it still exists."""
+        page = user_setting_dict.get(LAST_PAGE_KEY)
+        return isinstance(page, str) and self.sidebar.select_page_id(page)
+
+    @owned_callback
+    def _remember_page(self, index: int) -> None:
+        user_setting_dict[LAST_PAGE_KEY] = self.sidebar.page_id(index)
 
     def _open_first_pet_page(self) -> None:
         """Nobody has a pet or a home yet: start where one click puts a pet on the desktop."""
@@ -658,8 +666,9 @@ class FrontEngineMainUI(QMainWindow):
         self.command_pages = []
         self.plugin_pages = {}
         groups = [
-            ("nav_group_home", "Home", [
+            ("nav_group_home", "", [
                 (self.pet_home_ui, "tab_pet_home_text", "home"),
+                (self.pet_setting_ui, "tab_pet_text", "pet"),
             ]),
             ("nav_group_on_screen", "On screen", [
                 (self.video_setting_ui, "tab_video_text", "video"),
@@ -670,9 +679,6 @@ class FrontEngineMainUI(QMainWindow):
                 (self.sound_player_setting_ui, "tab_sound_text", "sound"),
                 (self.scene_setting_ui, "tab_scene_text", "scene"),
                 (self.particle_setting_ui, "tab_particle_text", "particle"),
-            ]),
-            ("nav_group_desktop", "Desktop", [
-                (self.pet_setting_ui, "tab_pet_text", "pet"),
                 (self.wallpaper_setting_ui, "tab_wallpaper_text", "wallpaper"),
                 (self.widgets_setting_ui, "tab_widgets_text", "widgets"),
             ]),
@@ -682,17 +688,9 @@ class FrontEngineMainUI(QMainWindow):
                 (self.presentation_setting_ui, "tab_presentation_text", "present"),
                 (self.tools_setting_ui, "tab_tools_text", "tools"),
             ]),
-            ("nav_group_control", "Control", [
-                (self.control_center_ui, "tab_control_center_text", "control"),
-            ]),
         ]
-
-        for group_key, group_fallback, entries in groups:
-            self.sidebar.add_group(group_key, group_fallback)
-            for widget, lang_key, icon_name in entries:
-                index = self.page_stack.addWidget(widget)
-                self.sidebar.add_page(lang_key, index, icon_name=icon_name)
-                self.command_pages.append((widget, lang_key, index))
+        for group in groups:
+            self._add_page_group(*group)
 
         # 外掛註冊的分頁自成一組，使用者才看得出哪些不是內建的
         # Plugin tabs get their own group, so it is visible which pages did not
@@ -702,12 +700,28 @@ class FrontEngineMainUI(QMainWindow):
             for widget_name, widget in FrontEngine_EXTEND_TAB.items():
                 self._add_plugin_tab(widget_name, widget)
 
+        # Last, whatever plugins added: the pages about everything else.
+        self._add_page_group("nav_group_control", "", [
+            (self.control_center_ui, "tab_control_center_text", "control"),
+        ])
+
         self.sidebar.select_page(0)
         collapsed = user_setting_dict.get("sidebar_collapsed_groups")
         for group in collapsed if isinstance(collapsed, list) else []:
-            if isinstance(group, str):
+            if isinstance(group, str) and self.sidebar.has_group(group):
                 self.sidebar.set_group_collapsed(group, True)
         self.lifetime.connect_owned(self.sidebar.collapsed_changed, self._remember_collapsed_groups)
+
+    def _add_page_group(self, group_key: str, group_fallback: str, entries: list) -> None:
+        """One sidebar group and its pages; a group without a name is only set off by a line."""
+        if group_fallback:
+            self.sidebar.add_group(group_key, group_fallback)
+        else:
+            self.sidebar.add_divided_group(group_key)
+        for widget, lang_key, icon_name in entries:
+            index = self.page_stack.addWidget(widget)
+            self.sidebar.add_page(lang_key, index, icon_name=icon_name)
+            self.command_pages.append((widget, lang_key, index))
 
     @owned_callback
     def _remember_sidebar_compact(self, compact: bool) -> None:
@@ -716,10 +730,12 @@ class FrontEngineMainUI(QMainWindow):
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
         self.navigation.set_window_width(event.size().width())
-        # After this layout pass, and only while the bar lives: a short window keeps its height for the page.
-        room = event.size().height() >= STATUS_BAR_FROM_HEIGHT
-        bar = self.overlay_status
-        QTimer.singleShot(0, bar, lambda: bar.setVisible(room))
+        self.overlay_status.set_compact(event.size().width() < NARROW_STATUS)
+        if self._status_row:
+            # After this layout pass, and only while the row lives.
+            room = event.size().height() >= STATUS_ROW_FROM_HEIGHT
+            bar = self.overlay_status
+            QTimer.singleShot(0, bar, lambda: bar.setVisible(room))
 
     def paintEvent(self, event) -> None:
         painter = QPainter(self)
@@ -738,6 +754,20 @@ class FrontEngineMainUI(QMainWindow):
         user_setting_dict["wallpaper_backdrop"] = bool(use)
         if self.backdrop.set_use_wallpaper(use):
             self.update()
+
+    def _place_overlay_status(self, content: QVBoxLayout) -> None:
+        """At the end of the menu bar; under the page where the system shows the menus itself (macOS)."""
+        self._status_row = self.menu_bar.isNativeMenuBar()
+        if self._status_row:
+            content.addWidget(self.overlay_status)
+            return
+        self.menu_bar.setCornerWidget(self.overlay_status, Qt.Corner.TopRightCorner)
+        self.lifetime.connect_owned(self.overlay_status.relabelled, self._fit_menu_corner)
+
+    def _fit_menu_corner(self) -> None:
+        """The menu bar measures its corner only when it is resized itself."""
+        size = self.menu_bar.size()
+        QApplication.sendEvent(self.menu_bar, QResizeEvent(size, size))
 
     def _live_overlays(self) -> list:
         centre = getattr(self, "control_center_ui", None)
@@ -983,7 +1013,7 @@ class FrontEngineMainUI(QMainWindow):
         action.setShortcuts([QKeySequence("Ctrl+K"), QKeySequence("Ctrl+Shift+P")])
         action.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
         self.lifetime.connect_owned(action.triggered, self.open_command_palette)
-        self.menu_bar.addAction(action)
+        self.addAction(action)              # the shortcut; the sidebar's search field is the visible way in
         self.command_palette_action = action
 
     def bring_to_front(self) -> None:

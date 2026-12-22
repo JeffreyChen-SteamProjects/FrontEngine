@@ -267,7 +267,7 @@ def test_the_status_bar_acts_on_the_control_center(make_main_window):
         overlay.close()
     window.resize(1200, 500)
     _settle()
-    assert not bar.isVisible()                       # a short window keeps the height for the page
+    assert bar.isVisible()                           # beside the menus it takes no height from the page
 
 
 def test_every_section_folds_from_its_heading_and_is_remembered(*, lifetime_factory):

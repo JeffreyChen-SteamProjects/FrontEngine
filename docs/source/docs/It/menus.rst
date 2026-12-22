@@ -3,7 +3,7 @@ Preimpostazioni e impostazioni
 
 Menu Funzioni
 
-**Funzioni**, il primo menu, raccoglie tutti gli strumenti per scopo (media, scene e sfondo, widget, concentrazione e cura degli occhi, presentazioni, acquisizione, mascotte, automazione, contenuti e Workshop, controllo delle sovrapposizioni, impostazioni e aiuto), più *Cerca funzioni* (Ctrl+K), *Fissate* e *Recenti*. Le voci aprono le stesse pagine ed eseguono gli stessi comandi di prima, quindi scorciatoie, preset, regole, telecomando dal telefono e MIDI continuano a funzionare; i menu Preset, Impostazioni, Lingua e Aiuto vi compaiono così come sono. I gruppi della barra laterale si chiudono con un clic sull’intestazione e restano chiusi. Il menu dell’area di notifica offre *Apri la casa delle mascotte*. Ogni pagina ha un'icona nella barra laterale; la casella di ricerca in alto (Ctrl+K) apre i comandi. I menu della barra si chiamano Aiuto e Documentazione. Su una finestra larga le schede delle pagine di impostazione restano in una colonna centrata; la casa degli animali e l'editor di scene usano tutta la larghezza.
+**Funzioni**, il primo menu, raccoglie tutti gli strumenti per scopo (media, scene e sfondo, widget, concentrazione e cura degli occhi, presentazioni, acquisizione, mascotte, automazione, contenuti e Workshop, controllo delle sovrapposizioni, impostazioni e aiuto), più *Cerca funzioni* (Ctrl+K), *Fissate* e *Recenti*. Le voci aprono le stesse pagine ed eseguono gli stessi comandi di prima, quindi scorciatoie, preset, regole, telecomando dal telefono e MIDI continuano a funzionare; i menu Preset, Impostazioni, Lingua e Aiuto vi compaiono così come sono. I gruppi della barra laterale si chiudono con un clic sull’intestazione e restano chiusi. Il menu dell’area di notifica offre *Apri la casa delle mascotte*. Ogni pagina ha un'icona nella barra laterale; la casella di ricerca in alto (Ctrl+K) apre i comandi. La barra dei menu ha quattro menu: Funzioni, Preimpostazioni, Impostazioni (la lingua è la prima voce) e Aiuto (con la documentazione online). Su una finestra larga le schede delle pagine di impostazione restano in una colonna centrata; la casa degli animali e l'editor di scene usano tutta la larghezza.
 
 Menu Preimpostazioni
 
@@ -19,6 +19,7 @@ Menu Preimpostazioni
 
 Menu Impostazioni
 
+* Lingua - la prima voce: sette lingue, cambiate subito; quella in uso ha il segno di spunta.
 * Scorciatoie… - combinazioni globali per nascondi tutto, mostra tutto, chiudi
   tutto, disattiva l'audio, opacità su e giù, pagina successiva della dashboard,
   blocco, fermo immagine, elenco scorciatoie e riproduci/pausa, traccia
@@ -72,6 +73,7 @@ Menu Aiuto
 * **Elenco scorciatoie…** - le scorciatoie globali come sono realmente assegnate,
   mostrate sopra lo schermo. Riassegnarle aggiorna anche questo elenco. Premi di
   nuovo la scorciatoia, o Esc, per toglierlo.
+* **Documentazione online** - apre queste pagine nel browser.
 * La segnalazione problemi, e il promemoria che F12 chiude subito FrontEngine.
 
 Plugin: abilitare il caricamento non autorizza un plugin. plugin.json o un sidecar per un singolo file dichiara versione, identità, punto d’ingresso e capacità; il consenso viene controllato prima dell’import Python e legato all’impronta del contenuto. Cambi a codice o dichiarazione richiedono nuovo consenso; i plugin vecchi richiedono fiducia completa esplicita. Impostazioni → Revoca autorizzazioni dei plugin elimina le approvazioni salvate; riavvia per scaricare il codice attivo. I plugin Python conservano tutti i privilegi dell’applicazione: dichiarazione e consenso non sono una sandbox del sistema operativo.
@@ -82,7 +84,7 @@ Rendering: Impostazioni → Rendering delle sovrapposizioni offre Automatico, GP
 
 Impostazioni → Permessi e capacità macOS elenca ogni funzione come disponibile, non disponibile o non supportata, indicando il motivo legato a permessi o installazione.
 
-Apri Comandi dal menu o premi Ctrl+K / Ctrl+Maiusc+P in FrontEngine. Cerca nella lingua attuale, nelle etichette inglesi o nei nomi stabili; frecce per selezionare, Invio per eseguire. Include navigazione, cattura, note, filtro, Workshop e azioni globali. Preset/qualità accettano un valore. Preferiti e ultimi 20 comandi restano dopo il riavvio; parametri e ricerche non vengono salvati.
+Apri Comandi dalla casella di ricerca in cima alla barra laterale o premi Ctrl+K / Ctrl+Maiusc+P in FrontEngine. Cerca nella lingua attuale, nelle etichette inglesi o nei nomi stabili; frecce per selezionare, Invio per eseguire. Include navigazione, cattura, note, filtro, Workshop e azioni globali. Preset/qualità accettano un valore. Preferiti e ultimi 20 comandi restano dopo il riavvio; parametri e ricerche non vengono salvati.
 
 I nomi dei plugin non sostituiscono le voci delle pagine integrate.
 

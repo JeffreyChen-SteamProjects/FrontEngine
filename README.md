@@ -100,17 +100,17 @@ The file formats for Puppet models, pet scripts and portable scenes are describe
 The sidebar groups the pages by what they are for, and the sections under
 [What it puts on screen](#what-it-puts-on-screen) follow it.
 
-Every page has an icon in the sidebar, and the search box at its top (Ctrl+K) opens Commands. The menu bar's Help and Docs menus are named just that. On a wide window the setting pages keep their cards in one centred column; the pet home and the scene editor use the full width.
+Every page has an icon in the sidebar, and the search box at its top (Ctrl+K) opens Commands. The menu bar has four menus: Features, Presets, Settings (the interface language is the first entry) and Help (with the online documentation). On a wide window the setting pages keep their cards in one centred column; the pet home and the scene editor use the full width.
 
 **Features**, the first menu, holds every tool grouped by purpose (media, scenes and wallpaper, widgets, focus and eye care, presenting, capture, pets, automation, content and Workshop, overlay control, settings and help), plus *Search features* (Ctrl+K), *Pinned* and *Recent*. Entries open the same pages and run the same commands as before, so hotkeys, presets, rules, the phone remote and MIDI keep working; the Presets, Settings, Language and Help menus appear inside it as they are. Sidebar groups fold with a click on their heading and stay folded. The tray menu gains *Open Pet home*.
 
-The window folds. The button at the bottom of the sidebar, or Ctrl+B, folds the sidebar to a rail of icons; a narrow window folds it by itself and opens it again when it widens. Every section folds from its heading, and pages with several sections have a Fold all / Open all button; both choices are remembered. On a short window the page header gives up its subtitle. A status bar at the bottom of every page says how many overlays are on screen and hides, shows or closes them all. The picture behind the window is your desktop wallpaper, read on this computer and blurred; *Settings → Theme → Background from the desktop wallpaper* turns that off.
+The window folds. The button at the top of the sidebar, or Ctrl+B, folds the sidebar to a rail of icons; a narrow window folds it by itself and opens it again when it widens. Every section folds from its heading, and pages with several sections have a Fold all / Open all button; both choices are remembered. On a short window the page header gives up its subtitle. The right end of the menu bar says how many overlays are on screen and hides, shows or closes them all; on macOS, which shows the menus itself, this sits under the page. The sidebar rows share the window's height, so every page is in sight without scrolling except in a very short window, and FrontEngine reopens on the page you left it on. The picture behind the window is your desktop wallpaper, read on this computer and blurred; *Settings → Theme → Background from the desktop wallpaper* turns that off.
 
 Settings use grouped cards: common actions stay visible, and secondary commands move into More actions menus. Advanced tools and messages expand with Show details. The scene editor places the canvas beside Properties, Preview and Animation tabs. Fields and inline controls wrap in narrow windows; the bottom action remains visible. Commands show favorite state and keyboard hints. A failed command keeps its input for retry; selecting a different command clears the previous argument.
 
 ### Commands (Ctrl+K)
 
-Open Commands from the menu bar or press Ctrl+K / Ctrl+Shift+P inside FrontEngine. Search the current interface language, English labels or stable command names; Up/Down selects and Enter runs. Commands include page navigation, capture, notes, the screen filter, Workshop and existing global actions. Preset/quality actions accept a value. Favorites and the last 20 commands survive restart; arguments and search text are not saved.
+Open Commands from the search box at the top of the sidebar, or press Ctrl+K / Ctrl+Shift+P inside FrontEngine. Search the current interface language, English labels or stable command names; Up/Down selects and Enter runs. Commands include page navigation, capture, notes, the screen filter, Workshop and existing global actions. Preset/quality actions accept a value. Favorites and the last 20 commands survive restart; arguments and search text are not saved.
 
 An exact name in the current interface language appears before favorites and recent commands. Changing the search selects its best match; updating favorites or the interface language without changing the query keeps the selected command and its argument.
 
@@ -676,7 +676,7 @@ A damaged user_setting.json no longer keeps FrontEngine from starting: it runs o
 
 Seven: English, 繁體中文, 简体中文, Deutsch, Русский, Français, Italiano.
 
-Pick one from the **Language** menu and the interface changes **immediately** —
+Pick one under **Settings → Language** and the interface changes **immediately** —
 no restart. Whatever you had open stays open: overlays keep running, and the
 settings on every page are left exactly as they were. On a Steam install the
 first launch follows the Steam client's own language.

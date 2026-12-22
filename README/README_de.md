@@ -66,7 +66,7 @@ und der Steam-Build liefert dieselbe Anwendung mit Workshop-Unterstützung aus.
 Die Seitenleiste gruppiert die Seiten danach, wofür sie da sind. Dieser
 Abschnitt folgt ihr.
 
-Jede Seite hat in der Seitenleiste ein Symbol, und das Suchfeld oben (Strg+K) öffnet die Befehle. Die Menüs Hilfe und Dokumentation in der Menüleiste heißen jetzt genau so. Auf einem breiten Fenster bleiben die Karten der Einstellungsseiten in einer zentrierten Spalte; das Haustier-Zuhause und der Szeneneditor nutzen die volle Breite.
+Jede Seite hat in der Seitenleiste ein Symbol, und das Suchfeld oben (Strg+K) öffnet die Befehle. Die Menüleiste hat vier Menüs: Funktionen, Voreinstellungen, Einstellungen (die Sprache steht ganz oben) und Hilfe (mit der Online-Dokumentation). Auf einem breiten Fenster bleiben die Karten der Einstellungsseiten in einer zentrierten Spalte; das Haustier-Zuhause und der Szeneneditor nutzen die volle Breite.
 
 ### Zuhause
 
@@ -380,7 +380,7 @@ andere ist aus, bis Sie es einschalten.
 
 Sieben: English, 繁體中文, 简体中文, Deutsch, Русский, Français, Italiano.
 
-Wählen Sie eine aus dem Menü **Sprache**, und die Oberfläche ändert sich
+Wählen Sie eine unter **Einstellungen → Sprache**, und die Oberfläche ändert sich
 **sofort** — kein Neustart. Was Sie geöffnet hatten, bleibt geöffnet: Overlays
 laufen weiter, und die Einstellungen auf jeder Seite bleiben genau so, wie sie
 waren. Bei einer Steam-Installation folgt der erste Start der eigenen Sprache
@@ -602,7 +602,7 @@ EXE-Builds prüfen benötigte Abhängigkeiten und Versionen vor der Kompilierung
 
 Szene → Visueller Editor bietet Bild/GIF/Text-Ebenenliste und Vorschau, Gruppenziehen, Eckenskalierung, Position/Größe/Skalierung/Drehung/Reihenfolge/Deckkraft, Leinwandausrichtung, Layoutsperre, Sichtbarkeit, Duplizieren und 100 Undo/Redo-Schritte (Ctrl+Z/Ctrl+Y). Portable .fescene direkt exportieren; im Skript-Tab JSON bearbeiten und anwenden. Wiedergabe übernimmt explizite Größe, Skalierung, Drehung und Sichtbarkeit. Externes JSON beginnt eine neue Undo-Historie; vorhandene Felder bleiben erhalten.
 
-Öffnen Sie Befehle in der Menüleiste oder drücken Sie in FrontEngine Strg+K / Strg+Umschalt+P. Suchen Sie in der aktuellen Sprache, mit englischen Namen oder festen Befehlsnamen; Pfeiltasten wählen, Enter führt aus. Enthalten sind Seitennavigation, Aufnahme, Notizen, Bildschirmfilter, Workshop und bestehende globale Aktionen. Preset/Qualität akzeptieren einen Wert. Favoriten und die letzten 20 Befehle bleiben erhalten; Parameter und Suchtext werden nicht gespeichert.
+Öffnen Sie Befehle über das Suchfeld oben in der Seitenleiste oder drücken Sie in FrontEngine Strg+K / Strg+Umschalt+P. Suchen Sie in der aktuellen Sprache, mit englischen Namen oder festen Befehlsnamen; Pfeiltasten wählen, Enter führt aus. Enthalten sind Seitennavigation, Aufnahme, Notizen, Bildschirmfilter, Workshop und bestehende globale Aktionen. Preset/Qualität akzeptieren einen Wert. Favoriten und die letzten 20 Befehle bleiben erhalten; Parameter und Suchtext werden nicht gespeichert.
 
 Plugin-Namen ersetzen keine Einträge integrierter Seiten.
 
@@ -840,7 +840,7 @@ Jeder Abschnitt der Werkzeugseite beginnt damit, wozu das Werkzeug dient. Messen
 
 Die Szenenseite hat unten auf jedem Reiter „Szene starten“ und „Szene stoppen“. Im 3D-Editor steht die Ansicht auf dunklem Grund mit Raster, sodass eine leere Szene und die Blickrichtung erkennbar sind; auf dem Desktop und in der Ausgabe erscheint das Raster nie. Eine leere Szene weist darauf hin, ein 3D-Objekt hinzuzufügen.
 
-Das Fenster lässt sich einklappen. Die Schaltfläche unten in der Seitenleiste oder Strg+B klappt die Seitenleiste zu einer Symbolleiste ein; ein schmales Fenster klappt sie von selbst ein und beim Verbreitern wieder aus. Jeder Abschnitt klappt über seine Überschrift ein, und Seiten mit mehreren Abschnitten haben „Alle einklappen“ / „Alle ausklappen“; beides wird gemerkt. In einem niedrigen Fenster verzichtet der Seitenkopf auf den Untertitel. Eine Statusleiste unten auf jeder Seite nennt die Zahl der Overlays auf dem Bildschirm und blendet alle aus, wieder ein oder schließt sie. Das Bild hinter dem Fenster ist das Desktopbild, auf diesem Computer gelesen und unscharf gezeichnet; *Einstellungen → Design → Hintergrund vom Desktopbild* schaltet das ab.
+Das Fenster lässt sich einklappen. Die Schaltfläche oben in der Seitenleiste oder Strg+B klappt die Seitenleiste zu einer Symbolleiste ein; ein schmales Fenster klappt sie von selbst ein und beim Verbreitern wieder aus. Jeder Abschnitt klappt über seine Überschrift ein, und Seiten mit mehreren Abschnitten haben „Alle einklappen“ / „Alle ausklappen“; beides wird gemerkt. In einem niedrigen Fenster verzichtet der Seitenkopf auf den Untertitel. Das rechte Ende der Menüleiste nennt die Zahl der Overlays auf dem Bildschirm und blendet alle aus, wieder ein oder schließt sie; unter macOS, das die Menüs selbst anzeigt, steht das unter der Seite. Die Zeilen der Seitenleiste teilen sich die Fensterhöhe, sodass außer in einem sehr niedrigen Fenster alle Seiten ohne Scrollen zu sehen sind, und FrontEngine öffnet sich auf der Seite, auf der Sie es verlassen haben. Das Bild hinter dem Fenster ist das Desktopbild, auf diesem Computer gelesen und unscharf gezeichnet; *Einstellungen → Design → Hintergrund vom Desktopbild* schaltet das ab.
 
 Haustier-Identitäten → Identität löschen entfernt ein gespeichertes Haustier nach Rückfrage endgültig; eines auf dem Bildschirm oder im Zuhause muss vorher weggeräumt werden oder ausziehen. Vom Desktop kommt ein Haustier mit der dort erworbenen Zuneigung ins Zuhause zurück. „Beim Tippen still halten“ gehört zu den Voreinstellungen, und eine für ein Haustier gewählte Figur kleidet kein anderes mehr ein.
 

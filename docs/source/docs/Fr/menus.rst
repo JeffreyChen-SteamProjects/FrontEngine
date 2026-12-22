@@ -3,7 +3,7 @@ Préréglages et réglages
 
 Menu Fonctions
 
-**Fonctions**, le premier menu, regroupe tous les outils par usage (médias, scènes et fond d’écran, widgets, concentration et confort visuel, présentation, capture, mascottes, automatisation, contenu et Workshop, contrôle des superpositions, réglages et aide), avec *Rechercher une fonction* (Ctrl+K), *Épinglées* et *Récentes*. Les entrées ouvrent les mêmes pages et lancent les mêmes commandes qu’avant : raccourcis, préréglages, règles, télécommande sur téléphone et MIDI continuent de fonctionner ; les menus Préréglages, Réglages, Langue et Aide y figurent tels quels. Les groupes de la barre latérale se replient d’un clic sur leur titre et le restent. Le menu de la zone de notification propose *Ouvrir la maison des mascottes*. Chaque page a une icône dans la barre latérale ; le champ de recherche en haut (Ctrl+K) ouvre les commandes. Les menus de la barre s'appellent Aide et Documentation. Sur une fenêtre large, les cartes des pages de réglages restent dans une colonne centrée ; la maison des mascottes et l'éditeur de scène utilisent toute la largeur.
+**Fonctions**, le premier menu, regroupe tous les outils par usage (médias, scènes et fond d’écran, widgets, concentration et confort visuel, présentation, capture, mascottes, automatisation, contenu et Workshop, contrôle des superpositions, réglages et aide), avec *Rechercher une fonction* (Ctrl+K), *Épinglées* et *Récentes*. Les entrées ouvrent les mêmes pages et lancent les mêmes commandes qu’avant : raccourcis, préréglages, règles, télécommande sur téléphone et MIDI continuent de fonctionner ; les menus Préréglages, Réglages, Langue et Aide y figurent tels quels. Les groupes de la barre latérale se replient d’un clic sur leur titre et le restent. Le menu de la zone de notification propose *Ouvrir la maison des mascottes*. Chaque page a une icône dans la barre latérale ; le champ de recherche en haut (Ctrl+K) ouvre les commandes. La barre de menus compte quatre menus : Fonctions, Préréglages, Réglages (la langue en est la première entrée) et Aide (avec la documentation en ligne). Sur une fenêtre large, les cartes des pages de réglages restent dans une colonne centrée ; la maison des mascottes et l'éditeur de scène utilisent toute la largeur.
 
 Menu Préréglages
 
@@ -19,6 +19,7 @@ Menu Préréglages
 
 Menu Réglages
 
+* Langue - la première entrée : sept langues, changées aussitôt ; celle en cours est cochée.
 * Raccourcis clavier… - raccourcis globaux pour tout masquer, tout afficher,
   tout fermer, tout couper, l'opacité, la page suivante du tableau de bord, le
   verrouillage, le gel de l'écran, la liste des raccourcis, ainsi que
@@ -74,6 +75,7 @@ Menu Aide
 * **Liste des raccourcis…** - les raccourcis globaux tels qu'ils sont réellement
   attribués, affichés par-dessus l'écran. Les réattribuer met aussi cette liste à
   jour. Appuyez de nouveau sur le raccourci, ou sur Échap, pour la retirer.
+* **Documentation en ligne** - ouvre ces pages dans un navigateur.
 * Le suivi des problèmes, et le rappel que F12 ferme FrontEngine aussitôt.
 
 Plugins : activer leur chargement ne les autorise pas. plugin.json ou le fichier associé à un plugin unique déclare version, identité, point d’entrée et capacités ; l’accord est vérifié avant l’import Python et lié à l’empreinte du contenu. Code ou déclaration modifiés demandent un nouvel accord ; les anciens plugins exigent une confiance totale explicite. Paramètres → Révoquer les autorisations des plugins efface les accords stockés ; redémarrez pour décharger le code en cours. Les plugins Python gardent tous les privilèges de l’application : déclaration et consentement ne sont pas un bac à sable système.
@@ -84,7 +86,7 @@ Rendu : Paramètres → Rendu des superpositions propose Automatique, GPU ou Log
 
 Paramètres → Autorisations et capacités macOS indique pour chaque fonction disponible, indisponible ou non prise en charge, avec la raison liée à l’autorisation ou à l’installation.
 
-Ouvrez Commandes dans le menu ou utilisez Ctrl+K / Ctrl+Maj+P dans FrontEngine. Recherchez dans la langue actuelle, les libellés anglais ou les noms stables ; les flèches sélectionnent et Entrée exécute. Navigation, capture, notes, filtre, Workshop et actions globales sont disponibles. Les actions préréglage/qualité acceptent une valeur. Favoris et 20 dernières commandes persistent ; paramètres et recherche ne sont pas enregistrés.
+Ouvrez Commandes avec le champ de recherche de la barre latérale ou utilisez Ctrl+K / Ctrl+Maj+P dans FrontEngine. Recherchez dans la langue actuelle, les libellés anglais ou les noms stables ; les flèches sélectionnent et Entrée exécute. Navigation, capture, notes, filtre, Workshop et actions globales sont disponibles. Les actions préréglage/qualité acceptent une valeur. Favoris et 20 dernières commandes persistent ; paramètres et recherche ne sont pas enregistrés.
 
 Les noms des extensions ne remplacent pas les entrées des pages intégrées.
 

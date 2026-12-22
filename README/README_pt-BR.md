@@ -66,7 +66,7 @@ e a versão da Steam entrega o mesmo aplicativo com suporte à Workshop.
 A barra lateral agrupa as páginas conforme a finalidade delas. Esta seção segue
 essa organização.
 
-Cada página tem um ícone na barra lateral, e a caixa de busca no topo (Ctrl+K) abre Comandos. Os menus Ajuda e Documentação da barra de menus agora têm exatamente esses nomes. Em uma janela larga, os cartões das páginas de configuração ficam em uma coluna centralizada; o lar dos pets e o editor de cenas usam a largura toda.
+Cada página tem um ícone na barra lateral, e a caixa de busca no topo (Ctrl+K) abre Comandos. A barra de menus tem quatro menus: Funções, Predefinições, Configurações (o idioma é a primeira entrada) e Ajuda (com a documentação online). Em uma janela larga, os cartões das páginas de configuração ficam em uma coluna centralizada; o lar dos pets e o editor de cenas usam a largura toda.
 
 ### Lar
 
@@ -366,7 +366,7 @@ você acioná-lo.
 
 Sete: English, 繁體中文, 简体中文, Deutsch, Русский, Français, Italiano.
 
-Escolha um no menu **Idioma** e a interface muda **imediatamente** — sem
+Escolha um em **Configurações → Idioma** e a interface muda **imediatamente** — sem
 reiniciar. O que quer que você tivesse aberto permanece aberto: as sobreposições
 continuam rodando, e as configurações de cada página são deixadas exatamente
 como estavam. Em uma instalação da Steam, a primeira inicialização segue o
@@ -583,7 +583,7 @@ A construção do executável verifica dependências e versões antes de compila
 
 Cena → Editor visual oferece lista e prévia de camadas de imagem/GIF/texto, arraste em grupo, tamanho pelo canto, posição/tamanho/escala/rotação/ordem/opacidade, alinhamento, bloqueio, visibilidade, duplicação e 100 etapas de desfazer/refazer (Ctrl+Z/Ctrl+Y). Exporte .fescene diretamente; Script permite editar e aplicar JSON. A reprodução restaura tamanho, escala, rotação e visibilidade explícitos. JSON externo inicia novo histórico e preserva os campos existentes.
 
-Abra Comandos no menu ou pressione Ctrl+K / Ctrl+Shift+P no FrontEngine. Pesquise no idioma atual, rótulos ingleses ou nomes estáveis; as setas selecionam e Enter executa. Inclui navegação, captura, notas, filtro, Workshop e ações globais. Predefinição/qualidade aceitam um valor. Favoritos e últimos 20 comandos persistem; argumentos e buscas não são salvos.
+Abra Comandos pela caixa de busca da barra lateral ou pressione Ctrl+K / Ctrl+Shift+P no FrontEngine. Pesquise no idioma atual, rótulos ingleses ou nomes estáveis; as setas selecionam e Enter executa. Inclui navegação, captura, notas, filtro, Workshop e ações globais. Predefinição/qualidade aceitam um valor. Favoritos e últimos 20 comandos persistem; argumentos e buscas não são salvos.
 
 Os nomes dos plugins não substituem as entradas das páginas integradas.
 
@@ -821,7 +821,7 @@ Cada seção da página Ferramentas começa dizendo para que ela serve. Medir, L
 
 A página Cena traz iniciar e parar a cena no rodapé de cada aba. No editor 3D a vista fica sobre um fundo escuro com grade, então dá para ver uma cena vazia e a direção do olhar; a grade nunca aparece na área de trabalho nem na saída. Uma cena vazia sugere adicionar um objeto 3D.
 
-A janela se recolhe. O botão no pé da barra lateral, ou Ctrl+B, a reduz a uma coluna de ícones; uma janela estreita a recolhe sozinha e a abre de novo ao alargar. Cada seção se recolhe pelo título, e páginas com várias seções têm um botão para recolher ou abrir todas; as duas escolhas são lembradas. Numa janela baixa, o cabeçalho dispensa o subtítulo. Uma barra de status no pé de cada página diz quantas sobreposições há na tela e permite ocultar, mostrar ou fechar todas. A imagem atrás da janela é o seu papel de parede, lido neste computador e desfocado; desative em *Configurações → Tema*.
+A janela se recolhe. O botão no topo da barra lateral, ou Ctrl+B, a reduz a uma coluna de ícones; uma janela estreita a recolhe sozinha e a abre de novo ao alargar. Cada seção se recolhe pelo título, e páginas com várias seções têm um botão para recolher ou abrir todas; as duas escolhas são lembradas. Numa janela baixa, o cabeçalho dispensa o subtítulo. A ponta direita da barra de menus diz quantas sobreposições há na tela e permite ocultar, mostrar ou fechar todas; no macOS, que mostra os menus por conta própria, isso fica sob a página. As linhas da barra lateral dividem a altura da janela, então todas as páginas ficam à vista sem rolar, exceto numa janela muito baixa, e o FrontEngine reabre na página em que você o deixou. A imagem atrás da janela é o seu papel de parede, lido neste computador e desfocado; desative em *Configurações → Tema*.
 
 Identidades → Excluir identidade esquece para sempre um pet salvo, após confirmação; se estiver na tela ou morando na casa, guarde-o ou mude-o antes. Um pet volta da área de trabalho para a casa com o afeto que ganhou. “Acalmar ao digitar” faz parte das predefinições, e um personagem incluído escolhido para um pet não veste mais outro.
 

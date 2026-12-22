@@ -175,9 +175,9 @@ FrontEngine 是一個 PySide6 桌面**覆蓋層（overlay）框架**：把影片
 
 | 檔案 | 行數 | 功用 |
 | --- | ---: | --- |
-| `main_ui.py` | 1,364 | `FrontEngineMainUI(QMainWindow)`。組裝帶功能搜尋入口的側欄、分頁、選單與系統匣，持有背景服務並分派全域快速鍵／手機遙控／MIDI 動作，負責關閉時完整收尾。另有 `start_front_engine()` 與 CLI `main()`。 |
-| `nav/sidebar.py` | 300 | `NavigationSidebar(QListWidget)`：分組的分頁清單（On screen / Desktop / Work / Control / Extensions），選取時送 `page_requested`，完整名稱以工具提示顯示。由 `NavigationDelegate` 自繪（群組小字、選取頁是實心膠囊）；`set_compact()` 收成只有圖示的 `RAIL_WIDTH`。每列頁面帶 `nav_icons` 線條圖示，群組標題一律大寫；調色盤改變時重繪圖示。 |
-| `nav/shell.py` | 310 | 外框元件：`BrandMark`、`CommandSearchButton`、`FoldButton`、`NavigationPanel`（浮在底圖上的玻璃面板）與 `OverlayStatusBar`（每頁底部：畫面上有幾個覆蓋層、全部隱藏／顯示、全部關閉；顯示時才每秒重新問控制中心一次）。`NavigationPanel` 收合有兩種來源：使用者（按鈕／Ctrl+B，`compact_changed` → 設定 `sidebar_compact`）與窄視窗（`set_window_width()`，低於 `NARROW_WINDOW` 自動收、變寬還原、期間手動展開優先，不寫設定）。最小寬度固定為 `RAIL_PANEL_WIDTH`，否則展開的側欄會撐住視窗、永遠縮不到會自動收合的寬度。 |
+| `main_ui.py` | 1,740 | `FrontEngineMainUI(QMainWindow)`。組裝帶功能搜尋入口的側欄、分頁、選單與系統匣，持有背景服務並分派全域快速鍵／手機遙控／MIDI 動作，負責關閉時完整收尾；設定 `last_page` 記住使用者最後選的頁面，下次開在那一頁。另有 `start_front_engine()` 與 CLI `main()`。 |
+| `nav/sidebar.py` | 360 | `NavigationSidebar(QListWidget)`：分組的分頁清單（家園與寵物／On screen／Work／Extensions／控制中心；沒有名稱的群組用 `add_divided_group()`，只畫一條線、不能收合），頁面列在 `ROW_HEIGHT_MIN` 到 `ROW_HEIGHT` 之間平分高度（`_fit_rows()`），選取時送 `page_requested`，完整名稱以工具提示顯示。由 `NavigationDelegate` 自繪（群組小字、選取頁是實心膠囊）；`set_compact()` 收成只有圖示的 `RAIL_WIDTH`。每列頁面帶 `nav_icons` 線條圖示，群組標題一律大寫；調色盤改變時重繪圖示。 |
+| `nav/shell.py` | 360 | 外框元件：`BrandMark`、`CommandSearchButton`、`FoldButton`、`NavigationPanel`（浮在底圖上的玻璃面板）與 `OverlayStatusBar`（選單列右端的 corner widget：畫面上有幾個覆蓋層、全部隱藏／顯示、全部關閉；顯示時才每秒重新問控制中心一次；寬度變了送 `relabelled`，主視窗的 `_fit_menu_corner()` 重排選單列；低於 `NARROW_STATUS` 只留圖示；選單由系統顯示時改放頁面下方，見 `_place_overlay_status()`）。`NavigationPanel` 收合有兩種來源：使用者（按鈕／Ctrl+B，`compact_changed` → 設定 `sidebar_compact`）與窄視窗（`set_window_width()`，低於 `NARROW_WINDOW` 自動收、變寬還原、期間手動展開優先，不寫設定）。最小寬度固定為 `RAIL_PANEL_WIDTH`，否則展開的側欄會撐住視窗、永遠縮不到會自動收合的寬度。 |
 | `style/tokens.py` | 165 | 自有設計系統的色票與尺寸刻度：亮／暗兩組。外觀是疊放的玻璃：`glass*`（面板）、`well*`（輸入與清單，凹進面板）、`pill`（選取頁）、一個暖色 `accent`；帶透明度的色票寫成 `#AARRGGBB`，`window`／`surface`／`input` 維持不透明，給對話框、選單與自繪元件。`backdrop`／`glow_*`／`BACKDROP_MIX` 決定底圖。寵物頁用 `glass_warm` 與圓體字 `INK_FONT`（jf open 粉圓，簡體中文不用它，因為缺字）。`resolve_theme()` / `normalise_theme()` 把 system / light / dark 與舊版 qt-material 主題名稱對應成亮或暗。 |
 | `style/glass.py` | 105 | 繪製玻璃面板：半透明填色、上亮下暗的邊、只畫在面板外的陰影（形狀快取，避免捲動變慢）。`tone_of()` 由視窗上的 `feTheme` 屬性（`apply_app_style` 設）判斷亮暗——不能看元件自己的 palette，樣式表的背景會改寫它；`colors_of()` 在 `inkStyle` 底下換成暖色面板。 |
 | `style/backdrop.py` | 190 | 視窗最底下的圖：本機桌布縮到 64x36、模糊、拉向主題色並限制亮度（任何桌布上文字都讀得清楚，`test_glass_interface.py` 驗極端值），讀不到、太大或關掉時用內建底圖。視窗本身不透明，由 `FrontEngineMainUI.paintEvent` 畫——透明視窗在部分 GPU 會變黑。桌布只在記憶體裡，`refresh()` 在視窗取得焦點時看有沒有換。測試由 conftest 換掉 `desktop_wallpaper`。 |
@@ -224,9 +224,8 @@ FrontEngine 是一個 PySide6 桌面**覆蓋層（overlay）框架**：把影片
 | --- | ---: | --- |
 | `menu/preset_menu.py` | 387 | 預設集：儲存／載入／刪除／匯出／匯入、單檔與**封包（含媒體的 zip）**、啟動預設集、上次工作階段還原、Steam 創意工坊內容匯入。 |
 | `menu/settings_menu.py` | 377 | 設定選單：快速鍵、智慧暫停、程式對應預設集、提醒、遙控/MIDI、分享隱私、螢幕保護、看板、排程、剪貼簿、使用報告、保持喚醒、開機自啟、外掛開關、設定匯出入。 |
-| `menu/language_menu.py` | 64 | 七種語言切換，**即時重寫畫面文字**，不必重啟。 |
-| `menu/help_menu.py` | 93 | 說明選單 + 使用說明對話框 + 「如何強制退出」。 |
-| `menu/how_to_menu.py` | 44 | 線上文件／教學連結。 |
+| `menu/language_menu.py` | 76 | 七種語言切換，**即時重寫畫面文字**，不必重啟；是設定選單的第一項，目前語言打勾。 |
+| `menu/help_menu.py` | 111 | 說明選單 + 使用說明對話框 + 線上文件 + 「如何強制退出」。 |
 | `menu/features_menu.py` | 150 | **Features** menu, first in the menu bar. `CATEGORIES` groups every page (by stable page ID), ActionRegistry command and existing menu (Presets/Settings/Language/Help, the same QMenu objects) by purpose; plugin pages appear under Extensions. Rebuilt on open and on language change, with Search (opens the palette), Pinned and Recent from `CommandHistory`; menu use is recorded as recent like palette use. `test_features_menu.py` fails if a sidebar page or menu action is not reachable from it. |
 
 #### 對話框（`ui/dialog/`）

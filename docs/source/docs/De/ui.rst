@@ -75,7 +75,15 @@ Falls einmal etwas nicht mehr reagiert, beendet **F12** FrontEngine sofort.
 Die Menüleiste
 ==============
 
-* **Sprache** - sieben Sprachen: English, 繁體中文, 简体中文, Deutsch, Русский,
+* **Funktionen** - alle Werkzeuge nach Zweck geordnet, mit Suche. Siehe :doc:`menus`.
+* **Voreinstellungen** - unter einem Namen sichern, wie alle Seiten eingestellt
+  sind, und später zurückholen. Siehe :doc:`menus`.
+* **Einstellungen** - zuerst Sprache und Design (hell, dunkel oder wie das System, wahlweise nach
+  Tag/Nacht-Zeitplan), dann Tastenkürzel, Autostart, intelligente Pause, App-Profile, Erinnerungen,
+  Anzeigetafel-Modus, Handy-Fernbedienung, Datenschutz beim Teilen, Bildschirmzeit und
+  Zwischenablage. Auch :doc:`menus`.
+
+  Sieben Sprachen: English, 繁體中文, 简体中文, Deutsch, Русский,
   Français, Italiano. Die Oberfläche wechselt sofort; kein Neustart, und alles
   Geöffnete bleibt geöffnet.
 
@@ -83,16 +91,12 @@ Die Menüleiste
   Steam installiert und auf eine dieser sieben eingestellt ist. Das geschieht
   nur einmal: sobald Sie hier eine Sprache wählen, gilt Ihre. Steam wird lokal
   gelesen - kein Konto, kein Netz, nichts wird gesendet.
-* **UI-Stil** - das Farbschema, wahlweise nach Tag/Nacht-Zeitplan.
-* **Voreinstellungen** - unter einem Namen sichern, wie alle Seiten eingestellt
-  sind, und später zurückholen. Siehe :doc:`menus`.
-* **Einstellungen** - Tastenkürzel, Autostart, intelligente Pause, App-Profile,
-  Erinnerungen, Anzeigetafel-Modus, Fernsteuerung, Privatsphäre beim
-  Bildschirmteilen, Bildschirmzeit und Zwischenablage. Ebenfalls :doc:`menus`.
-* **Hilfe** - *Bedienung …* öffnet eine kurze Anleitung in der Anwendung
-  selbst, mit demselben Stoff wie diese Seite. Dort stehen außerdem der
-  Fehler-Tracker und der Hinweis auf F12.
-* **Dokumentation** - öffnet diese Dokumentation im Browser.
+* **Hilfe** - „Bedienung …“ öffnet eine kurze Anleitung in der Anwendung, dasselbe Gebiet wie
+  diese Seite. Von hier öffnet sich auch diese Dokumentation im Browser; dazu der Fehler-Tracker
+  und der Hinweis auf F12.
+
+Das rechte Ende der Menüleiste zeigt, wie viele Overlays auf dem Bildschirm sind, mit
+Schaltflächen zum Ausblenden, Anzeigen oder Schließen aller.
 
 Die Seiten
 ==========
@@ -126,4 +130,4 @@ Beim Wechsel der Oberflächensprache werden die Zielmonitor-Optionen und der Pla
 
 Rückmeldungen zu Tierinteraktionen stehen über „Interaktion ausführen“ und damit nahe am Tastaturfokus. In schmalen Fenstern werden Abschnittstitel und Detailschaltflächen umgebrochen. Identitäts- und Interaktionsfelder behalten eine lesbare Mindestbreite und stehen bei Bedarf unter ihren Beschriftungen. Auswahl, Werte und Befehle bleiben erhalten.
 
-Das Fenster lässt sich einklappen. Die Schaltfläche unten in der Seitenleiste oder Strg+B klappt die Seitenleiste zu einer Symbolleiste ein; ein schmales Fenster klappt sie von selbst ein und beim Verbreitern wieder aus. Jeder Abschnitt klappt über seine Überschrift ein, und Seiten mit mehreren Abschnitten haben „Alle einklappen“ / „Alle ausklappen“; beides wird gemerkt. In einem niedrigen Fenster verzichtet der Seitenkopf auf den Untertitel. Eine Statusleiste unten auf jeder Seite nennt die Zahl der Overlays auf dem Bildschirm und blendet alle aus, wieder ein oder schließt sie. Das Bild hinter dem Fenster ist das Desktopbild, auf diesem Computer gelesen und unscharf gezeichnet; *Einstellungen → Design → Hintergrund vom Desktopbild* schaltet das ab.
+Das Fenster lässt sich einklappen. Die Schaltfläche oben in der Seitenleiste oder Strg+B klappt die Seitenleiste zu einer Symbolleiste ein; ein schmales Fenster klappt sie von selbst ein und beim Verbreitern wieder aus. Jeder Abschnitt klappt über seine Überschrift ein, und Seiten mit mehreren Abschnitten haben „Alle einklappen“ / „Alle ausklappen“; beides wird gemerkt. In einem niedrigen Fenster verzichtet der Seitenkopf auf den Untertitel. Das rechte Ende der Menüleiste nennt die Zahl der Overlays auf dem Bildschirm und blendet alle aus, wieder ein oder schließt sie; unter macOS, das die Menüs selbst anzeigt, steht das unter der Seite. Die Zeilen der Seitenleiste teilen sich die Fensterhöhe, sodass außer in einem sehr niedrigen Fenster alle Seiten ohne Scrollen zu sehen sind, und FrontEngine öffnet sich auf der Seite, auf der Sie es verlassen haben. Das Bild hinter dem Fenster ist das Desktopbild, auf diesem Computer gelesen und unscharf gezeichnet; *Einstellungen → Design → Hintergrund vom Desktopbild* schaltet das ab.

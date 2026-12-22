@@ -3,7 +3,7 @@ _SIZE_LABEL = 'Größe'
 
 germany_word_dict = {
     # Menüleiste
-    "menu_bar_language": "Sprache auswählen",
+    "menu_bar_language": "Sprache",
     "menu_bar_ui_style": "UI-Stil auswählen",
     # Sprache Menüleiste
     "language_menu_bar_english": "Englisch",
@@ -25,9 +25,7 @@ germany_word_dict = {
     "tab_control_center_text": "Kontrollzentrum",
     # 左側導覽的群組標題 / Group headings in the left-hand navigation
     "nav_group_on_screen": "AUF DEM BILDSCHIRM",
-    "nav_group_desktop": "DESKTOP",
     "nav_group_work": "ARBEIT",
-    "nav_group_control": "STEUERUNG",
     "nav_group_extensions": "ERWEITERUNGEN",
     # 分區標題 / Section headings
     "wallpaper_react_strength": "Stärke",
@@ -239,8 +237,7 @@ germany_word_dict = {
     "how_to_critical_exit_action": "Wie erzwinge ich das Schließen",
     "how_to_critical_exit": "Drücken Sie F12, um dringend zu schließen",
     # HowTo-Menü
-    "doc_menu_label": "Dokumentation",
-    "doc_menu_open_doc": "Dokumentation öffnen",
+    "doc_menu_open_doc": "Online-Dokumentation",
     # Voreinstellungen, Kontrollzentrum, Praesentieren, Augenschutz, Hintergrund und Fokus
     "workshop_menu_import": "Workshop-Inhalte importieren …",
     "workshop_pick_steam": "Wo ist Steam installiert?",
@@ -932,8 +929,8 @@ germany_word_dict = {
     "nav_unfold": "Seitenleiste ausklappen",
     "ui_fold_all": "Alle einklappen",
     "ui_unfold_all": "Alle ausklappen",
-    "overlay_status_visible": "Overlays auf dem Bildschirm: {count}",
-    "overlay_status_hidden": "Ausgeblendete Overlays: {count}",
+    "overlay_status_visible": "Auf dem Bildschirm: {count}",
+    "overlay_status_hidden": "Ausgeblendet: {count}",
     "overlay_status_none": "Nichts auf dem Bildschirm",
     "settings_menu_wallpaper_backdrop": "Hintergrund vom Desktopbild",
     'ui_hide_details': 'Details ausblenden',
@@ -1504,7 +1501,6 @@ germany_word_dict = {
     'pet_light_started': "Lichtpunkt gesetzt. Interaktion beenden entfernt ihn.",
     # Pet home
     "tab_pet_home_text": "Haustier-Zuhause",
-    "nav_group_home": "Zuhause",
     "pet_home_title": "Haustier-Zuhause",
     "pet_home_subtitle": "Deine Haustiere leben, arbeiten und ruhen in einem eigenen kleinen Zuhause. Stelle Möbel auf, gib ihnen Aufgaben, und sie gestalten ihren Tag selbst.",
     "pet_home_view": "Ansicht des Zuhauses",

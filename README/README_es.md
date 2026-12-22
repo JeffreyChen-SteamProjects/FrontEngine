@@ -63,7 +63,7 @@ y la versión de Steam distribuye la misma aplicación con compatibilidad con el
 
 La barra lateral agrupa las páginas por su propósito. Esta sección la sigue.
 
-Cada página tiene un icono en la barra lateral, y el cuadro de búsqueda de arriba (Ctrl+K) abre Comandos. Los menús Ayuda y Documentación de la barra de menús se llaman así sin más. En una ventana ancha, las tarjetas de las páginas de ajustes quedan en una columna centrada; el hogar de mascotas y el editor de escenas usan todo el ancho.
+Cada página tiene un icono en la barra lateral, y el cuadro de búsqueda de arriba (Ctrl+K) abre Comandos. La barra de menús tiene cuatro menús: Funciones, Preajustes, Ajustes (el idioma es la primera entrada) y Ayuda (con la documentación en línea). En una ventana ancha, las tarjetas de las páginas de ajustes quedan en una columna centrada; el hogar de mascotas y el editor de escenas usan todo el ancho.
 
 ### Hogar
 
@@ -349,7 +349,7 @@ Cosas que luego deciden por sí solas, todas desde el menú **Ajustes**. La paus
 
 Siete: English, 繁體中文, 简体中文, Deutsch, Русский, Français, Italiano.
 
-Elige uno del menú **Idioma** y la interfaz cambia **de inmediato** — sin reiniciar. Lo que
+Elige uno en **Ajustes → Idioma** y la interfaz cambia **de inmediato** — sin reiniciar. Lo que
 tuvieras abierto permanece abierto: las superposiciones siguen funcionando, y los ajustes de
 cada página se dejan exactamente como estaban. En una instalación de Steam, el primer inicio
 sigue el idioma del propio cliente de Steam.
@@ -559,7 +559,7 @@ La compilación del ejecutable comprueba dependencias y versiones antes de compi
 
 Escena → Editor visual ofrece lista y vista previa de capas de imagen/GIF/texto, arrastre grupal, tamaño desde la esquina, posición/tamaño/escala/rotación/orden/opacidad, alineación, bloqueo, visibilidad, duplicado y 100 pasos de deshacer/rehacer (Ctrl+Z/Ctrl+Y). Exporte .fescene directamente; Script permite editar y aplicar JSON. La reproducción restaura tamaño, escala, rotación y visibilidad explícitos. El JSON externo inicia un historial nuevo y conserva los campos existentes.
 
-Abre Comandos en el menú o pulsa Ctrl+K / Ctrl+Mayús+P en FrontEngine. Busca en el idioma actual, etiquetas inglesas o nombres estables; las flechas seleccionan y Intro ejecuta. Incluye navegación, captura, notas, filtro, Workshop y acciones globales. Preajuste/calidad aceptan un valor. Favoritos y últimos 20 comandos persisten; argumentos y búsquedas no se guardan.
+Abre Comandos con el cuadro de búsqueda de la barra lateral o pulsa Ctrl+K / Ctrl+Mayús+P en FrontEngine. Busca en el idioma actual, etiquetas inglesas o nombres estables; las flechas seleccionan y Intro ejecuta. Incluye navegación, captura, notas, filtro, Workshop y acciones globales. Preajuste/calidad aceptan un valor. Favoritos y últimos 20 comandos persisten; argumentos y búsquedas no se guardan.
 
 Los nombres de los complementos no sustituyen las entradas de las páginas integradas.
 
@@ -797,7 +797,7 @@ Cada sección de la página Herramientas empieza diciendo para qué sirve. Medir
 
 La página Escena ofrece iniciar y detener la escena al pie de cada pestaña. En el editor 3D la vista tiene un fondo oscuro con una cuadrícula, así que se ven una escena vacía y hacia dónde miras; la cuadrícula nunca aparece en el escritorio ni en la salida. Una escena vacía invita a añadir un objeto 3D.
 
-La ventana se pliega. El botón al pie de la barra lateral, o Ctrl+B, la reduce a una columna de iconos; una ventana estrecha la pliega sola y la vuelve a abrir al ensancharse. Cada sección se pliega desde su título, y las páginas con varias secciones tienen un botón para plegar o abrir todas; ambas elecciones se recuerdan. En una ventana baja, la cabecera prescinde de su subtítulo. Una barra de estado al pie de cada página indica cuántas superposiciones hay en pantalla y permite ocultarlas, mostrarlas o cerrarlas todas. La imagen tras la ventana es tu fondo de escritorio, leído en este equipo y desenfocado; se desactiva en *Configuración → Tema*.
+La ventana se pliega. El botón en lo alto de la barra lateral, o Ctrl+B, la reduce a una columna de iconos; una ventana estrecha la pliega sola y la vuelve a abrir al ensancharse. Cada sección se pliega desde su título, y las páginas con varias secciones tienen un botón para plegar o abrir todas; ambas elecciones se recuerdan. En una ventana baja, la cabecera prescinde de su subtítulo. El extremo derecho de la barra de menús indica cuántas superposiciones hay en pantalla y permite ocultarlas, mostrarlas o cerrarlas todas; en macOS, que muestra los menús por su cuenta, queda bajo la página. Las filas de la barra lateral se reparten la altura de la ventana, así que todas las páginas se ven sin desplazarse salvo en una ventana muy baja, y FrontEngine se abre en la página en la que lo dejaste. La imagen tras la ventana es tu fondo de escritorio, leído en este equipo y desenfocado; se desactiva en *Configuración → Tema*.
 
 Identidades → Eliminar identidad olvida para siempre una mascota guardada, tras preguntar; si está en pantalla o vive en la casa, primero hay que guardarla o mudarla. Una mascota vuelve del escritorio a la casa con el afecto que ganó. «Calmarse al escribir» forma parte de los preajustes, y un personaje incluido elegido para una mascota ya no viste a otra.
 
