@@ -19,7 +19,8 @@ from frontengine.utils.rules.rule_engine import in_time_window
 from frontengine.utils.screen_privacy import capture_affinity
 
 
-@pytest.mark.parametrize("content", [b'{"language": "Eng', "{\"notes\": \"便利貼\"}".encode("cp950"), b"[" * 60000])
+@pytest.mark.parametrize("content", [b'{"language": "Eng', "{\"notes\": \"便利貼\"}".encode("cp950"), b"[" * 60000],
+                         ids=["cut-off", "not-utf-8", "too-deep"])       # the last one is too long to be a test name
 def test_damaged_settings_neither_stop_the_start_nor_get_lost(tmp_path, content):
     path = tmp_path / SETTINGS_NAME
     path.write_bytes(content)

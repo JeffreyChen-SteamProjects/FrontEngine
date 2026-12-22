@@ -7,6 +7,9 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from typing import Iterable
+
+from frontengine.utils.pet_game.decor import BUILTIN_PATTERNS, PatternDefinition, check_pattern
 
 CELL_PIXELS = 32          # one layout grid cell in logical pixels
 NEEDS = ("energy", "fullness", "mood", "comfort", "social", "hygiene")
@@ -14,7 +17,7 @@ V2_NEEDS = ("energy", "fullness", "mood", "comfort", "social")   # homes saved b
 LEGACY_NEEDS = ("energy", "fullness", "mood")     # homes saved before version 2
 ACTIVITIES = ("sleep", "eat", "work", "play", "relax", "wash")
 CATEGORIES = ("bed", "table", "workstation", "leisure", "decoration", "bath")
-PROFESSIONS = ("writing", "crafting", "gardening")
+PROFESSIONS = ("writing", "crafting", "gardening", "cooking")
 ITEM_KINDS = ("material", "food", "goods")
 FURNITURE_PREFIX = "furniture:"
 _IDENTIFIER = re.compile(r"[a-z][a-z0-9_]{0,47}")
@@ -46,6 +49,7 @@ class FurnitureDefinition:
     steps: bool = False              # pet stairs: anyone can climb onto a raised piece next to it
     art: str = ""                    # picture name in each theme folder; empty means the identifier
     poses: tuple[str, ...] = ()      # poses wanted from a character using it, best first; () means by activity
+    merchant: bool = False           # only the travelling merchant sells it, see merchant.stock
 
 
 @dataclass(frozen=True)
@@ -93,6 +97,7 @@ class ItemDefinition:
     kind: str
     buy_price: int = 0
     sell_price: int = 0
+    meal: dict[str, int] = field(default_factory=dict)      # a dish: need -> points when a pet eats it
 
 
 def _check_identifier(value: object) -> None:
@@ -116,6 +121,10 @@ def check_item(item: ItemDefinition) -> None:
         raise ValueError("Item prices must be whole coins")
     if item.buy_price and item.buy_price <= item.sell_price:
         raise ValueError("An item must not sell for as much as it costs")
+    if item.meal and item.kind != "food":
+        raise ValueError("Only food is eaten at a meal")
+    if set(item.meal) - set(NEEDS) or not all(_is_int(points, 1, 60) for points in item.meal.values()):
+        raise ValueError("Invalid meal effects")
 
 
 def _is_int(value: object, low: int, high: int) -> bool:
@@ -203,8 +212,15 @@ class Catalog:
     """Immutable lookup of validated furniture and recipes with unique identities."""
 
     def __init__(self, furniture: list[FurnitureDefinition], recipes: list[Recipe],
-                 items: list[ItemDefinition] | None = None, themes: list[ThemeDefinition] | None = None) -> None:
+                 items: list[ItemDefinition] | None = None, themes: list[ThemeDefinition] | None = None,
+                 patterns: Iterable[PatternDefinition] = ()) -> None:
         self.themes: dict[str, ThemeDefinition] = {theme.identifier: theme for theme in themes or []}
+        self.patterns: dict[str, PatternDefinition] = {}
+        for pattern in patterns:
+            check_pattern(pattern)
+            if pattern.identifier in self.patterns:
+                raise ValueError("Duplicate pattern identity")
+            self.patterns[pattern.identifier] = pattern
         self.furniture: dict[str, FurnitureDefinition] = {}
         self.recipes: dict[str, Recipe] = {}
         self.items: dict[str, ItemDefinition] = {}
@@ -378,6 +394,29 @@ def _furniture() -> list[FurnitureDefinition]:
                             unlock_level=3, poses=("watch", "play")),
         FurnitureDefinition("shower", "pet_game_shower", "Shower", "bath", 1, True, (0,), "wash",
                             {"hygiene": 70, "mood": 2}, price=90, sell_back=45, unlock_level=3, poses=("bathe", "sit")),
+        # The kitchen: a stove is enough to cook everything; the counter is the nicer place to do it.
+        FurnitureDefinition("stove", "pet_game_stove", "Stove", "workstation", 2, True, (0,), "work",
+                            price=120, sell_back=60, comfort=1, profession="cooking"),
+        FurnitureDefinition("kitchen_counter", "pet_game_kitchen_counter", "Kitchen counter", "workstation", 3, True,
+                            (1,), "work", price=210, sell_back=105, comfort=2, profession="cooking", unlock_level=3),
+        FurnitureDefinition("vegetable_patch", "pet_game_vegetable_patch", "Vegetable patch", "workstation", 3, True,
+                            (1,), "work", price=130, sell_back=65, comfort=1, profession="gardening"),
+        # From the travelling merchant's cart, three at a time in this order.
+        FurnitureDefinition("gramophone", "pet_game_gramophone", "Gramophone", "leisure", 1, True, (0,), "relax",
+                            {"mood": 14, "social": 4}, price=180, sell_back=90, comfort=2, use_ms=(40000, 60000),
+                            poses=("music", "sit"), merchant=True),
+        FurnitureDefinition("bonsai", "pet_game_bonsai", "Bonsai", "decoration", 1, False, price=110, sell_back=55,
+                            comfort=4, merchant=True),
+        FurnitureDefinition("koi_pond", "pet_game_koi_pond", "Koi pond", "leisure", 3, True, (0, 2), "relax",
+                            {"mood": 12, "comfort": 16}, price=260, sell_back=130, comfort=4, use_ms=(40000, 60000),
+                            poses=("watch", "sit"), merchant=True),
+        FurnitureDefinition("paper_lantern", "pet_game_paper_lantern", "Paper lantern", "decoration", 1, False,
+                            price=80, sell_back=40, comfort=3, merchant=True),
+        FurnitureDefinition("treasure_chest", "pet_game_treasure_chest", "Treasure chest", "leisure", 2, True, (0,),
+                            "play", {"mood": 20, "energy": -4}, price=150, sell_back=75, comfort=2,
+                            use_ms=(30000, 45000), merchant=True),
+        FurnitureDefinition("wind_chime", "pet_game_wind_chime", "Wind chime", "decoration", 1, False, price=70,
+                            sell_back=35, comfort=3, merchant=True),
     ]
 
 
@@ -405,6 +444,28 @@ def _recipes() -> list[Recipe]:
         Recipe("music_box", "pet_game_recipe_music_box", "Build a music box", "crafting", 420000, 8, 0, 24,
                inputs={"wood": 3, "toy": 1}, outputs={"music_box": 1}, min_level=4,
                phases=("choose", "shape", "tune"), unlock_level=4),
+        Recipe("vegetables", "pet_game_recipe_vegetables", "Grow vegetables", "gardening", 180000, 5, 0, 6,
+               outputs={"vegetable": 3}, phases=("sow", "water", "harvest")),
+        # Dishes. None of them pays by itself: they are eaten, asked for in commissions, or sold.
+        Recipe("bread", "pet_game_recipe_bread", "Bake bread", "cooking", 120000, 5, 0, 5,
+               inputs={"flour": 2}, outputs={"bread": 1}, phases=("knead", "bake", "serve")),
+        Recipe("salad", "pet_game_recipe_salad", "Toss a salad", "cooking", 90000, 4, 0, 4,
+               inputs={"vegetable": 2}, outputs={"salad": 1}, phases=("chop", "toss", "serve")),
+        Recipe("soup", "pet_game_recipe_soup", "Cook vegetable soup", "cooking", 180000, 5, 0, 8,
+               inputs={"vegetable": 2, "herb": 1}, outputs={"soup": 1}, min_level=2,
+               phases=("chop", "simmer", "serve"), unlock_level=2),
+        Recipe("pancakes", "pet_game_recipe_pancakes", "Fry pancakes", "cooking", 150000, 6, 0, 8,
+               inputs={"flour": 3}, outputs={"pancakes": 1}, min_level=2, phases=("mix", "fry", "serve"),
+               unlock_level=2),
+        Recipe("flower_tea", "pet_game_recipe_flower_tea", "Brew flower tea", "cooking", 100000, 4, 0, 8,
+               inputs={"flower": 1, "herb": 1}, outputs={"flower_tea": 1}, min_level=2,
+               phases=("pick", "steep", "serve"), unlock_level=3),
+        Recipe("veggie_pie", "pet_game_recipe_veggie_pie", "Bake a vegetable pie", "cooking", 300000, 6, 0, 14,
+               inputs={"flour": 2, "vegetable": 2}, outputs={"veggie_pie": 1}, min_level=3,
+               phases=("knead", "fill", "bake", "serve"), unlock_level=3),
+        Recipe("hot_pot", "pet_game_recipe_hot_pot", "Cook a hot pot", "cooking", 360000, 6, 0, 20,
+               inputs={"vegetable": 3, "herb": 2}, outputs={"hot_pot": 1}, min_level=4,
+               phases=("chop", "simmer", "serve"), unlock_level=4),
     ]
 
 
@@ -416,12 +477,33 @@ def _items() -> list[ItemDefinition]:
         ItemDefinition("toy", "pet_game_item_toy", "Toy", "goods", sell_price=24),
         ItemDefinition("bouquet", "pet_game_item_bouquet", "Bouquet", "goods", sell_price=30),
         ItemDefinition("music_box", "pet_game_item_music_box", "Music box", "goods", sell_price=80),
+        ItemDefinition("pebble", "pet_game_item_pebble", "Painted pebble", "goods", sell_price=5),
+        ItemDefinition("shell", "pet_game_item_shell", "Seashell", "goods", sell_price=10),
+        ItemDefinition("pinecone", "pet_game_item_pinecone", "Pine cone", "goods", sell_price=13),
+        ItemDefinition("snow_globe", "pet_game_item_snow_globe", "Snow globe", "goods", sell_price=28),
+        ItemDefinition("paper_fan", "pet_game_item_paper_fan", "Paper fan", "goods", sell_price=40),
+        ItemDefinition("vegetable", "pet_game_item_vegetable", "Vegetables", "food", buy_price=4, sell_price=2),
+        ItemDefinition("flour", "pet_game_item_flour", "Flour", "material", buy_price=3, sell_price=1),
+        ItemDefinition("bread", "pet_game_item_bread", "Bread", "food", sell_price=9,
+                       meal={"fullness": 15, "comfort": 5}),
+        ItemDefinition("salad", "pet_game_item_salad", "Salad", "food", sell_price=11,
+                       meal={"fullness": 10, "energy": 8}),
+        ItemDefinition("soup", "pet_game_item_soup", "Vegetable soup", "food", sell_price=16,
+                       meal={"fullness": 10, "comfort": 15}),
+        ItemDefinition("pancakes", "pet_game_item_pancakes", "Pancakes", "food", sell_price=15,
+                       meal={"fullness": 10, "mood": 12}),
+        ItemDefinition("flower_tea", "pet_game_item_flower_tea", "Flower tea", "food", sell_price=14,
+                       meal={"mood": 8, "comfort": 12}),
+        ItemDefinition("veggie_pie", "pet_game_item_veggie_pie", "Vegetable pie", "food", sell_price=34,
+                       meal={"fullness": 20, "mood": 10, "energy": 6}),
+        ItemDefinition("hot_pot", "pet_game_item_hot_pot", "Hot pot", "food", sell_price=45,
+                       meal={"social": 20, "mood": 10, "comfort": 10}),
     ]
 
 
 def builtin_catalog() -> Catalog:
     """The playable built-in content; content packs extend this through the same checks."""
-    return Catalog(_furniture(), _recipes(), _items())
+    return Catalog(_furniture(), _recipes(), _items(), patterns=BUILTIN_PATTERNS)
 
 
 STARTER_KIT = {"furniture:bed_basic": 1, "furniture:table_basic": 1, "furniture:desk_basic": 1}

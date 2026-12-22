@@ -48,14 +48,14 @@ SECTIONS: List[Tuple[str, str, str, str]] = [
      "the window below keeps working normally. A few need the mouse to do what "
      "they do: the pet, the drawing layer on the Presenting page, sticky notes "
      "and scenes. A playing scene is maximized, so it takes the clicks for the "
-     "whole screen until you close it or choose Lock overlays in the Control "
-     "Center."),
+     "whole screen until you close it or switch off Overlays take the mouse in "
+     "the Control Center."),
     ("how_to_use_control_title", "Managing several at once",
      "how_to_use_control_body",
      "The Control Center reaches every overlay, whichever page opened it: hide "
-     "them for a moment, mute them, lock them so they stop moving, or lower the "
-     "quality when the battery matters. Unlock them first if you want to drag "
-     "one somewhere else - it remembers where you dropped it."),
+     "one or all of them for a moment, change their opacity, mute or close them, or "
+     "lower the quality when the battery matters. To drag one somewhere else, "
+     "switch on Overlays take the mouse first - it remembers where you dropped it."),
     ("how_to_use_escape_title", "Clearing the screen",
      "how_to_use_escape_body",
      "Close all in the Control Center closes everything at once, and you can "

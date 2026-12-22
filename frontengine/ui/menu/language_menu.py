@@ -2,7 +2,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, List, Tuple
 
-from PySide6.QtGui import QAction
+from PySide6.QtGui import QAction, QActionGroup
+from PySide6.QtWidgets import QMenu
 
 from frontengine.user_setting.user_setting_file import user_setting_dict
 from frontengine.utils.logging.loggin_instance import front_engine_logger
@@ -32,18 +33,26 @@ LANGUAGES: List[Tuple[str, str]] = [
 
 def build_language_menu(ui_we_want_to_set: FrontEngineMainUI) -> None:
     """
-    建立語言選單
-    Build the language menu for the main UI
+    建立語言選單，放在設定選單的最上面
+    Build the language menu, first inside the Settings menu
     """
     front_engine_logger.info(f"[LanguageMenu] build_language_menu | ui={ui_we_want_to_set}")
 
-    language_menu = ui_we_want_to_set.menu_bar.addMenu(translate("menu_bar_language", "Language"))
+    settings_menu = ui_we_want_to_set.settings_menu
+    language_menu = QMenu(translate("menu_bar_language", "Language"), settings_menu)
+    settings_menu.insertMenu(settings_menu.actions()[0], language_menu)
     retranslator.bind(language_menu, "menu_bar_language", "Language", "setTitle")
     ui_we_want_to_set.language_menu = language_menu
 
+    group = QActionGroup(language_menu)            # the current language carries the tick
+    ui_we_want_to_set.language_actions = {}
     for label_key, language_code in LANGUAGES:
         action = QAction(translate(label_key, language_code), language_menu)
         retranslator.bind(action, label_key, language_code)
+        action.setCheckable(True)
+        action.setChecked(language_code == language_wrapper.language)
+        group.addAction(action)
+        ui_we_want_to_set.language_actions[language_code] = action
         action.triggered.connect(
             lambda _, code=language_code: set_language(code, ui_we_want_to_set))
         language_menu.addAction(action)
@@ -60,5 +69,8 @@ def set_language(language: str, ui_we_want_to_set: FrontEngineMainUI) -> bool:
     if not language_wrapper.reset_language(language):
         return False
     user_setting_dict.update({"language": language})
+    action = getattr(ui_we_want_to_set, "language_actions", {}).get(language)
+    if action is not None:
+        action.setChecked(True)
     ui_we_want_to_set.retranslate()
     return True

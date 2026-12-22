@@ -262,3 +262,44 @@ def test_background_failure_is_reported_on_the_gui_thread(tmp_path, profiles, *,
     assert service.save_timer.isActive()
     store._write = original_write
     assert service.shutdown()
+
+
+def test_a_trip_goes_on_while_the_home_stands_still(tmp_path, profiles, *, home_store_factory):
+    """Paused, asleep or closed: the player's clock decides when the pet is due, and it is paid once."""
+    clock, wall = Clock(), Clock()
+    wall.now = 1_800_000_000.0
+    pet = profiles.create()["id"]
+
+    def service_at(path):
+        store = home_store_factory(path, builtin_catalog())
+        return HomeService(None, store, profiles, clock=clock, wall=wall)
+
+    service = service_at(tmp_path)
+    service.create_home("screen", 0, 900, 40, seed=3)
+    service.adopt(pet)
+    service.world.automatic = False
+    service.world.ledger.apply("gift", "test", 0, {"soup": 1})
+    service.start()
+    assert service.send_on_trip(pet, "park") == "accepted"
+    trip = service.world.residents[pet].trip
+    assert trip.back_at == 1_800_000_000 + 900
+    service.pause("meeting")
+    wall.now += 300
+    service.resume("meeting")
+    assert trip.back_ms - service.world.time_ms == 600_000
+    wall.now += 300
+    _tick(service, clock, (MAX_GAP_MS + 1) / 1000)                 # the computer was asleep
+    assert trip.back_ms - service.world.time_ms == 300_000
+    assert service.shutdown()
+    wall.now += 3600
+    other = service_at(tmp_path)
+    try:
+        assert other.open().status == "loaded"
+        other.world.automatic = False
+        assert other.world.residents[pet].trip is not None
+        other.start()
+        _tick(other, clock, 0.4)
+        assert other.world.residents[pet].trip is None
+        assert other.world.ledger.count("pebble") == 1
+    finally:
+        other.shutdown()

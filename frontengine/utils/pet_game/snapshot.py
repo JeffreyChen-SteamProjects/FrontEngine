@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import re
 
+from frontengine.utils.pet_game import trips
 from frontengine.utils.pet_game.catalog import Catalog
 from frontengine.utils.pet_game.goals import Progress
 from frontengine.utils.pet_game.jobs import MAX_TASKS, Task
@@ -25,7 +26,7 @@ FIELDS_V1 = {"format", "version", "home", "mode", "time_ms", "rng", "next_id", "
 FIELDS_V2 = FIELDS_V1 | {"relations"}
 FIELDS = FIELDS_V2 | {"progress"}
 FIELDS_BY_VERSION = {1: FIELDS_V1, 2: FIELDS_V2, 3: FIELDS, 4: FIELDS, 5: FIELDS, 6: FIELDS,
-                     7: FIELDS, 8: FIELDS}  # 4-8: inner fields
+                     7: FIELDS, 8: FIELDS, 9: FIELDS}  # 4-9: inner fields
 ZONE_DEFAULTS = {4: ("areas", []), 5: ("link", None)}     # fields zones gained in that version
 _PAIR = re.compile(r"[0-9a-f]{32}\|[0-9a-f]{32}")
 MAX_TIME_MS = 10 ** 13
@@ -149,6 +150,7 @@ def from_dict(data: object, catalog: Catalog) -> World:
         raise ValueError("Too many unavailable records")
     world.relations = _checked_relations(data.get("relations", {}), world)
     world.progress = _loaded_progress(data, world, catalog)
+    trips.settle_loaded(world)
     _check_references(world)
     return world
 
@@ -204,6 +206,9 @@ def _check_references(world: World) -> None:
     for collection in (world.zones, world.furniture, world.tasks):
         if any(int(identifier[1:]) >= world.next_id for identifier in collection):
             raise ValueError("Identity is ahead of the counter")
+    if any(resident.trip is not None and int(resident.trip.identifier[1:]) >= world.next_id
+           for resident in world.residents.values()):
+        raise ValueError("Identity is ahead of the counter")
     _check_placements(world)
     _check_tasks(world)
     _recover_overlaps(world)

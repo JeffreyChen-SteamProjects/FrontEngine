@@ -1,17 +1,18 @@
-Wallpaper Page
---------------
+Wallpaper
+---------
 
-A wallpaper sits below every window, so it never gets in the way.
+.. image:: ../image/wallpaper/wallpaper.png
 
-* Monitor - each screen can use its own folder.
-* Choose folder... - where the images or videos are.
-* Change every - how long each one stays, from 30 seconds to an hour.
-* Shuffle - random order.
-* Include subfolders - look inside nested folders too.
-* React to audio - the wallpaper responds to what your speakers are playing.
-  This reads a level, not the sound itself. Windows and macOS (optional macos extra and permission; native macOS unverified here).
-* Quiet hours - between the two times given, switch to the Quiet folder
-  instead, for something calmer while you work.
-* Start wallpaper / Next wallpaper - begin, or move on now.
+A wallpaper that changes by itself and lies behind every window.
 
-Wallpaper folders may hold pictures, animated GIF or WebP files and videos (MP4, WebM, AVI): videos loop without sound, pause while hidden, and a file that cannot be shown is skipped.
+1. Press *Choose folder...* and pick a folder with pictures, GIFs or videos.
+2. Choose how long each one stays under *Change every*.
+3. Press *Start wallpaper*. *Next wallpaper* moves on at once.
+
+Videos play without sound, and a file that cannot be shown is skipped. With more than one screen, choose a
+*Monitor* first: each can have its own folder.
+
+* *Shuffle* mixes the order. *Include subfolders* also looks in the folders inside.
+* *React to audio* lets the wallpaper move with the music. Only the loudness is read. It works on Windows, and on
+  :doc:`macOS and Linux with an addition <platforms>`.
+* *Quiet hours* uses another folder between two times of day, for something calmer while you work.

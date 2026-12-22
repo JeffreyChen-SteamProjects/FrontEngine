@@ -1,17 +1,18 @@
-Pagina Sfondo
--------------
+Sfondo
+------
 
-Uno sfondo sta sotto ogni finestra, quindi non è mai d'intralcio.
+.. image:: ../image/wallpaper/wallpaper.png
 
-* Schermo - ogni schermo può usare la propria cartella.
-* Scegli cartella… - dove stanno le immagini o i video.
-* Cambia ogni - quanto resta ciascuno, da 30 secondi a un'ora.
-* Casuale - ordine mescolato.
-* Includi le sottocartelle.
-* Reagisci all'audio - lo sfondo risponde a ciò che riproducono gli
-  altoparlanti. Ne legge un livello, non il suono stesso. Windows e macOS (opzione macos e permesso; macOS nativo non verificato qui).
-* Ore di quiete - fra i due orari indicati passa alla cartella «quiete», per
-  qualcosa di più sobrio mentre si lavora.
-* Avvia lo sfondo / Sfondo successivo.
+Uno sfondo che cambia da solo e sta dietro a tutte le finestre.
 
-Una cartella di sfondi può contenere immagini, GIF o WebP animati e video (MP4, WebM, AVI): i video girano in loop senza audio, si fermano quando sono nascosti e un file che non si può mostrare viene saltato.
+1. Premete *Scegli cartella…* e scegliete una cartella con immagini, GIF o video.
+2. In *Cambia ogni* decidete quanto resta ciascuno.
+3. Premete *Avvia lo sfondo*. *Sfondo successivo* passa subito al successivo.
+
+I video vanno senza audio, e un file che non si può mostrare viene saltato. Con più schermi, scegliete prima
+*Schermo*: ognuno può avere la propria cartella.
+
+* *Casuale* mescola l'ordine. *Includi le sottocartelle* cerca anche nelle cartelle interne.
+* *Reagisci all'audio* fa muovere lo sfondo con la musica. Viene letto solo il volume. Funziona su Windows, e su
+  :doc:`macOS e Linux con un'aggiunta <platforms>`.
+* *Ore di quiete* usa un'altra cartella fra due orari, per qualcosa di più tranquillo mentre lavorate.

@@ -1,17 +1,21 @@
-Webseiten-Seite
----------------
+Web
+---
 
 .. image:: ../image/web/web.png
 
-* Webseite mit URL öffnen - die Adresse aus dem Feld anzeigen.
-* Lokale Datei öffnen - das Feld als Pfad zu einer lokalen html-Datei lesen.
-* Eingabe erlauben - der Seite Klicks und Tastatur zugestehen.
-* Deckkraft - wie durchsichtig die Seite ist.
-* Zoom - von 50% bis 200%.
-* Automatisch aktualisieren - alle 30 Sekunden bis alle 15 Minuten neu laden.
-* Dashboard-URLs - eine Adresse pro Zeile; Zeilen mit # werden übersprungen.
+Hält eine Webseite über allem anderen: einen Chat, einen Stream, eine Abfahrtstafel.
 
-    * Dashboard starten - der Reihe nach durchwechseln.
-    * Nächste Seite - sofort weiterschalten.
+1. Geben Sie die Adresse ein und drücken Sie ``Enter``. ``example.com`` genügt; YouTube-Links öffnen sich als Player.
+   Eine Webseite auf diesem Computer ziehen Sie als ``.html``-Datei auf die Seite, oder Sie klicken auf *Webseiten-Datei wählen …*.
+2. Stellen Sie *Deckkraft*, *Zoom* und *Neu laden alle* ein. Die Seite auf dem Bildschirm folgt.
+3. Klicken Sie auf *Schließen*, wenn Sie fertig sind.
 
-* Auf allen Bildschirmen / Unter allen Fenstern / Zielbildschirm - wie sonst auch.
+Klicks gehen durch die Webseite hindurch zum Fenster darunter. Wollen Sie die Seite selbst bedienen, schalten Sie vor
+dem Öffnen *Klicken und Tippen darin erlauben* ein.
+
+Dashboard
+=========
+
+Geben Sie mehrere Adressen ein, eine pro Zeile, und klicken Sie auf *Dashboard starten*. Alle öffnen sich, jeweils
+eine ist zu sehen. *Nächste Seite* oder das Tastenkürzel dafür blättert weiter. Zeilen, die mit ``#`` beginnen,
+werden ignoriert.

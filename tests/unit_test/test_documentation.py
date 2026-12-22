@@ -26,8 +26,6 @@ from typing import Dict, Set
 import pytest
 
 DOCS = Path(__file__).resolve().parents[2] / "docs" / "source" / "docs"
-# 只有 Eng / Zh 有貢獻者文件，其餘語言的 index 會指向英文版
-CONTRIBUTOR = {"how_to_extend_ui", "release_process"}
 REMOVED = ["CHAT (Chat", "IMAGE GENERATION", "Crosshair", "Teleprompter", "Soundboard"]
 
 
@@ -39,7 +37,7 @@ def _trees() -> Dict[str, Set[str]]:
 
 def _content_pages(pages: Set[str]) -> Set[str]:
     return {name for name in pages
-            if not name.endswith("_index") and name not in CONTRIBUTOR}
+            if not name.endswith("_index")}
 
 
 def test_the_application_languages_all_have_documentation() -> None:

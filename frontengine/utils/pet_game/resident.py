@@ -8,21 +8,25 @@ and paused work resumes from its saved progress.
 from __future__ import annotations
 
 import hashlib
+import re
 from dataclasses import dataclass, field
 
 from frontengine.utils.pet_companion.stats import MAX_AFFECTION
 from frontengine.utils.pet_game.catalog import LEGACY_NEEDS, NEEDS, PROFESSIONS, V2_NEEDS
 from frontengine.utils.pet_game.layout import RESIDENT_ID, MAX_ZONE_CELLS, check_local_id, checked_int
-from frontengine.utils.pet_game.schedule import TEMPLATES
+from frontengine.utils.pet_game.schedule import STEP_MS, TEMPLATES
 
 TRAITS = ("diligent", "playful", "quiet", "social", "green_thumb", "bookish", "handy")
 MAX_TRAITS = 2
-# A liking for a profession: a little faster and happier at it, never required for it.
-PROFESSION_TRAITS = {"gardening": "green_thumb", "writing": "bookish", "crafting": "handy"}
+# A liking for a profession: a little faster and happier at it, never required for it. Sociable
+# pets like cooking for the others; a trait of its own would change every pet's derived character.
+PROFESSION_TRAITS = {"gardening": "green_thumb", "writing": "bookish", "crafting": "handy", "cooking": "social"}
 NEW_NEED_DEFAULT = 60
 FRESH_HYGIENE = 80                 # a pet arrives, or an older home loads, freshly washed
 MAX_EXPERIENCE = 10_000_000
+WALK_MILLI_PER_MS = 64             # 64 logical pixels per second
 LEVEL_STEPS = (0, 40, 120, 300, 700, 1500)
+_CONTENT_NAME = re.compile(r"[a-z][a-z0-9_]{0,47}")
 
 
 def skill_level(experience: int) -> int:
@@ -43,7 +47,35 @@ class Activity:
     until_ms: int | None = None     # end of a timed activity
     started_ms: int = 0
     bonus: bool = False             # a meal with herbs from storage
+    dish: str | None = None         # what is on the plate, when the meal was cooked in the kitchen
     partner: str | None = None      # the resident being greeted
+
+
+@dataclass
+class Trip:
+    """A journey away from the home. Saved, so it goes on across a restart (see ``trips``)."""
+
+    identifier: str                 # "j12": names its ledger transactions
+    destination: str
+    back_ms: int                    # by the home's clock
+    back_at: int = 0                # by the player's own clock, whole seconds; 0 when unknown
+    lunch: str | None = None        # the dish it took along
+
+    def to_dict(self) -> dict:
+        return {"id": self.identifier, "destination": self.destination, "back": self.back_ms,
+                "back_at": self.back_at, "lunch": self.lunch}
+
+    @classmethod
+    def from_dict(cls, data: object) -> Trip:
+        if not isinstance(data, dict) or set(data) != {"id", "destination", "back", "back_at", "lunch"}:
+            raise ValueError("Invalid trip fields")
+        for name in (data["destination"], data["lunch"]):
+            if name is not None and (not isinstance(name, str) or not _CONTENT_NAME.fullmatch(name)):
+                raise ValueError("Invalid trip content")
+        if data["destination"] is None:
+            raise ValueError("A trip needs a destination")
+        return cls(check_local_id(data["id"], "j"), data["destination"], checked_int(data["back"], 0, 10 ** 13, "trip"),
+                   checked_int(data["back_at"], 0, 10 ** 11, "trip"), data["lunch"])
 
 
 @dataclass
@@ -65,20 +97,33 @@ class Resident:
     commands: list[str] = field(default_factory=list)
     decide_after_ms: int = 0
     last_refusal: str | None = None
+    trip: Trip | None = None
+
+    @property
+    def absence(self) -> str | None:
+        """Why it cannot be asked for anything or meet anyone now; None while it is at home."""
+        if self.parked or self.away:
+            return "parked"
+        return "on_trip" if self.trip is not None else None
+
+    @property
+    def present(self) -> bool:
+        return self.absence is None
 
     def level(self, profession: str) -> int:
         return skill_level(self.skills.get(profession, 0))
 
     def to_dict(self) -> dict:
-        return {"id": self.identifier, "name": self.name, "zone": self.zone, "x": self.x_milli,
+        data = {"id": self.identifier, "name": self.name, "zone": self.zone, "x": self.x_milli,
                 "needs": dict(self.needs), "affection": self.affection,
                 "skills": dict(sorted(self.skills.items())), "traits": list(self.traits),
                 "routine": self.routine, "parked": self.parked}
+        return data if self.trip is None else {**data, "trip": self.trip.to_dict()}
 
     @classmethod
     def from_dict(cls, data: object) -> Resident:
         keys = {"id", "name", "zone", "x", "needs", "affection", "skills", "traits", "routine", "parked"}
-        if not isinstance(data, dict) or set(data) != keys:
+        if not isinstance(data, dict) or not keys <= set(data) <= keys | {"trip"}:
             raise ValueError("Invalid resident fields")
         if not isinstance(data["id"], str) or not RESIDENT_ID.fullmatch(data["id"]):
             raise ValueError("Invalid resident identity")
@@ -87,7 +132,20 @@ class Resident:
                    _checked_needs(data["needs"]),
                    _bounded(data["affection"], 0, MAX_AFFECTION, "affection"),
                    _checked_skills(data["skills"]), _checked_traits(data["traits"]),
-                   _checked_routine(data["routine"]), _checked_bool(data["parked"]))
+                   _checked_routine(data["routine"]), _checked_bool(data["parked"]),
+                   trip=Trip.from_dict(data["trip"]) if "trip" in data else None)
+
+
+def step_towards(resident: Resident, target_x: int) -> bool:
+    """Walk one simulation step towards a spot, facing it; True once it stands there."""
+    distance, reach = target_x - resident.x_milli, WALK_MILLI_PER_MS * STEP_MS
+    if distance:
+        resident.facing = 1 if distance > 0 else -1
+    if abs(distance) > reach:
+        resident.x_milli += reach * resident.facing
+        return False
+    resident.x_milli = target_x
+    return True
 
 
 _bounded = checked_int

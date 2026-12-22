@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtWidgets import QLabel, QListWidget
 
-from frontengine.show.pet_game.captions import result_text
+from frontengine.show.pet_game.captions import place_label, result_text
 from frontengine.utils.multi_language.retranslate import translate, tr
 
 if TYPE_CHECKING:
@@ -32,40 +32,48 @@ def category(event: dict) -> str | None:
         return "work"
     if kind == "interrupted" and event.get("reason") in ("tired", "hungry"):
         return "needs"
-    if kind in ("life_event", "wish_granted"):
+    if kind in ("life_event", "wish_granted", "trip_returned", "guest_left", "merchant_arrived"):
         return "life"
     if kind in ("settle_failed", "save_failed"):
         return "errors"
     return None
 
 
+def _paid(coins: int, paid: str, unpaid: str, **names) -> str:
+    """The sentence naming the coins, or the one without them when there were none."""
+    return paid.format(coins=coins, **names) if coins else unpaid.format(**names)
+
+
 def line(event: dict) -> str:
     kind = event["kind"]
     name = event.get("resident_name", "")
     if kind == "settled":
-        label = translate(*event["recipe_label"])
-        if not event.get("coins", 0):
-            return translate("pet_home_note_settled_no_coins", "{name} finished {recipe}").format(
-                name=name, recipe=label)
-        return translate("pet_home_note_settled", "{name} finished {recipe} (+{coins})").format(
-            name=name, recipe=label, coins=event.get("coins", 0))
+        return _paid(event.get("coins", 0), translate("pet_home_note_settled", "{name} finished {recipe} (+{coins})"),
+                     translate("pet_home_note_settled_no_coins", "{name} finished {recipe}"),
+                     name=name, recipe=translate(*event["recipe_label"]))
     if kind == "commission_done":
-        if not event["coins"]:
-            return translate("pet_home_note_commission_no_coins", "Commission delivered")
-        return translate("pet_home_note_commission", "Commission delivered (+{coins})").format(coins=event["coins"])
+        return _paid(event["coins"], translate("pet_home_note_commission", "Commission delivered (+{coins})"),
+                     translate("pet_home_note_commission_no_coins", "Commission delivered"))
     if kind == "auto_job":
         label = translate(*event["recipe_label"])
         return translate("pet_home_note_auto_job", "{name} took up {recipe}").format(name=name, recipe=label)
     if kind == "goal_claimed":
-        if not event["coins"]:
-            return translate("pet_home_note_goal_completed", "Goal completed")
-        return translate("pet_home_note_goal_claimed", "Reward collected (+{coins})").format(coins=event["coins"])
+        return _paid(event["coins"], translate("pet_home_note_goal_claimed", "Reward collected (+{coins})"),
+                     translate("pet_home_note_goal_completed", "Goal completed"))
     if kind == "interrupted":
         return translate("pet_home_note_" + event["reason"], event["reason"]).format(name=name)
     if kind == "life_event":
         return (translate("pet_game_event_" + event["event"], event["event"]) + " " + name).strip()
     if kind == "wish_granted":
         return translate("pet_home_note_wish", "{name}'s wish came true").format(name=name)
+    if kind == "trip_returned":
+        return translate("pet_home_note_trip", "{name} is back from a trip ({place}) with a souvenir").format(
+            name=name, place=place_label(event["destination"]))
+    if kind == "guest_left":
+        return translate("pet_home_note_guest", "{name} dropped by and left a gift: {count} × {item}").format(
+            name=event["name"], count=event["count"], item=translate(*event["item_label"]))
+    if kind == "merchant_arrived":
+        return translate("pet_home_note_merchant", "The travelling merchant is here until midnight")
     if kind == "settle_failed":
         return result_text(event.get("reason", "unknown"))
     return translate("pet_home_note_failed", "{text}").format(text=event.get("text", ""))
@@ -83,7 +91,9 @@ def _named(event: dict, world) -> dict:
     message = dict(event)
     resident = world.residents.get(event.get("resident")) if world is not None else None
     recipe = world.catalog.recipes.get(event.get("recipe")) if world is not None else None
+    item = world.catalog.items.get(event.get("item")) if world is not None else None
     message["resident_name"] = resident.name if resident else ""
+    message["item_label"] = (item.label_key, item.fallback) if item else ("", event.get("item", ""))
     message["recipe_label"] = (recipe.label_key, recipe.fallback) if recipe else ("", event.get("recipe", ""))
     return message
 

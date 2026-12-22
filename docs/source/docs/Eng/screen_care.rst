@@ -1,16 +1,15 @@
-Eye Care Page
--------------
+Eye care
+--------
 
-* Screen filter - a warm, amber, rose, yellow, green, blue or grey wash over
-  the screen, with an adjustable Strength.
-* Reading ruler - a band that follows the cursor to keep your place in a page
-  of text.
-* Eye breaks (min / sec) - after so many minutes it dims the screen for so many
-  seconds, then gives it back.
-* Colour vision - simulate protanopia, deuteranopia, tritanopia or
-  achromatopsia, to check whether something you are designing still reads.
-* Show on all screen / Target monitor - as elsewhere.
+.. image:: ../image/screen_care/screen_care.png
 
-These overlays pass clicks through, so everything underneath keeps working.
+Four things that make a long day at the screen easier. Clicks go through all of them.
 
-Colour-vision simulation no longer flickers or lets its colours drift. On Windows the layer is excluded from screen capture and follows the screen from a background thread, repainting only what changed; screenshots and screen sharing therefore do not show it. Where that is not possible it is a still picture, taken when it starts and when you change a setting.
+* **Screen filter** lays a soft colour over the screen. *Strength* sets how much of it.
+* **Reading ruler** is a band that follows the pointer and keeps your place on a page of text.
+* **Eye breaks (min / sec)** dims the screen after the minutes you set, for the seconds you set, and then gives it back.
+* **Colour vision** shows the screen as people with a colour vision deficiency see it. Use it to check whether
+  something you are designing can still be read.
+
+On Windows the colour vision view follows the screen live, and screenshots and screen sharing do not show it. Elsewhere it is
+a still picture; turn it off and on again to renew it.

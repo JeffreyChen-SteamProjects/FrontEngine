@@ -1,15 +1,15 @@
-Augenschutz-Seite
------------------
+Augenschutz
+-----------
 
-* Bildschirmfilter - ein warmer, bernsteinfarbener, rosé, gelber, grüner,
-  blauer oder grauer Schleier über dem Bild, mit einstellbarer Stärke.
-* Leselineal - ein Band, das dem Cursor folgt und die Zeile hält.
-* Augenpausen (Min. / Sek.) - nach so vielen Minuten wird der Bildschirm so
-  viele Sekunden abgedunkelt und danach wieder freigegeben.
-* Farbsehen - Protanopie, Deuteranopie, Tritanopie oder Achromatopsie
-  simulieren, um zu prüfen, ob ein Entwurf noch lesbar bleibt.
-* Auf allen Bildschirmen / Zielbildschirm - wie sonst auch.
+.. image:: ../image/screen_care/screen_care.png
 
-Diese Overlays lassen Klicks durch, alles darunter funktioniert weiter.
+Vier Dinge, die einen langen Tag am Bildschirm leichter machen. Klicks gehen durch alle hindurch.
 
-Die Simulation des Farbensehens flackert nicht mehr, und ihre Farben verschieben sich nicht. Unter Windows ist die Ebene von der Bildschirmaufnahme ausgenommen und folgt dem Bildschirm aus einem Hintergrundthread, wobei nur Geändertes neu gezeichnet wird; Bildschirmfotos und Freigaben zeigen sie daher nicht. Wo das nicht geht, ist sie ein Standbild vom Start oder von der letzten Änderung einer Einstellung.
+* **Bildschirmfilter** legt eine sanfte Farbe über den Bildschirm. *Stärke* bestimmt, wie viel davon.
+* **Leselineal** ist ein Band, das dem Zeiger folgt, damit Sie im Text nicht die Zeile verlieren.
+* **Augenpausen (Min. / Sek.)** dunkelt nach den eingestellten Minuten den Bildschirm für die eingestellten Sekunden ab.
+* **Farbsehen** zeigt den Bildschirm so, wie ihn Menschen mit einer Farbfehlsichtigkeit sehen. So prüfen Sie, ob Ihr
+  Entwurf noch lesbar ist.
+
+Unter Windows folgt diese Ansicht dem Bildschirm laufend und erscheint weder auf Bildschirmfotos noch beim Teilen. Sonst ist
+sie ein Standbild; schalten Sie sie aus und wieder ein, um es zu erneuern.

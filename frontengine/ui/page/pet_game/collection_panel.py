@@ -12,11 +12,13 @@ from PySide6.QtCore import QSize, Qt, QUrl
 from PySide6.QtGui import QDesktopServices, QIcon, QImage, QPixmap
 from PySide6.QtWidgets import QLabel
 
+from frontengine.show.pet_game.captions import place_label
 from frontengine.ui.page.pet_game.goals_panel import ALBUM_FOLDER
-from frontengine.ui.page.pet_game.home_things import ThingGrid, thing_icon
+from frontengine.ui.page.pet_game.home_things import POSTCARD, ThingGrid, postcard_icon, thing_icon
 from frontengine.utils.multi_language.retranslate import translate, tr
-from frontengine.utils.pet_game import goals
+from frontengine.utils.pet_game import goals, merchant
 from frontengine.utils.pet_game.catalog import FURNITURE_PREFIX
+from frontengine.utils.pet_game.trips import DESTINATIONS
 
 if TYPE_CHECKING:
     from frontengine.ui.page.pet_game.home_page import PetHomePage
@@ -37,6 +39,8 @@ def how_to_get(world, definition) -> str:
         return translate("pet_home_starter_piece", "comes with every home")
     if any(FURNITURE_PREFIX + definition.identifier in recipe.outputs for recipe in world.catalog.recipes.values()):
         return translate("pet_home_made_at_station", "made at a workstation")
+    if merchant.refusal(world, definition) is not None:
+        return translate("pet_home_from_merchant", "from the travelling merchant")
     if not goals.unlocked(world, definition.unlock_level):
         return translate("pet_home_unlock_level", "home level {level}").format(level=definition.unlock_level)
     return translate("pet_home_price_short", "{price} coins").format(price=world.coin_amount(definition.price))
@@ -46,6 +50,14 @@ def creations(world) -> list[tuple[str, int]]:
     """``(recipe id, units finished)`` for every job, from the home's own counters."""
     return [(identifier, world.progress.stats.get("settled:" + identifier, 0))
             for identifier in world.catalog.recipes]
+
+
+def postcard_line(world, destination: str) -> str:
+    """Where it is from, how many times pets went, and who sent the last one."""
+    card = world.progress.postcards[destination]
+    sender = world.residents.get(card["resident"])
+    caption = f"× {card['count']} · " + translate("pet_home_postcard_day", "day {day}").format(day=card["day"])
+    return place_label(destination) + " — " + (f"{caption} · {sender.name}" if sender is not None else caption)
 
 
 def album_photos(folder: Path, limit: int = MAX_PHOTOS) -> list[Path]:
@@ -65,11 +77,16 @@ class CollectionPanel:
         self.count = QLabel()
         self.count.setWordWrap(True)
         section.add_widget(self.count)
-        self.encyclopedia = ThingGrid(rows=3)
+        self.encyclopedia = ThingGrid(rows=None)
         section.add_widget(self.encyclopedia, "pet_home_encyclopedia", "Furniture guide")
-        self.made = ThingGrid(rows=1)
+        self.made = ThingGrid(rows=None)
         section.add_widget(self.made, "pet_home_creations", "What the pets made")
-        self.photos = ThingGrid(rows=1)
+        self.postcards = ThingGrid(rows=None, empty=(
+            "pet_home_postcards_empty", "No postcards yet. Trips are on the Residents tab."))
+        self.postcards.setIconSize(POSTCARD)
+        section.add_widget(self.postcards, "pet_home_postcards", "Travel album")
+        self.photos = ThingGrid(rows=None, empty=(
+            "pet_home_album_empty", "No photos yet. Take one on the Goals tab."))
         self.photos.setIconSize(QSize(96, 64))
         section.add_widget(self.photos, "pet_home_album", "Album")
         self.open_album = tr(QPushButton(), "pet_home_open_album", "Open the album folder")
@@ -97,6 +114,8 @@ class CollectionPanel:
              translate(world.catalog.recipes[identifier].label_key, world.catalog.recipes[identifier].fallback)
              + " — × " + str(count))
             for identifier, count in creations(world)])
+        self.postcards.set_things([(place, postcard_icon(place), postcard_line(world, place))
+                                   for place in DESTINATIONS if place in world.progress.postcards])
         self.photos.set_things([(str(path), self._thumbnail(path), path.stem) for path in album_photos(self.folder())])
 
     def _thumbnail(self, path: Path) -> QIcon:

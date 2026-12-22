@@ -1,15 +1,16 @@
-Pagina Video
-------------
+Video
+-----
 
 .. image:: ../image/video/video.png
 
-* Scegli file video - il file da riprodurre.
-* Avvia il video - mostrarlo.
-* Opacità - quanto il video è trasparente.
-* Velocità di riproduzione.
-* Volume.
-* Schermo intero - allargare a tutto lo schermo.
-* Mostra su tutti gli schermi - una copia per monitor.
-* Mostra sotto tutte le finestre - collocarlo sotto le altre finestre.
-* Schermo di destinazione - quale schermo usare; per impostazione predefinita quello di FrontEngine, senza chiedere.
-* Recenti - i file già riprodotti.
+Riproduce un video sopra tutto il resto, in continuazione, finché non lo chiudi.
+
+1. Trascina un file ``.mp4`` in un punto qualsiasi della pagina o premi *Scegli un video…*. Parte subito.
+2. Regola *Opacità*, *Velocità* e *Volume*. Il video sullo schermo segue mentre trascini.
+3. Quando hai finito premi *Chiudi*, accanto al pulsante di avvio.
+
+*Riproduci il video* avvia un'altra copia. Da quel momento i cursori cambiano quella; le precedenti restano come sono.
+
+Con una copia su ogni schermo si sente solo la prima.
+
+File, schermo e altre impostazioni comuni: :doc:`ui`.

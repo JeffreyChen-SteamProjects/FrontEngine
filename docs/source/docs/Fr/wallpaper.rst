@@ -1,17 +1,18 @@
-Page Fond d'écran
------------------
+Fond d'écran
+------------
 
-Un fond d'écran se place sous toutes les fenêtres : il ne gêne donc jamais.
+.. image:: ../image/wallpaper/wallpaper.png
 
-* Écran - chaque écran peut utiliser son propre dossier.
-* Choisir un dossier… - où se trouvent les images ou les vidéos.
-* Changer toutes les - combien de temps chacune reste, de 30 secondes à 1 heure.
-* Aléatoire - ordre mélangé.
-* Inclure les sous-dossiers.
-* Réagir au son - le fond répond à ce que jouent vos haut-parleurs. Il en lit un
-  niveau, pas le son lui-même. Windows et macOS (option macos et autorisation ; macOS natif non vérifié ici).
-* Heures calmes - entre les deux heures indiquées, passer au dossier « calme »,
-  pour quelque chose de plus sobre pendant le travail.
-* Démarrer le fond d'écran / Fond d'écran suivant.
+Un fond d'écran qui change tout seul et se place derrière toutes les fenêtres.
 
-Un dossier de fond d’écran peut contenir des images, des GIF ou WebP animés et des vidéos (MP4, WebM, AVI) : les vidéos tournent en boucle sans son, se mettent en pause une fois masquées, et un fichier impossible à afficher est passé.
+1. Cliquez sur *Choisir un dossier…* et choisissez un dossier d'images, de GIF ou de vidéos.
+2. Indiquez sous *Changer toutes les* combien de temps chacun reste.
+3. Cliquez sur *Démarrer le fond d'écran*. *Fond d'écran suivant* passe tout de suite au suivant.
+
+Les vidéos sont muettes, et un fichier impossible à afficher est ignoré. Avec plusieurs écrans, choisissez d'abord
+*Écran* : chacun peut avoir son dossier.
+
+* *Aléatoire* mélange l'ordre. *Inclure les sous-dossiers* cherche aussi dans les dossiers à l'intérieur.
+* *Réagir au son* fait bouger le fond avec la musique. Seul le volume est lu. Cela marche sous Windows, et sous
+  :doc:`macOS et Linux avec un complément <platforms>`.
+* *Heures calmes* utilise un autre dossier entre deux heures, pour quelque chose de plus calme pendant le travail.

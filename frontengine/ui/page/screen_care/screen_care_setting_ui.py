@@ -299,7 +299,11 @@ class ScreenCareSettingUI(SettingPage):
         if phase == PHASE_REST:
             self.show_break_overlay()
         elif phase == PHASE_WORK:
-            self._close_all(self.break_overlay_list)
+            self.end_break()
+
+    def end_break(self) -> None:
+        """Take this break's layer away; the reminder goes on counting to the next one."""
+        self._close_all(self.break_overlay_list)
 
     @owned_action
     def show_break_overlay(self) -> None:

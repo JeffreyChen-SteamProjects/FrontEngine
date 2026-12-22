@@ -15,6 +15,7 @@ from frontengine.show.pet_game.themes import base_theme
 
 FOLDER = Path(__file__).resolve().parent / "furniture"
 ITEM_FOLDER = Path(__file__).resolve().parent / "items"
+POSTCARD_FOLDER = Path(__file__).resolve().parent / "postcards"
 # Where a pet using the piece rests, as a fraction of the picture's height above the floor:
 # a sleeping pet lies on the mattress, a relaxing one sits on the cushion.
 SURFACES = {"bed_basic": 0.42, "bed_cozy": 0.44, "armchair": 0.3, "cat_tree": 0.8, "climbing_wall": 0.86,
@@ -58,13 +59,22 @@ def aspect(theme: str, definition: str) -> float | None:
     return image.height() / image.width() if image is not None else None
 
 
-_ITEMS: dict[str, QImage | None] = {}
+_ITEMS: dict[Path, QImage | None] = {}
 
 
 def item_picture(identifier: str) -> QImage | None:
-    """An item's Blender icon (``items/<id>.png``: wood, herb, flower, toy, coin, letter, story), or None."""
-    if identifier not in _ITEMS:
-        path = ITEM_FOLDER / f"{identifier}.png"
-        image = QImage(str(path)) if path.is_file() and path.parent == ITEM_FOLDER else None
-        _ITEMS[identifier] = image if image is not None and not image.isNull() else None
-    return _ITEMS[identifier]
+    """An item's Blender icon (``items/<id>.png``: materials, dishes, goods, souvenirs), or None."""
+    return _picture_in(ITEM_FOLDER, identifier)
+
+
+def postcard_picture(destination: str) -> QImage | None:
+    """The postcard of a trip's destination (``postcards/<id>.png``), or None."""
+    return _picture_in(POSTCARD_FOLDER, destination)
+
+
+def _picture_in(folder: Path, identifier: str) -> QImage | None:
+    path = folder / f"{identifier}.png"
+    if path not in _ITEMS:
+        image = QImage(str(path)) if path.is_file() and path.parent == folder else None
+        _ITEMS[path] = image if image is not None and not image.isNull() else None
+    return _ITEMS[path]

@@ -68,12 +68,18 @@ jobs:
       # which build_exe.py reads them with, and Nuitka as dev_requirements.txt names it.
       # The Nuitka line is read from that file rather than copied here, so a Dependabot bump
       # there reaches this build too.
+      # Nuitka 4.4.x 的 glfw 外掛不認得 PyOpenGL 4 的 'angle' 平台，編譯會直接中止
+      # （v1.0.102 的執行檔就是這樣沒編出來），所以這裡把 PyOpenGL 限制在 4 以下。
+      # 只影響這個建置環境，套件本身的相依沒有改。
+      # Nuitka 4.4.x's glfw plugin does not know PyOpenGL 4's 'angle' platform and aborts
+      # the compile (that is why v1.0.102 has no executable), so this build keeps PyOpenGL
+      # below 4. Only this build environment is pinned; the package's dependencies are unchanged.
       - name: Install requirements and Nuitka
         shell: pwsh
         run: |
           $nuitka = (Select-String -Path dev_requirements.txt -Pattern '^Nuitka\b' | Select-Object -First 1).Line
           if (-not $nuitka) { throw "dev_requirements.txt names no Nuitka requirement" }
-          python -m pip install -r requirements.txt $nuitka.Trim() packaging
+          python -m pip install -r requirements.txt $nuitka.Trim() packaging "PyOpenGL<4" "PyOpenGL_accelerate<4"
 
       - name: Build with Nuitka
         run: python exe/build_exe.py --output-dir build/nuitka

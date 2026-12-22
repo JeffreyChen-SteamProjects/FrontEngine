@@ -1,30 +1,60 @@
-Документация FrontEngine на русском
------------------------------------
+Документация FrontEngine
+------------------------
+
+Поместите на рабочий стол видео, картинки, веб-страницы, заметки и маленьких питомцев и продолжайте работать. Впервые здесь? Начните с :doc:`ui`.
 
 .. toctree::
-    :maxdepth: 4
+    :maxdepth: 1
+    :caption: Начало
 
     ui.rst
-    pet_home.rst
+    start.rst
+
+.. toctree::
+    :maxdepth: 1
+    :caption: На экране
+
     video.rst
     image.rst
     web.rst
     gif_and_webp.rst
     sound.rst
     text.rst
-    scene.rst
     particle.rst
+    wallpaper.rst
+    widgets.rst
+    scene.rst
+
+.. toctree::
+    :maxdepth: 1
+    :caption: Компания
+
     pet.rst
+    pet_home.rst
+
+.. toctree::
+    :maxdepth: 1
+    :caption: За работой
+
+    focus.rst
     screen_care.rst
     presentation.rst
-    wallpaper.rst
-    focus.rst
-    widgets.rst
     tools.rst
+
+.. toctree::
+    :maxdepth: 1
+    :caption: Всё сразу
+
     control_center.rst
-    menus.rst
-    runtime_interoperability.rst
+    presets.rst
+    settings.rst
 
-----
+.. toctree::
+    :maxdepth: 1
+    :caption: Полезно знать
 
-Документация для участников проекта - расширение интерфейса, процесс выпуска - пока есть только на английском, см. English Documentation.
+    privacy.rst
+    platforms.rst
+    add_ons.rst
+
+Чтобы изменить сам FrontEngine, прочитайте `руководство разработчика (на английском) <https://github.com/JeffreyChen-SteamProjects/FrontEngine/blob/main/docs/development.md>`_.

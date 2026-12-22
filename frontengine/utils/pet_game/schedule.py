@@ -7,6 +7,7 @@ from __future__ import annotations
 
 DAY_MS = 60 * 60 * 1000
 HOUR_MS = DAY_MS // 24
+STEP_MS = 200             # the world moves in steps of this much game time
 START_HOUR = 8            # a new home starts in the morning
 BLOCKS = ("sleep", "meal", "work", "free")
 

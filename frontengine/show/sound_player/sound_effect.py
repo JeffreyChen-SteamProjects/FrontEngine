@@ -57,6 +57,10 @@ class SoundEffectWidget(QWidget):
         front_engine_logger.info(f"[SoundEffectWidget] set_muted | muted={muted}")
         self.sound_player.setMuted(bool(muted))
 
+    @property
+    def muted(self) -> bool:
+        return self.sound_player.isMuted()
+
     def closeEvent(self, event) -> None:
         front_engine_logger.info(f"[SoundEffectWidget] closeEvent | event={event}")
         self.sound_player.stop()

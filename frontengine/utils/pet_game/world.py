@@ -27,10 +27,13 @@ from frontengine.utils.pet_game.ledger import Ledger
 from frontengine.utils.pet_game.resident import Resident, resident_from_profile
 from frontengine.utils.pet_game.rng import GameRandom
 from frontengine.utils.pet_game.schedule import TEMPLATES, initial_time
+from frontengine.utils.pet_game import merchant, trips
+from frontengine.utils.pet_game.decor import SURFACES
+from frontengine.utils.pet_game.visitors import Visit
 
 FORMAT = "frontengine.pet-home"
-VERSION = 8              # 2: needs, relationships; 3: goals, progress; 4: zone areas; 5: crossings; 6: upgrades;
-                         # 7: hygiene; 8: persistent life-event days
+VERSION = 9              # 2: needs, relationships; 3: goals, progress; 4: zone areas; 5: crossings; 6: upgrades;
+                         # 7: hygiene; 8: persistent life-event days; 9: cooking
 RELATION_LIMIT = 100
 MODES = ("manage", "sandbox")
 MAX_RESIDENTS = 12
@@ -86,6 +89,8 @@ class World:
         self.relations: dict[str, int] = {}  # "<uuid>|<uuid>" (sorted) -> -100..100
         self.social_ready: dict[str, int] = {}  # runtime cooldowns per pair
         self.progress = Progress()
+        self.guest: Resident | None = None       # a neighbour who dropped by; runtime only, see visitors
+        self.visit: Visit | None = None
         self.events: deque[dict] = deque(maxlen=200)
         self.carry_ms = 0
 
@@ -93,7 +98,7 @@ class World:
     def sandbox(self) -> bool:
         return self.mode == "sandbox"
 
-    def _new_id(self, prefix: str) -> str:
+    def new_id(self, prefix: str) -> str:
         identifier = f"{prefix}{self.next_id}"
         self.next_id += 1
         return identifier
@@ -103,7 +108,9 @@ class World:
         self.events.append({"kind": kind, "time": self.time_ms, **values})
         self.progress.count(kind)
         detail = values.get("activity") if kind == "completed" else values.get("recipe")
-        if kind in ("completed", "settled") and isinstance(detail, str):
+        if kind == "served":
+            detail = values.get("dish")
+        if kind in ("completed", "settled", "served") and isinstance(detail, str):
             self.progress.count(f"{kind}:{detail}")
         if kind == "arrived" and isinstance(values.get("resident"), str):
             self.progress.arrivals.setdefault(values["resident"], self.time_ms)
@@ -118,7 +125,7 @@ class World:
     def add_zone(self, screen: str, x: int, y: int, width_cells: int) -> str:
         if len(self.zones) >= MAX_ZONES:
             raise ValueError("Too many home zones")
-        identifier = self._new_id("z")
+        identifier = self.new_id("z")
         zone = Zone.from_dict({"id": identifier, "screen": screen, "x": x, "y": y,
                                "width_cells": width_cells, "theme": "warm_home",
                                "entrance": 0, "restricted": [], "areas": [], "link": None})
@@ -176,6 +183,10 @@ class World:
             return "unknown"
         return self.transfer_resident(identifier, target, keep_claims=True)
 
+    def entrance_x(self, zone: str) -> int:
+        """Where a pet stands that has just come in, in milli-pixels."""
+        return (self.zones[zone].entrance * CELL_PIXELS + CELL_PIXELS // 2) * 1000
+
     def transfer_resident(self, identifier: str, zone: str, keep_claims: bool = False) -> str:
         """Move a pet to another zone on purpose; it arrives at that zone's entrance."""
         resident = self.residents.get(identifier)
@@ -188,8 +199,7 @@ class World:
             if piece.owner == identifier and piece.zone != zone and not keep_claims:
                 piece.owner = None
         resident.zone = zone
-        entrance = self.zones[zone].entrance
-        resident.x_milli = (entrance * CELL_PIXELS + CELL_PIXELS // 2) * 1000
+        resident.x_milli = self.entrance_x(zone)
         waiting = zone in self.offline_zones
         if waiting and not resident.parked:
             self.park(identifier, True)
@@ -278,6 +288,9 @@ class World:
             return "accepted"
         if not unlocked(self, found.unlock_level):
             return "locked"
+        reason = merchant.refusal(self, found)
+        if reason is not None:
+            return reason
         result = self.ledger.apply(transaction, "buy:" + definition, -found.price,
                                    {furniture_item(definition): 1})
         if result == "accepted":
@@ -362,7 +375,7 @@ class World:
             return problem, None
         if len(self.furniture) >= MAX_FURNITURE:
             return "too_many", None
-        identifier = self._new_id("f")
+        identifier = self.new_id("f")
         if not self.sandbox:
             result = self.ledger.apply("place:" + identifier, "place",
                                        items={furniture_item(definition): -1})
@@ -445,6 +458,16 @@ class World:
         self.emit("theme_set", zone=zone, theme=theme)
         return "accepted"
 
+    def set_pattern(self, zone: str, surface: str, pattern: str | None) -> str:
+        """Wallpaper (``wall``) or flooring (``floor``) for one zone; ``None`` shows the theme's own again."""
+        found = self.catalog.patterns.get(pattern)
+        if zone not in self.zones or surface not in SURFACES or (
+                pattern is not None and (found is None or found.surface != surface)):
+            return "unknown"
+        setattr(self.zones[zone], surface, pattern)
+        self.emit("pattern_set", zone=zone, surface=surface, pattern=pattern)
+        return "accepted"
+
     def comfort(self, zone: str) -> int:
         return min(10, sum(definition.comfort for _piece, definition in self.in_zone(zone)))
 
@@ -456,9 +479,7 @@ class World:
             return "duplicate"
         if len(self.residents) >= MAX_RESIDENTS or zone not in self.zones:
             return "unavailable"
-        entrance = self.zones[zone].entrance
-        x_milli = (entrance * CELL_PIXELS + CELL_PIXELS // 2) * 1000
-        self.residents[profile["id"]] = resident_from_profile(profile, zone, x_milli)
+        self.residents[profile["id"]] = resident_from_profile(profile, zone, self.entrance_x(zone))
         self.emit("arrived", resident=profile["id"])
         return "accepted"
 
@@ -470,6 +491,7 @@ class World:
         for task in leaving:          # cancel_task removes entries, so collect first
             self.cancel_task(task)
         cancel_activity(self, resident, "left_home")
+        trips.unpack(self, resident)
         for piece in self.furniture.values():
             if piece.owner == identifier:
                 piece.owner = None
@@ -512,8 +534,8 @@ class World:
         resident = self.residents.get(identifier)
         if resident is None:
             return "unknown"
-        if resident.parked or resident.away:
-            return "parked"
+        if not resident.present:
+            return resident.absence
         if self.busy(resident):
             return "busy"
         width = self.zones[resident.zone].width_pixels * 1000
@@ -527,13 +549,13 @@ class World:
         resident = self.residents.get(identifier)
         if resident is None:
             return "unknown"
-        if resident.parked or resident.away:
-            return "parked"
+        if not resident.present:
+            return resident.absence
         if self.busy(resident):
             return "busy"
         partners = sorted((abs(other.x_milli - resident.x_milli), key) for key, other in self.residents.items()
-                          if key != identifier and other.zone == resident.zone and not other.parked
-                          and not other.away and not self.busy(other))
+                          if key != identifier and other.zone == resident.zone and other.present
+                          and not self.busy(other))
         if not partners:
             return "no_partner"
         runner = self.residents[partners[0][1]]
@@ -557,7 +579,7 @@ class World:
         queued = []
         for identifier in sorted(self.residents):
             resident = self.residents[identifier]
-            if (resident.parked or resident.away or resident.zone in self.offline_zones
+            if (not resident.present or resident.zone in self.offline_zones
                     or "work" in resident.commands or identifier in self._focus_owned):
                 continue
             if not self.open_tasks(identifier) and self.automatic:
@@ -584,8 +606,8 @@ class World:
         resident = self.residents.get(identifier)
         if resident is None or kind not in INTERACTIONS:
             return "unknown"
-        if resident.parked or resident.away:
-            return "parked"
+        if not resident.present:
+            return resident.absence
         if kind in PLAYFUL and self.busy(resident):
             return "busy"
         last = self._interacted.get((identifier, kind))
@@ -619,8 +641,8 @@ class World:
         resident = self.residents.get(identifier)
         if resident is None:
             return "unknown"
-        if resident.parked or resident.away:
-            return "parked"
+        if not resident.present:
+            return resident.absence
         reason = outing_refusal(self, resident)
         if reason is not None:
             resident.last_refusal = reason
@@ -646,8 +668,8 @@ class World:
         resident = self.residents.get(identifier)
         if resident is None or command not in COMMANDS:
             return "unknown"
-        if resident.parked or resident.away:
-            return "parked"
+        if not resident.present:
+            return resident.absence
         if command == "stop":
             resident.commands.clear()
             cancel_activity(self, resident, "command_stop")
@@ -667,6 +689,8 @@ class World:
         resident = self.residents.get(identifier)
         if resident is None:
             return "unknown"
+        if resident.trip is not None:
+            return "on_trip"
         if x_milli is None:
             cancel_activity(self, resident, "dragged")
             start(self, resident, "drag", "dragged")
@@ -716,7 +740,7 @@ class World:
                 return "wrong_station", None
         if sum(task.open for task in self.tasks.values()) >= MAX_TASKS:
             return "too_many", None
-        identifier = self._new_id("t")
+        identifier = self.new_id("t")
         self.tasks[identifier] = Task(identifier, recipe, resident, station, units, priority=priority)
         return "accepted", identifier
 

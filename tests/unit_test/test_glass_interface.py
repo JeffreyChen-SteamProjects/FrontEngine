@@ -3,8 +3,8 @@ from functools import reduce
 
 import numpy
 import pytest
-from PySide6.QtCore import QRect, Qt
-from PySide6.QtGui import QColor, QImage, QPainter
+from PySide6.QtCore import QRect, QSize, Qt
+from PySide6.QtGui import QColor, QImage, QPainter, QResizeEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QLabel, QLineEdit, QSpinBox, QWidget
 
@@ -267,7 +267,7 @@ def test_the_status_bar_acts_on_the_control_center(make_main_window):
         overlay.close()
     window.resize(1200, 500)
     _settle()
-    assert not bar.isVisible()                       # a short window keeps the height for the page
+    assert bar.isVisible()                           # beside the menus it takes no height from the page
 
 
 def test_every_section_folds_from_its_heading_and_is_remembered(*, lifetime_factory):
@@ -472,6 +472,16 @@ def test_a_narrow_window_folds_the_sidebar_by_itself_and_gives_it_back():
     panel.set_window_width(NARROW_WINDOW + 100)
     assert not panel.compact and chosen == []        # none of it is the stored choice
     panel.close()
+
+
+def test_a_late_event_with_the_old_size_does_not_fold_a_wide_window(make_main_window):
+    """Shown maximised, Windows sends one resize event that still carries the size from before."""
+    window = make_main_window({"language": "English", "theme": "light"})
+    window.resize(1200, 700)
+    window.show()
+    _settle()
+    QApplication.sendEvent(window, QResizeEvent(QSize(NARROW_WINDOW - 60, 553), QSize(640, 480)))
+    assert not window.navigation.compact
 
 
 def test_the_window_remembers_the_fold_and_shrinks_past_the_open_sidebar(make_main_window):

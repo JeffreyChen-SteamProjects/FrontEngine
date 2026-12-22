@@ -106,18 +106,18 @@ def test_scene_tab_labels_follow_language_without_replacing_pages(make_main_wind
 
 @pytest.mark.parametrize('page_key, attribute, key', [
     ('tab_focus_text', 'target_monitor_combobox', 'target_monitor_here'),
-    ('tab_gif_text', 'recent_files_combobox', 'recent_files_label'),
+    ('tab_gif_text', 'recent_files_combobox', 'recent_files_pick'),
     ('tab_gif_text', 'target_monitor_combobox', 'target_monitor_here'),
-    ('tab_image_text', 'recent_files_combobox', 'recent_files_label'),
+    ('tab_image_text', 'recent_files_combobox', 'recent_files_pick'),
     ('tab_image_text', 'target_monitor_combobox', 'target_monitor_here'),
-    ('tab_particle_text', 'recent_files_combobox', 'recent_files_label'),
+    ('tab_particle_text', 'recent_files_combobox', 'recent_files_pick'),
     ('tab_particle_text', 'target_monitor_combobox', 'target_monitor_here'),
-    ('tab_pet_text', 'recent_files_combobox', 'recent_files_label'),
+    ('tab_pet_text', 'recent_files_combobox', 'recent_files_pick'),
     ('tab_pet_text', 'target_monitor_combobox', 'target_monitor_here'),
     ('tab_presentation_text', 'target_monitor_combobox', 'target_monitor_here'),
     ('tab_screen_care_text', 'target_monitor_combobox', 'target_monitor_here'),
     ('tab_text_text', 'target_monitor_combobox', 'target_monitor_here'),
-    ('tab_video_text', 'recent_files_combobox', 'recent_files_label'),
+    ('tab_video_text', 'recent_files_combobox', 'recent_files_pick'),
     ('tab_video_text', 'target_monitor_combobox', 'target_monitor_here'),
     ('tab_web_text', 'target_monitor_combobox', 'target_monitor_here'),
 ])
@@ -181,7 +181,7 @@ def test_shared_recent_placeholder_follows_language_after_reload(make_main_windo
             selected = combo.currentData()
             changes.clear()
             window.language_menu.actions()[index].trigger()
-            assert combo.itemText(0) == translate('recent_files_label')
+            assert combo.itemText(0) == translate('recent_files_pick')
             assert [combo.itemData(i) for i in range(combo.count())] == [None, *paths]
             assert [combo.itemText(i) for i in (1, 2)] == [path.rsplit('/', 1)[1] for path in paths]
             assert combo.currentData() == selected

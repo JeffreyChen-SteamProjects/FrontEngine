@@ -43,14 +43,14 @@ def image_page(*, lifetime_factory):
 def test_start_without_a_file_opens_the_chooser_and_shows_what_was_chosen(image_page, picture, monkeypatch):
     chosen = []
     monkeypatch.setattr(image_setting_ui, "choose_image", lambda _parent: chosen.append(1) or picture)
-    image_page.start_play_image()
+    image_page.start()
     assert chosen == [1]
     assert len(image_page.image_widget_list) == 1                 # one chooser, one overlay: no second click
 
 
 def test_cancelling_the_chooser_shows_nothing_and_asks_nothing(image_page, monkeypatch):
     monkeypatch.setattr(image_setting_ui, "choose_image", lambda _parent: "")
-    image_page.start_play_image()
+    image_page.start()
     assert image_page.image_widget_list == []
 
 
@@ -60,7 +60,7 @@ def test_choosing_a_file_shows_it_at_once(picture, tmp_path, monkeypatch, lifeti
     monkeypatch.setattr(gif_setting_ui, "choose_gif", lambda _parent: str(animation))
     page = gif_setting_ui.GIFSettingUI(lifetime=lifetime_factory())
     try:
-        page.choose_and_copy_file_to_cwd_gif_dir_then_play()
+        page.choose_file()
         assert len(page.gif_widget_list) == 1
     finally:
         for widget in list(page.gif_widget_list):
@@ -69,7 +69,7 @@ def test_choosing_a_file_shows_it_at_once(picture, tmp_path, monkeypatch, lifeti
 
 
 def test_a_dropped_file_is_shown_at_once(image_page, picture):
-    image_page._on_file_dropped(picture)
+    image_page.show_file(picture)
     assert len(image_page.image_widget_list) == 1
 
 
@@ -105,7 +105,7 @@ def test_an_empty_text_points_at_its_field_and_enter_starts_it(*, lifetime_facto
     page = TextSettingUI(lifetime=lifetime_factory())
     page.show()
     try:
-        page.start_draw_text_on_screen()
+        page.start()
         assert page.text_widget_list == []
         assert page.line_edit.hasFocus() or page.line_edit.placeholderText()
         page.line_edit.setText("Hello")
@@ -122,7 +122,7 @@ def test_an_empty_address_points_at_its_field_and_enter_is_wired(*, lifetime_fac
     lifetime_factory()
     page = WEBSettingUI(lifetime=lifetime_factory())
     try:
-        page.start_open_web_with_url()
+        page.start()
         assert page.web_url_input.placeholderText()
         assert page.web_url_input.receivers("2returnPressed()") >= 1
     finally:

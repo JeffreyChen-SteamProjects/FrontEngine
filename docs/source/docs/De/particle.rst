@@ -1,12 +1,17 @@
-Partikel-Seite
---------------
+Partikel
+--------
 
-* Bild wählen - woraus jedes Partikel gezeichnet wird.
-* Partikel starten.
-* Richtung - nach unten, oben, links oder rechts.
-* Partikelgröße, -anzahl, -geschwindigkeit - wie aufwendig der Effekt ist.
-  Weniger und langsamer kostet weniger; die Qualitätsstufe im Kontrollzentrum
-  senkt zusätzlich alle Overlays auf einmal.
-* Deckkraft - wie durchsichtig die Partikel sind.
-* Auf allen Bildschirmen zeigen - eine Kopie je Monitor.
-* Zielbildschirm - welcher Bildschirm; ohne Nachfrage standardmäßig der, auf dem FrontEngine ist.
+.. image:: ../image/particle/particle.png
+
+Füllt den Bildschirm mit fallenden oder treibenden Kopien eines kleinen Bildes: Schnee, Blätter, Herzen, Ihr Logo.
+
+1. Ziehen Sie ein Bild auf die Seite oder klicken Sie auf *Bild wählen …*. Am besten wirkt eine kleine
+   ``.png`` mit durchsichtigem Hintergrund. Die Partikel erscheinen sofort.
+2. Stellen Sie *Größe*, *Anzahl*, *Richtung* und *Geschwindigkeit* ein. Die
+   Partikel auf dem Bildschirm folgen.
+3. Klicken Sie auf *Schließen*, wenn Sie fertig sind.
+
+Weniger Partikel kosten weniger Leistung. Die Bildqualität im :doc:`control_center` entlastet alle Overlays auf einmal.
+
+Meldet die Seite, dass der Grafiktreiber den Hintergrund schwarz macht, aktualisieren Sie den Treiber: FrontEngine
+hält die Partikel an, statt Ihren Desktop zu verdecken.

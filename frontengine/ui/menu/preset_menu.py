@@ -4,10 +4,12 @@ from pathlib import Path
 from copy import deepcopy
 from typing import TYPE_CHECKING, Callable
 
+from PySide6.QtCore import QTimer
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QFileDialog, QInputDialog, QMessageBox
 
-from frontengine.user_setting.preset_repository import PresetRepository
+from frontengine.ui.menu.preset_screen import restore_screen, screen_state
+from frontengine.user_setting.preset_repository import LAST_SESSION_PRESET, PresetRepository
 from frontengine.utils.imervue.puppet_asset import MAX_ARCHIVE_BYTES, MAX_ARCHIVE_MEMBERS, ArchiveBudgetError
 from frontengine.utils.workshop.workshop_content import (
     KIND_PRESET, find_workshop_dir, preset_files, scan_workshop_items,
@@ -30,6 +32,12 @@ _PRESET_PAGES = (
     ("text", "text_setting_ui"),
     ("particle", "particle_setting_ui"),
     ("pet", "pet_setting_ui"),
+    ("wallpaper", "wallpaper_setting_ui"),
+    ("widgets", "widgets_setting_ui"),
+    ("focus", "focus_setting_ui"),
+    ("screen_care", "screen_care_setting_ui"),
+    ("presentation", "presentation_setting_ui"),
+    ("tools", "tools_setting_ui"),
 )
 
 
@@ -164,13 +172,18 @@ def _save_action(ui: "FrontEngineMainUI") -> Callable[[], None]:
                 )
                 if confirm != QMessageBox.StandardButton.Yes:
                     return
-            repository.save(name, _collect_state(ui))
+            repository.save(name, {**_collect_state(ui), **screen_state(ui)})
         except (OSError, ValueError) as error:
             QMessageBox.warning(ui, title, str(error))
             return
         QMessageBox.information(ui, title, _t("preset_saved", "Preset saved."))
 
     return handler
+
+
+def save_preset(ui: "FrontEngineMainUI") -> None:
+    """Ask for a name and save every page's settings under it."""
+    _save_action(ui)()
 
 
 def _load_action(ui: "FrontEngineMainUI") -> Callable[[], None]:
@@ -186,6 +199,7 @@ def _load_action(ui: "FrontEngineMainUI") -> Callable[[], None]:
             QMessageBox.warning(ui, title, str(error))
             return
         _apply_state(ui, data)
+        restore_screen(ui, data)
         QMessageBox.information(ui, title, _t("preset_loaded", "Preset loaded."))
 
     return handler
@@ -279,11 +293,12 @@ def _clear_startup_action(ui: "FrontEngineMainUI") -> Callable[[], None]:
     return handler
 
 
-def apply_named_preset(ui: "FrontEngineMainUI", name: str) -> bool:
+def apply_named_preset(ui: "FrontEngineMainUI", name: str, screen: bool = True) -> bool:
     """
     依名稱套用預設集；缺失或損毀時僅記錄警告並回傳 False，不丟出例外。
-    Apply a preset by name. A missing or corrupt preset is logged and
-    skipped (returns False) rather than raising.
+    Apply a preset by name: the settings, and with ``screen`` also what was on the
+    screen when it was saved. A missing or corrupt preset is logged and skipped
+    (returns False) rather than raising.
     """
     if not isinstance(name, str) or not name.strip():
         return False
@@ -294,10 +309,9 @@ def apply_named_preset(ui: "FrontEngineMainUI", name: str) -> bool:
         front_engine_logger.warning(f"[PresetMenu] preset '{name}' failed: {error!r}")
         return False
     _apply_state(ui, data)
+    if screen:
+        restore_screen(ui, data)
     return True
-
-
-LAST_SESSION_PRESET = "__last_session__"
 
 
 def save_last_session(ui: "FrontEngineMainUI") -> bool:
@@ -315,7 +329,7 @@ def save_last_session(ui: "FrontEngineMainUI") -> bool:
 
 def restore_last_session(ui: "FrontEngineMainUI") -> bool:
     """啟動時還原上次的設定；沒存過或讀不到就跳過。"""
-    return apply_named_preset(ui, LAST_SESSION_PRESET)
+    return apply_named_preset(ui, LAST_SESSION_PRESET, screen=False)
 
 
 def apply_startup_preset(ui: "FrontEngineMainUI") -> None:
@@ -323,8 +337,18 @@ def apply_startup_preset(ui: "FrontEngineMainUI") -> None:
     啟動時套用設定的預設集；缺失或損毀時僅記錄警告，不影響啟動。
     Apply the configured startup preset on launch. A missing or corrupt
     preset is logged and skipped so startup never fails because of it.
+    What it puts on the screen waits until the window itself is up.
     """
-    apply_named_preset(ui, user_setting_dict.get("startup_preset", ""))
+    name = user_setting_dict.get("startup_preset", "")
+    if apply_named_preset(ui, name, screen=False):
+        QTimer.singleShot(0, ui, lambda: _restore_named_screen(ui, name))
+
+
+def _restore_named_screen(ui: "FrontEngineMainUI", name: str) -> None:
+    try:
+        restore_screen(ui, PresetRepository().load(name))
+    except (OSError, ValueError) as error:
+        front_engine_logger.warning(f"[PresetMenu] preset '{name}' failed: {error!r}")
 
 
 def _export_package_action(ui: "FrontEngineMainUI") -> Callable[[], None]:

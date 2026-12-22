@@ -13,10 +13,14 @@ from PySide6.QtCore import QEvent, QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QMouseEvent, QPainter, QPaintEvent, QPen
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
-from frontengine.show.pet_game.furniture_art import SURFACES, aspect, picture
+from frontengine.show.pet_game.decor_art import FLOOR_UNIT, paint_pattern, paint_wall, pattern_color
+from frontengine.show.pet_game.furniture_art import SURFACES, aspect, item_picture, picture
 from frontengine.show.pet_game.themes import floor_color, paint_sky, sky_color
 from frontengine.utils.multi_language.retranslate import translate
-from frontengine.utils.pet_game.catalog import CELL_PIXELS, art_name
+from frontengine.utils.pet_game import merchant
+from frontengine.utils.pet_game.catalog import CELL_PIXELS, NEEDS, art_name
+from frontengine.utils.pet_game.resident import Activity, Resident
+from frontengine.utils.pet_game.visitors import guest_identity
 from frontengine.utils.pet_game.world import World
 
 # Footprint heights in cells, so a bed reads lower than a desk at a glance.
@@ -24,14 +28,17 @@ HEIGHTS = {"bed": 1.3, "table": 1.6, "workstation": 1.9, "leisure": 1.4, "decora
 COLORS = {"bed": "#7c9fd6", "table": "#c99a63", "workstation": "#8fb67a", "leisure": "#d58fb8",
           "decoration": "#6fbfb3", "bath": "#8cc8e8"}
 FLOOR_HEIGHT = 16
+CART_ART = "merchant_cart"
 MIN_CELL = 20.0          # below this, furniture labels stop being readable
 MAX_CELL = 40.0
+EDGE = 2                          # pixels of the view the cells leave free
 # A character stands four cells tall: 128 px on the desktop strip at 100 %, the size a desktop
 # pet starts at. Furniture keeps its size, so pets read larger than the pieces they use.
 SPRITE_CELLS = 4.0
 CAPTION_ROOM = 34            # the name plate and a margin above the tallest pet
 ZOOMS = (1.0, 1.25, 1.5, 2.0)
-TOOL_ICONS = {"writing": "✎", "gardening": "❀", "crafting": "⚒"}
+TOOL_ICONS = {"writing": "✎", "gardening": "❀", "crafting": "⚒", "cooking": "♨"}
+PLATE_CELLS = 1.5            # the dish beside a pet that eats one
 DONE_SECONDS = 4.0
 AREA_COLORS = {"living": "#B8C7E6", "work": "#C9D9A5", "leisure": "#F2C6A8", "dining": "#F1DD9A",
                "clear": "#D8D2C6"}
@@ -43,6 +50,17 @@ GLYPHS = {"sleep": "Zz", "nap": "Zz", "eat": "~", "snack": "~", "work": "✎", "
 def resident_color(identifier: str) -> QColor:
     """A stable, readable hue per identity."""
     return QColor.fromHsv(zlib.crc32(identifier.encode("ascii")) % 360, 120, 225)
+
+
+def at_home(world, zone: str) -> list:
+    """The zone's residents that can be seen: everyone who is not away on a trip."""
+    return [resident for resident in world.residents.values() if resident.zone == zone and resident.trip is None]
+
+
+def seen(world, zone: str) -> list:
+    """Everyone to draw: the residents at home, and a neighbour who dropped by."""
+    guest = world.guest
+    return at_home(world, zone) + ([guest] if guest is not None and guest.zone == zone else [])
 
 
 class HomeView(QWidget):
@@ -62,6 +80,7 @@ class HomeView(QWidget):
     piece_hovered = Signal(str, int)
     piece_dropped = Signal(str, int)
     resident_selected = Signal(str)
+    merchant_selected = Signal()
     furniture_selected = Signal(str)
     cell_clicked = Signal(int)
 
@@ -157,7 +176,12 @@ class HomeView(QWidget):
         if self.world is None or self.zone not in self.world.zones:
             return MIN_CELL
         cells = self.world.zones[self.zone].width_cells
-        return max(MIN_CELL * self.zoom, min(MAX_CELL * self.zoom, (self.width() - 2) / cells))
+        return max(MIN_CELL * self.zoom, min(MAX_CELL * self.zoom, (self.width() - EDGE) / cells))
+
+    def _ground(self, top: float, bottom: float) -> QRectF:
+        """The zone from its first cell to its last, and over the pixels left at the edge of the view."""
+        cells = self.world.zones[self.zone].width_cells
+        return QRectF(self.cell_x(0), top, self.cell_width() * cells + EDGE, bottom - top)
 
     def _floor_y(self) -> float:
         return self.height() - FLOOR_HEIGHT - 4
@@ -184,9 +208,9 @@ class HomeView(QWidget):
             self._paint_piece(painter, piece, definition)
         if self.preview is not None:
             self._paint_preview(painter)
-        for resident in self.world.residents.values():
-            if resident.zone == self.zone:
-                self._paint_resident(painter, resident)
+        self._paint_merchant(painter)
+        for resident in seen(self.world, self.zone):
+            self._paint_resident(painter, resident)
         painter.end()
 
     def paint_backdrop(self, painter: QPainter) -> None:
@@ -194,13 +218,24 @@ class HomeView(QWidget):
         zone = self.world.zones[self.zone]
         paint_sky(painter, QRectF(self.rect()), zone.theme, self.world.home, self.world.time_ms,
                   not self.reduced_motion)
+        wall = self._pattern("wall")
+        if wall is not None:
+            paint_wall(painter, self._ground(0, self._floor_y()), wall, self.cell_width(), self.world.time_ms)
         self._paint_floor(painter)
+
+    def _pattern(self, surface: str):
+        """The zone's wallpaper or flooring; None for the theme's own, also while its pack is missing."""
+        return self.world.catalog.patterns.get(getattr(self.world.zones[self.zone], surface))
 
     def _paint_floor(self, painter: QPainter) -> None:
         zone = self.world.zones[self.zone]
         width = self.cell_width()
-        floor = QRectF(self.cell_x(0), self._floor_y(), width * zone.width_cells, FLOOR_HEIGHT)
-        painter.fillRect(floor, floor_color(zone.theme))
+        floor = self._ground(self._floor_y(), self._floor_y() + FLOOR_HEIGHT)
+        flooring = self._pattern("floor")
+        if flooring is None:
+            painter.fillRect(floor, floor_color(zone.theme))
+        else:                                             # down to the edge: no sky below a laid floor
+            paint_pattern(painter, floor.adjusted(0, 0, 0, self.height() - floor.bottom()), flooring, FLOOR_UNIT)
         self._paint_areas(painter, floor)
         for cell in zone.restricted:
             painter.fillRect(QRectF(self.cell_x(cell), floor.top(), width, FLOOR_HEIGHT),
@@ -419,14 +454,58 @@ class HomeView(QWidget):
         painter.setBrush(color)
         painter.drawEllipse(box)
 
+    def plate_rect(self, resident) -> QRectF:
+        """Where the dish of a pet that eats one is drawn: at its feet, on the side it faces."""
+        size = min(self.cell_width() * PLATE_CELLS, self.sprite_room() / 2)
+        x = self.resident_box(resident).center().x() + resident.facing * size * 0.9
+        return QRectF(x - size / 2, self._floor_y() - size, size, size)
+
+    def _paint_plate(self, painter: QPainter, resident) -> None:
+        activity = resident.activity
+        if activity is None or activity.dish is None or activity.phase != "using":
+            return
+        image = item_picture(activity.dish)
+        if image is not None:
+            painter.drawImage(self.plate_rect(resident), image)
+
+    def cart_rect(self) -> QRectF:
+        """Where the travelling merchant's cart stands; empty while it is not in this zone."""
+        cell = merchant.stand(self.world, self.zone) if self.world is not None else None
+        ratio = aspect(self._theme(), CART_ART) if cell is not None else None
+        if ratio is None:
+            return QRectF()
+        width = merchant.CART_CELLS * self.cell_width()
+        height = min(self._floor_y() - 24, width * ratio)
+        return QRectF(self.cell_x(cell), self._floor_y() - height, width, height)
+
+    def merchant_pet(self):
+        """The merchant beside its cart, drawn like any pet; None while it is away."""
+        cell = merchant.stand(self.world, self.zone) if self.world is not None else None
+        if cell is None:
+            return None
+        inwards = cell > self.world.zones[self.zone].entrance          # it stands on the side facing the entrance
+        beside = (cell - 1 if inwards else cell + merchant.CART_CELLS + 1) * CELL_PIXELS * 1000
+        pet = Resident(guest_identity(merchant.MERCHANT), translate("pet_home_merchant_name", "Merchant"), self.zone,
+                       beside, dict.fromkeys(NEEDS, 100), facing=-1 if inwards else 1)
+        pet.activity = Activity("idle", "", phase="using")
+        return pet
+
+    def _paint_merchant(self, painter: QPainter) -> None:
+        pet, image = self.merchant_pet(), picture(self._theme(), CART_ART)
+        if pet is None or image is None:
+            return
+        painter.drawImage(self.cart_rect(), image)
+        self._paint_resident(painter, pet)
+
     def _paint_resident(self, painter: QPainter, resident) -> None:
         self._paint_body(painter, resident)
+        self._paint_plate(painter, resident)
         kind = resident.activity.kind if resident.activity is not None else "idle"
         caption = resident.name + (" " + GLYPHS.get(kind, "") if GLYPHS.get(kind) else "")
         box = self.caption_rect(resident)
         caption = painter.fontMetrics().elidedText(caption, Qt.TextElideMode.ElideRight,
                                                    max(0, int(box.width()) - 10))
-        if self.caption_backdrop:
+        if self.caption_backdrop or self._pattern("wall") is not None:      # readable on any wallpaper
             painter.setPen(Qt.PenStyle.NoPen)
             painter.setBrush(QColor(0, 0, 0, 150))
             plate = painter.fontMetrics().horizontalAdvance(caption) + 10
@@ -441,7 +520,9 @@ class HomeView(QWidget):
         bright by day in the dark theme too, where the palette's own text is white."""
         if self.world is None or self.zone not in self.world.zones:
             return self.palette().text().color()
-        sky = sky_color(self.world.zones[self.zone].theme, self.world.time_ms, False)
+        wall = self._pattern("wall")
+        sky = sky_color(self.world.zones[self.zone].theme, self.world.time_ms, False) if wall is None \
+            else pattern_color(wall)
         light = sum(weight * (channel / 255) ** 2.2 for weight, channel in zip(
             (.2126, .7152, .0722), (sky.red(), sky.green(), sky.blue())))
         return QColor(14, 14, 14) if light > .19 else QColor(255, 255, 255)     # the higher contrast of the two
@@ -518,11 +599,13 @@ class HomeView(QWidget):
             return
         if self.drag_enabled and self._select_furniture(point, dragging=True):
             return
-        for resident in sorted(self.world.residents.values(), key=lambda item: item.identifier):
-            if resident.zone == self.zone:
-                if self.resident_box(resident).adjusted(-3, -3, 3, 3).contains(point):
-                    self.resident_selected.emit(resident.identifier)
-                    return
+        for resident in sorted(at_home(self.world, self.zone), key=lambda item: item.identifier):
+            if self.resident_box(resident).adjusted(-3, -3, 3, 3).contains(point):
+                self.resident_selected.emit(resident.identifier)
+                return
+        if self.cart_rect().contains(point):
+            self.merchant_selected.emit()
+            return
         if self.preview is None and self._select_furniture(point):
             return
         cell = int(self.x_cell(point.x()))

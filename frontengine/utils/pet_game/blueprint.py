@@ -1,7 +1,7 @@
 """Home blueprints: a whole home's rooms and furniture as a file to share, and a read-only visit.
 
-A blueprint carries only what the home looks like - each zone's width, theme, entrance,
-restricted cells and floor areas, and every piece's kind, cell and mirroring. It never
+A blueprint carries only what the home looks like - each zone's width, theme, wallpaper, flooring,
+entrance, restricted cells and floor areas, and every piece's kind, cell and mirroring. It never
 holds pets, names, coins, goals, screen names or any identity, so sharing one shares
 nothing about its owner. Visiting builds a throwaway free-arranging world that nothing
 runs or saves; pieces this FrontEngine does not know are counted as missing, not trusted.
@@ -14,23 +14,25 @@ from collections import Counter
 
 from frontengine.utils.pet_game.arrangement import _stairs_first
 from frontengine.utils.pet_game.catalog import _check_identifier as check_identifier
+from frontengine.utils.pet_game.decor import SURFACES
 from frontengine.utils.pet_game.layout import MAX_FURNITURE, MAX_ZONE_CELLS, MIN_ZONE_CELLS, Zone, known_theme
 
 BLUEPRINT_FORMAT = "frontengine.home-blueprint"
 BLUEPRINT_VERSION = 1
 MAX_BLUEPRINT_BYTES = 128 * 1024
 MAX_BLUEPRINT_ZONES = 8
-_ZONE_FIELDS = {"width_cells", "theme", "entrance", "restricted", "areas"}
+_ZONE_FIELDS = {"width_cells", "theme", "entrance", "restricted", "areas"}      # and optionally a wall and a floor
+
+
+def _zone_look(zone: Zone) -> dict:
+    return {"width_cells": zone.width_cells, "theme": zone.theme, "entrance": zone.entrance,
+            "restricted": list(zone.restricted), "areas": [list(area) for area in zone.areas], **zone.decor()}
 
 
 def export_blueprint(world) -> str:
     """The home's look as JSON text; zones in their saved order, nothing personal."""
     order = list(world.zones)
-    zones = []
-    for key in order:
-        zone = world.zones[key]
-        zones.append({"width_cells": zone.width_cells, "theme": zone.theme, "entrance": zone.entrance,
-                      "restricted": list(zone.restricted), "areas": [list(area) for area in zone.areas]})
+    zones = [_zone_look(world.zones[key]) for key in order]
     pieces = sorted([order.index(piece.zone), piece.definition, piece.cell, piece.flipped]
                     for piece in world.furniture.values() if piece.zone in world.zones)
     return json.dumps({"format": BLUEPRINT_FORMAT, "version": BLUEPRINT_VERSION, "zones": zones,
@@ -44,15 +46,16 @@ def _int(value: object, low: int, high: int) -> int:
 
 
 def _zone(raw: object, index: int) -> Zone:
-    if not isinstance(raw, dict) or set(raw) != _ZONE_FIELDS:
+    if not isinstance(raw, dict) or not _ZONE_FIELDS <= set(raw) <= _ZONE_FIELDS | set(SURFACES):
         raise ValueError("Invalid blueprint zone")
     if not known_theme(raw["theme"]):
         raise ValueError("Unknown blueprint theme")
     width = _int(raw["width_cells"], MIN_ZONE_CELLS, MAX_ZONE_CELLS)
-    # Rebuilt through Zone.from_dict, so restricted cells and areas get the save file's own checks.
+    # Rebuilt through Zone.from_dict, so restricted cells, areas and decor get the save file's own checks.
     return Zone.from_dict({"id": f"z{index + 1}", "screen": f"blueprint-{index + 1}", "x": 0, "y": 0,
                            "width_cells": width, "theme": raw["theme"], "entrance": raw["entrance"],
-                           "restricted": raw["restricted"], "areas": raw["areas"], "link": None})
+                           "restricted": raw["restricted"], "areas": raw["areas"], "link": None,
+                           **{surface: raw[surface] for surface in SURFACES if surface in raw}})
 
 
 def parse_blueprint(text: object) -> tuple[list[Zone], list[tuple[int, str, int, bool]]]:
@@ -86,16 +89,15 @@ def canonical_blueprint(text: str) -> str:
     """The blueprint rewritten from its checked parts only - what is shared on the Workshop."""
     zones, pieces = parse_blueprint(text)
     return json.dumps({"format": BLUEPRINT_FORMAT, "version": BLUEPRINT_VERSION,
-                       "zones": [{"width_cells": zone.width_cells, "theme": zone.theme, "entrance": zone.entrance,
-                                  "restricted": list(zone.restricted), "areas": [list(a) for a in zone.areas]}
-                                 for zone in zones],
+                       "zones": [_zone_look(zone) for zone in zones],
                        "pieces": sorted([list(piece) for piece in pieces])}, separators=(",", ":"))
 
 
 def required_packs(text: str) -> list[str]:
-    """The content packs a blueprint's pieces and themes come from (``<pack>__<id>``), sorted."""
+    """The content packs a blueprint's pieces, themes and patterns come from (``<pack>__<id>``), sorted."""
     zones, pieces = parse_blueprint(text)
-    names = [name for _zone, name, _cell, _flipped in pieces] + [zone.theme for zone in zones]
+    names = [name for _zone, name, _cell, _flipped in pieces] + [zone.theme for zone in zones] + [
+        pattern for zone in zones for pattern in zone.decor().values()]
     return sorted({name.split("__", 1)[0] for name in names if "__" in name})
 
 

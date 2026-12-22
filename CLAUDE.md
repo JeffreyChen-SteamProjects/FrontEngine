@@ -123,6 +123,9 @@ checks the seven trees stay page-consistent — details under "Environment notes
   而且 faulthandler 只會指到 `processEvents`。
 - 測試：headless（`QT_QPA_PLATFORM=offscreen`），用 `py` 不用 `python`。
   repo 內：`py -m pytest tests/ -q`。
+- **`py` 若是 Python 3.14.0 到 3.14.4，行程會偶發當機**（access violation，堆疊裡有背景執行緒正在
+  `Garbage-collecting`、主執行緒正在畫圖）。這是直譯器的錯誤，`requires-python` 已排除這幾版
+  （U-20261105-10），不是產品問題。看到這種中斷先用 `py --version` 確認，再改用 3.13 或 3.14.5 以上重跑。
 - **改 UI 後要一併更新 docs/**。Sphinx 文件樹有七種語言（Eng / Zh / ZhCn / De /
   Ru / Fr / It），`test_documentation.py` 會檢查七棵樹頁面一致、圖片存在、
   沒有提到已移除的功能。加分頁時七種語言都要加，只加英文會被測試擋下來。

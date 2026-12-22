@@ -1,44 +1,47 @@
-Pagina Scena
-------------
+Scena
+-----
 
 .. image:: ../image/scene/scene.png
 
-Una scena tiene insieme più overlay e si salva in un file.
+Una scena mette insieme più cose, per esempio un video con un orologio e un'immagine nell'angolo, e le salva in un solo file.
 
-* Aggiungi pagina web alla scena - indirizzo e opacità.
-* Aggiungi video - file, opacità, velocità, volume.
-* Aggiungi immagine - file e opacità.
-* Aggiungi GIF - file, opacità, velocità.
-* Aggiungi suono - file e volume.
-* Aggiungi testo - testo, opacità, dimensione, allineamento.
-* Avvia la scena - mostrare tutto ciò che è stato aggiunto.
-* Esporta il file di scena.
-* Carica un file di scena - riprendere una scena salvata.
-* Cancella tutti gli script - ricominciare.
-* Mostra su tutti gli schermi - una copia per monitor.
+Creare una scena
+================
 
-Scene: la pagina Scena legge le vecchie mappe JSON, documenti versionati frontengine.scene e pacchetti portabili .fescene. Una voce PUPPET contiene posizione, dimensione, opacità, parametri numerici finiti e movimento, espressione e script facoltativi. I percorsi JSON sono relativi al file della scena. .fescene include media referenziati, .puppet originale e .petscript.json facoltativo per spostarsi tra computer. L’importazione controlla percorsi, collegamenti simbolici, versioni e limiti di estrazione. Una scena FrontEngine resta un pacchetto scena; .puppet resta un singolo personaggio Rigora.
+1. Aprite *Editor visuale* e aggiungete qualcosa con *Aggiungi livello*. Oppure partite da *Modelli scena*, nella scheda
+   *Script della scena*.
+2. Trascinatelo al suo posto. Tirate l'angolo in basso a destra per cambiarne la dimensione. Il pannello accanto ha i valori esatti.
+3. *Inizia la scena* mette la scena sul desktop, *Ferma scena* la toglie.
+4. *Salva la scena…* la conserva.
 
-:doc:`runtime_interoperability`
+Con *Modifica* potete annullare, copiare e rimuovere; funzionano anche ``Ctrl+Z`` e ``Ctrl+Y``. Video, pagine web e animali
+restano fermi nell'editor finché non spuntate *Abilita anteprime dal vivo*; lì sono muti.
 
-Scena → Editor visuale offre elenco e anteprima di livelli immagine/GIF/testo, trascinamento di gruppo, ridimensionamento dall’angolo, posizione/dimensioni/scala/rotazione/ordine/opacità, allineamento, blocco, visibilità, duplicazione e 100 annulla/ripeti (Ctrl+Z/Ctrl+Y). Esporta direttamente .fescene; la scheda Script consente di modificare e applicare JSON. La riproduzione ripristina dimensioni, scala, rotazione e visibilità esplicite. Il JSON esterno inizia una nuova cronologia; i campi esistenti restano intatti.
+Salvate come ``.fescene`` per portare la scena su un altro computer: immagini, video e modelli la seguono. Un file ``.json`` ricorda
+soltanto dove si trovano.
 
-Scena → Script → Modelli scena (anche nella tavolozza comandi) offre Desktop di lavoro, Insegnamento e Concentrazione con testo tradotto modificabile. Visualizza, scegli schermo principale o numero e Applica e riproduci; le proporzioni si adattano alla dimensione logica disponibile. I modelli includono le risorse. Quelle mancanti sono elencate con livello/campo/percorso e bloccano l’applicazione. La transazione scena sostituisce editor e riproduzione; una preparazione fallita mantiene la scena precedente. Modifica il testo, aggiungi media ed esporta JSON o .fescene portatile. Chiudere la libreria annulla solo la propria applicazione in attesa. Concentrazione include promemoria modificabili; pianificazione e timer restano strumenti separati.
+Darle movimento
+===============
 
-Scena → Editor visuale aggiunge video, web, Puppet e audio a immagini/GIF/testo. Abilita esplicitamente le anteprime: fino a otto sorgenti, mute prima di Ascolta, in pausa se nascoste, liberate alla disattivazione o chiusura. Immagini limitate a 1280 pixel per lato; errori visibili. Le scene con livelli nominati compongono video, superficie propria del web e immagini Puppet fuori schermo Rigora con tutti i livelli visivi in ordine z; audio invisibile. Doppio clic sul livello web/Puppet in riproduzione o Interagisci nell’editor apre la stessa finestra nativa. Puppet richiede OpenGL nativo e il runtime opzionale; le anteprime non eseguono script e gli animali di scena usano stato temporaneo. Finestre web/video/Puppet indipendenti disponibili. JSON/.fescene conserva tutti i tipi e riferimenti supportati.
+In *Cronologia animazione* scegliete un tempo, spostate il livello o cambiatene l'opacità e aggiungete un fotogramma chiave. Ciò che
+accade fra due di essi lo riempie FrontEngine. *Dissolvenza in entrata* e *Scorrimento in entrata* sono già pronti.
 
-Scena → Editor visuale → Cronologia modifica x/y/opacità di un livello sbloccato, con modelli di dissolvenza e scorrimento. Tempi unici crescenti: 0–3600 secondi, 128 fotogrammi per livello; opacità 0–100, posizione ±100000, linear o smooth. Celle vuote: canale invariato. Applicazione annullabile; JSON/.fescene conserva le tracce. Scorri, riproduci, metti in pausa, riprendi o ripeti senza salvare posizioni temporanee; reimposta prima di modificare. Riproduzione: controlli separati e orologio monotono comune agli schermi. Nascondere sospende il tempo; pausa esplicita conservata dopo visualizzazione. Media in pausa con animazione; ripetizione delle tracce. Le azioni scena dissolvono un’immagine precedente per 0,5 secondi, liberano i vecchi renderer e avviano da zero. Scene precedenti compatibili.
+Lavorare in 3D
+==============
 
-Scena → Uscita indipendente mostra la scena dell’editor a 640×480, 1280×720 o 1920×1080 pixel indipendentemente da posizione, occlusione e DPI desktop. Anteprima senza videocamera; invio esplicito con pyvirtualcam e driver compatibile. Apertura/invio/chiusura su un worker con l’ultimo RGB in attesa; dispositivi lenti saltano intermedi. Senza audio. IMAGE/GIF/TEXT e VIDEO/WEB/PUPPET nativi seguono ordine livelli; SOUND invisibile. Puppet richiede runtime opzionale e OpenGL nativo; errori visibili. Fino a 256 livelli, otto sorgenti native e 16 megapixel totali di raster. Stop, Escape, chiusura o modifica liberano renderer e richiedono chiusura videocamera; riavvia dopo modifiche. Lettori chiusi prima del rilascio dei pacchetti.
+Passate il menu sopra la tela da 2D a 3D. Potrete aggiungere modelli (GLB, glTF o OBJ), forme semplici, luci e una videocamera. Anche
+immagini, video e pagine web possono stare nello spazio.
 
-Le build Windows condividono --preset e --debug con la CLI Python. Per la verifica nativa installare Rigora nell’ambiente build; decoder Pillow e dati Rigora installati sono inclusi. Generare input locali: ``py tests/integration/scene_build_fixtures.py FIXTURES --puppet SAMPLE.puppet`` (PyAV per il video). Sul desktop nativo avviare ``FrontEngine.exe --verify-scene-build FIXTURES REPORT`` con nuova cartella rapporto. Il test fisso isola impostazioni temporanee, mantiene anteprime mute e apre solo proprie finestre scena/editor. Verifica sette tipi, JSON vecchio/versionato, esportazione/ricaricamento, GIF animata, interazione web, annulla/ripeti, pausa/ripresa e rilascio; scrive result.json e PNG e termina. Nessuno script Python fornito viene eseguito. Controllare rapporto e codice uscita; runtime/rendering nativo mancante fallisce esplicitamente.
+* **Spostare un oggetto**: fate clic su di esso e tirate una delle frecce colorate. Rotazione e scala si scelgono nella barra.
+* **Guardarsi intorno**: trascinate con il tasto destro, di lato con quello centrale, avvicinatevi con la rotella.
+* **Che cosa vede il pubblico**: *Use view as camera*.
 
-Il cambio della lingua dell’interfaccia aggiorna anche le opzioni di strumento di trasformazione, asse, spazio delle coordinate, proiezione e tipo di luce nell’editor 3D. I valori selezionati, il contenuto della scena e la cronologia degli annullamenti restano invariati.
+Il 3D richiede una scheda grafica con OpenGL 3.3. Ombre e modelli compressi non sono supportati.
 
-Anche le etichette delle sottoschede dello script della scena e dei contenuti multimediali seguono la lingua dell’interfaccia, senza cambiare la scheda selezionata o ricrearne la pagina. Il contenuto della scena e la cronologia degli annullamenti restano invariati.
+Inviarla in una videochiamata
+=============================
 
-Le indicazioni di durata automatica e assenza di un oggetto padre nell’editor 3D seguono la lingua dell’interfaccia. Durata e relazioni tra oggetti restano invariate, anche dopo aver selezionato un altro oggetto ed essere tornati al precedente.
+*Uscita scena indipendente* mostra la scena in una finestra propria, a dimensione fissa, e può inviarla come webcam. È muta, e non importa
+che cos'altro ci sia sullo schermo. Serve lo stesso driver della videocamera virtuale in :doc:`tools`.
 
-Chiudere l’uscita della scena durante la scelta del colore di sfondo della videocamera scarta il colore e arresta l’anteprima. Annullare solo la scelta del colore mantiene il colore attuale e lascia attiva l’anteprima. Riaprire l’uscita della scena per scegliere un altro colore. L’anteprima non apre una videocamera.
-
-La pagina Scena offre avvio e arresto della scena in fondo a ogni scheda. Nell’editor 3D la vista ha uno sfondo scuro con una griglia, così si vedono una scena vuota e la direzione dello sguardo; la griglia non compare mai sul desktop né nell’output. Una scena vuota invita ad aggiungere un oggetto 3D.
+Le :doc:`regole <presets>` possono avviare, fermare e cambiare una scena da sole.

@@ -216,3 +216,67 @@ def test_clicking_a_resident_selects_it_in_the_page(page):
     strip.mousePressEvent(_mouse(QEvent.Type.MouseButtonPress, center))
     strip.mouseReleaseEvent(_mouse(QEvent.Type.MouseButtonRelease, center))
     assert page.selected_resident == resident.identifier
+
+
+def test_a_trip_starts_from_the_menu_and_the_pet_is_gone_from_the_strip(page):
+    strip = _strip(page)
+    world = page.service.world
+    resident = next(iter(world.residents.values()))
+    center = strip.resident_center(resident)
+
+    def go(place: str) -> None:
+        strip.mousePressEvent(_mouse(QEvent.Type.MouseButtonPress, center, Qt.MouseButton.RightButton))
+        places = next(action.menu() for action in strip.last_menu.actions() if action.text() == "Go on a trip")
+        action = next(action for action in places.actions() if action.text() == place)
+        assert action.isEnabled() is (place == "Park")
+        action.trigger()
+        strip.last_menu.close()
+
+    go("Beach")                              # not open at this home level
+    assert resident.trip is None
+    go("Park")
+    assert strip.bubbles[resident.identifier][0] == "A trip needs a dish to take along. Cook one first."
+    world.ledger.apply("gift", "test", 0, {"bread": 1})
+    before = strip.interactive_region()
+    go("Park")
+    assert resident.trip is not None
+    assert strip._resident_at(center) is None
+    assert before.contains(center.toPoint()) and not strip.interactive_region().contains(center.toPoint())
+
+
+def _company(page):
+    """A neighbour in the middle of the floor on a day with the merchant's cart."""
+    from frontengine.utils.pet_game import merchant, visitors
+    from frontengine.utils.pet_game.catalog import NEEDS
+    from frontengine.utils.pet_game.resident import Resident
+    from frontengine.utils.pet_game.schedule import DAY_MS, game_day
+    world = page.service.world
+    world.time_ms += (merchant.next_day(world) - game_day(world.time_ms)) * DAY_MS
+    world.guest = Resident(visitors.guest_identity("pip"), "Pip", page.zone, 300_000, dict.fromkeys(NEEDS, 100))
+    world.visit = visitors.Visit(visitors.Call("pip", game_day(world.time_ms), 10, 0), world.time_ms + DAY_MS)
+    return world
+
+
+def test_a_guest_and_the_cart_are_drawn_inside_the_input_region(page):
+    strip = _strip(page)
+    assert strip.cart_rect().isEmpty() and strip.merchant_pet() is None
+    world = _company(page)
+    strip.update_mask()
+    region = strip.mask()
+    assert region.contains(strip.resident_center(world.guest).toPoint())
+    assert region.contains(strip.cart_rect().center().toPoint())
+    assert region.contains(strip.resident_center(strip.merchant_pet()).toPoint())
+    strip._events([{"kind": "guest_greeted", "resident": world.guest.identifier}])
+    assert strip.bubble_rect(world.guest) is not None
+    assert not strip.grab().isNull()
+
+
+def test_a_guest_takes_no_orders_and_the_cart_opens_the_shop(page):
+    strip = _strip(page)
+    world = _company(page)
+    asked = []
+    strip.action_requested.connect(lambda action, target: asked.append((action, target)))
+    strip.mousePressEvent(_mouse(QEvent.Type.MouseButtonPress, strip.resident_center(world.guest)))
+    assert strip._press is None and asked == []
+    strip.mousePressEvent(_mouse(QEvent.Type.MouseButtonPress, strip.cart_rect().center()))
+    assert asked == [("tab", "pet_home_shop_section")]
