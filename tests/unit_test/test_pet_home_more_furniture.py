@@ -1,4 +1,4 @@
-"""The second furniture collection: ten more pieces, each drawn for every theme, used by the pets for
+"""The later furniture collections: each piece drawn for every theme, used by the pets for
 what it is for, and opening with the home level."""
 import pytest
 
@@ -10,12 +10,12 @@ from frontengine.utils.pet_game.world import World
 
 CATALOG = builtin_catalog()
 NEW = ("floor_lamp", "hanging_plants", "wardrobe_closet", "futon", "kotatsu", "tv_set", "fireplace",
-       "rocking_horse", "telescope", "shower")
+       "rocking_horse", "telescope", "shower", "stove", "kitchen_counter", "vegetable_patch")
 PET = "b" * 32
 
 
-def test_the_collection_has_forty_five_pieces_and_every_new_one_is_drawn():
-    assert len(CATALOG.furniture) == 45
+def test_the_collection_counts_its_pieces_and_every_new_one_is_drawn():
+    assert len(CATALOG.furniture) == 48
     for name in NEW:
         definition = CATALOG.furniture[name]
         assert 1 <= definition.unlock_level <= 5

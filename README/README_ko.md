@@ -85,7 +85,7 @@ Windows 10 또는 11, macOS 13 이상, 또는 Linux가 필요합니다. 주로 �
 
 - **[데스크톱 펫](https://frontengine.readthedocs.io/en/latest/docs/Eng/pet.html)**: 여섯 캐릭터 가운데 하나를 고르면 작업 표시줄을 산책하고, 화면 가장자리를 오르고, 창 위에
   앉습니다. 먹이를 주고, 쓰다듬고, 공을 던지고, 43가지 옷으로 꾸며 주세요. 펫은 당신을 기억하고 점점 더 친해집니다.
-- **[펫의 집](https://frontengine.readthedocs.io/en/latest/docs/Eng/pet_home.html)**: 펫들이 스스로 살아가는 작은 집입니다. 자고, 먹고, 놀고, 친구를 사귀고, 일해서 코인을
+- **[펫의 집](https://frontengine.readthedocs.io/en/latest/docs/Eng/pet_home.html)**: 펫들이 스스로 살아가는 작은 집입니다. 자고, 먹고, 요리하고, 놀고, 친구를 사귀고, 일해서 코인을
   법니다. 당신은 방을 꾸미고, 주문을 채우고, 계절이 바뀌는 것을 지켜봅니다. 집은 바탕화면 아래쪽에도 놓을 수 있습니다.
 
 ### 더 편하게 일하기

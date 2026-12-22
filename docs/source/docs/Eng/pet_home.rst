@@ -36,7 +36,7 @@ The tabs
 The home stays in view at the top while you use them. The small buttons under it are what waits for you; each opens the right tab.
 
 * **Residents**: who lives here, how they feel, their daily routine and their clothes.
-* **Work**: what each pet is making. Writing needs a desk, gardening a planter, crafting a workbench. Pets get better with practice,
+* **Work**: what each pet is making. Writing needs a desk, gardening a planter, crafting a workbench, cooking a stove. Pets get better with practice,
   help each other, and wait when materials are missing.
 * **Furniture**: press *Arrange* and drag. A red outline says why something does not fit. ``Ctrl+Z`` undoes. You can also
   name areas, use a ready-made layout, choose a theme, or give a second screen its own part of the home.
@@ -49,6 +49,19 @@ The home stays in view at the top while you use them. The small buttons under it
 * **Settings**: size, sound, calm animation, furniture packs.
 
 Seasons change every seven game days, and there is weather. Both are only for the mood.
+
+Cooking
+=======
+
+With a *Stove* from the shop, pets can cook. They do it by themselves when fewer dishes than pets are in the *Backpack*; vegetables come
+from a *Vegetable patch* or a planter, flour from the shop.
+
+* A pet that sits down at a table takes a dish and feels better for it: soup is cosy, pancakes cheer it up, a hot pot brings company.
+* Every pet has a favourite dish. Its card names it.
+* *Cookbook* on the *Work* tab lists the dishes, what each needs and does. *Ask for it* sends the best cook.
+* A dish that a commission asks for is left alone until it is handed in.
+
+Without a kitchen nothing is missing: pets eat as before.
 
 Mode
 ====

@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Callable
 
 from frontengine.utils.pet_companion.stats import MAX_AFFECTION
+from frontengine.utils.pet_game import kitchen
 from frontengine.utils.pet_game.environment import sky, weather
 from frontengine.utils.pet_game.layout import RESIDENT_ID, checked_int
 from frontengine.utils.pet_game.schedule import DAY_MS, game_day
@@ -105,15 +106,21 @@ MILESTONES = (
     lambda w: len(w.furniture) >= 10,
     lambda w: any(value >= 20 for value in w.relations.values()),
     lambda w: w.progress.goals.get("celebration") == "claimed",
+    lambda w: kitchen.dishes_known(w) >= DISHES_FOR_LEVEL,
 )
+DISHES_FOR_LEVEL = 3
 COMMISSIONS = (("herb", 3, 18), ("herb", 5, 30), ("flower", 2, 24), ("toy", 1, 40), ("toy", 2, 85),
                ("furniture:stool", 1, 70))
+# Only asked of a home with a kitchen, and only for dishes its level already allows.
+KITCHEN_COMMISSIONS = (("vegetable", 3, 20), ("bread", 2, 34), ("salad", 2, 38), ("soup", 1, 30), ("pancakes", 2, 52),
+                       ("flower_tea", 1, 30), ("veggie_pie", 1, 58), ("hot_pot", 1, 78))
 WISHES = {
     "plant": lambda w, r: placed(w, "decoration"),
     "friend_meal": None,
     "new_leisure": lambda w, r: placed(w, "leisure"),
     "play_time": None,
     "cozy_bed": lambda w, r: sum(1 for p in w.furniture.values() if p.definition == "bed_cozy"),
+    "home_cooking": None,
 }
 
 
@@ -224,7 +231,7 @@ def _checked_commissions(value: object) -> dict:
     offers = []
     for offer in value["offers"]:
         if not isinstance(offer, dict) or set(offer) != {"item", "count", "coins", "done"} \
-                or (offer["item"], offer["count"], offer["coins"]) not in COMMISSIONS \
+                or (offer["item"], offer["count"], offer["coins"]) not in COMMISSIONS + KITCHEN_COMMISSIONS \
                 or not isinstance(offer["done"], bool):
             raise ValueError("Invalid commission")
         offers.append(dict(offer))
@@ -356,12 +363,19 @@ def _seeded(world: World, *parts: object) -> int:
     return int.from_bytes(hashlib.sha256(text.encode("ascii")).digest()[:8], "big")
 
 
+def _commission_pool(world: World) -> list[tuple[str, int, int]]:
+    if not kitchen.has_kitchen(world):
+        return list(COMMISSIONS)
+    levels = {item: recipe.unlock_level for recipe in world.catalog.recipes.values() for item in recipe.outputs}
+    return list(COMMISSIONS) + [offer for offer in KITCHEN_COMMISSIONS if unlocked(world, levels.get(offer[0], 1))]
+
+
 def refresh_commissions(world: World) -> None:
     """Three offers per game day; unfinished ones are simply replaced, never punished."""
     day = game_day(world.time_ms)
     if world.progress.commissions["day"] == day:
         return
-    seed, pool = _seeded(world, "commissions", day), list(COMMISSIONS)
+    seed, pool = _seeded(world, "commissions", day), _commission_pool(world)
     offers = []
     for index in range(3):
         item, count, coins = pool.pop((seed >> (index * 8)) % len(pool))
@@ -421,6 +435,7 @@ LIFE_EVENT_RULES = {
     "green_home": EventRule(False, 0), "full_house": EventRule(False, 0), "celebration": EventRule(False, 0),
     "friends_dinner": EventRule(False, 1), "rainy_day": EventRule(False, 1), "starry_night": EventRule(False, 1),
     "new_friend": EventRule(True, 0), "skilled": EventRule(True, 0), "birthday": EventRule(True, 1),
+    "first_dish": EventRule(False, 0),
 }
 LIFE_EVENTS = tuple(LIFE_EVENT_RULES)
 FRIEND_LEVEL, SKILLED_LEVEL, GREEN_HOME_DECORATIONS, FULL_HOUSE, HARVEST_UNITS = 20, 3, 5, 4, 10
@@ -450,6 +465,7 @@ def _once_events(world: World) -> None:
         "harvest": _stat(world, SETTLED_HERBS, SETTLED_FLOWERS) >= HARVEST_UNITS,
         "green_home": placed(world, "decoration") >= GREEN_HOME_DECORATIONS,
         "full_house": len(world.residents) >= FULL_HOUSE,
+        "first_dish": kitchen.dishes_known(world) > 0,
     }
     for kind, happened_now in reached.items():
         if happened_now and due(world, kind):

@@ -69,7 +69,7 @@ letter. `furniture` may be an empty list when there are themes.
 | `points` | The cells where a pet stands while using it, counted from 0 at the left. Needed with an `activity` |
 | `effects` | How much a need changes in a minute, from -60 to 60: `energy`, `fullness`, `mood`, `comfort`, `social`, `hygiene`. A place to sleep, eat or wash has to restore the need it is for |
 | `poses` | What the pet should look like, best first: `sleep`, `feed`, `sit`, `play`, `greet`, `write`, `garden`, `craft`, `read`, `music`, `paint`, `watch`, `bathe`, `dress`, `idle` |
-| `profession` | Only for a `workstation`: `writing`, `crafting` or `gardening` |
+| `profession` | Only for a `workstation`: `writing`, `crafting`, `gardening` or `cooking` |
 | `price`, `comfort` | 0 to 10000 coins, and 0 to 5. Selling returns half |
 | `art` | The name of the picture, when it is not the id |
 

@@ -90,7 +90,7 @@ Procurando algo? Pressione `Ctrl+K` e digite o que quer fazer.
 - **[Bichinho na área de trabalho](https://frontengine.readthedocs.io/en/latest/docs/Eng/pet.html)**: escolha um de seis personagens. Ele passeia pela barra de tarefas, sobe
   pelas bordas da tela e senta nas suas janelas. Dê comida, faça carinho, jogue uma bola e vista-o com as 43 peças do
   guarda-roupa. Ele se lembra de você e se apega com o tempo.
-- **[Casa dos bichinhos](https://frontengine.readthedocs.io/en/latest/docs/Eng/pet_home.html)**: uma casinha onde eles vivem por conta própria. Dormem, comem, brincam, fazem
+- **[Casa dos bichinhos](https://frontengine.readthedocs.io/en/latest/docs/Eng/pet_home.html)**: uma casinha onde eles vivem por conta própria. Dormem, comem, cozinham, brincam, fazem
   amigos e trabalham para ganhar moedas. Você mobília os cômodos, atende encomendas e vê as estações passarem. A casa também
   pode ficar na parte de baixo da área de trabalho.
 

@@ -17,8 +17,9 @@ from frontengine.utils.pet_game.schedule import TEMPLATES
 
 TRAITS = ("diligent", "playful", "quiet", "social", "green_thumb", "bookish", "handy")
 MAX_TRAITS = 2
-# A liking for a profession: a little faster and happier at it, never required for it.
-PROFESSION_TRAITS = {"gardening": "green_thumb", "writing": "bookish", "crafting": "handy"}
+# A liking for a profession: a little faster and happier at it, never required for it. Sociable
+# pets like cooking for the others; a trait of its own would change every pet's derived character.
+PROFESSION_TRAITS = {"gardening": "green_thumb", "writing": "bookish", "crafting": "handy", "cooking": "social"}
 NEW_NEED_DEFAULT = 60
 FRESH_HYGIENE = 80                 # a pet arrives, or an older home loads, freshly washed
 MAX_EXPERIENCE = 10_000_000
@@ -43,6 +44,7 @@ class Activity:
     until_ms: int | None = None     # end of a timed activity
     started_ms: int = 0
     bonus: bool = False             # a meal with herbs from storage
+    dish: str | None = None         # what is on the plate, when the meal was cooked in the kitchen
     partner: str | None = None      # the resident being greeted
 
 

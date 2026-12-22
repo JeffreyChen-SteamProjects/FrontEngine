@@ -29,8 +29,8 @@ from frontengine.utils.pet_game.rng import GameRandom
 from frontengine.utils.pet_game.schedule import TEMPLATES, initial_time
 
 FORMAT = "frontengine.pet-home"
-VERSION = 8              # 2: needs, relationships; 3: goals, progress; 4: zone areas; 5: crossings; 6: upgrades;
-                         # 7: hygiene; 8: persistent life-event days
+VERSION = 9              # 2: needs, relationships; 3: goals, progress; 4: zone areas; 5: crossings; 6: upgrades;
+                         # 7: hygiene; 8: persistent life-event days; 9: cooking
 RELATION_LIMIT = 100
 MODES = ("manage", "sandbox")
 MAX_RESIDENTS = 12
@@ -103,7 +103,9 @@ class World:
         self.events.append({"kind": kind, "time": self.time_ms, **values})
         self.progress.count(kind)
         detail = values.get("activity") if kind == "completed" else values.get("recipe")
-        if kind in ("completed", "settled") and isinstance(detail, str):
+        if kind == "served":
+            detail = values.get("dish")
+        if kind in ("completed", "settled", "served") and isinstance(detail, str):
             self.progress.count(f"{kind}:{detail}")
         if kind == "arrived" and isinstance(values.get("resident"), str):
             self.progress.arrivals.setdefault(values["resident"], self.time_ms)

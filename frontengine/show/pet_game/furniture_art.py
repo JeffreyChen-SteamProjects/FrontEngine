@@ -62,7 +62,7 @@ _ITEMS: dict[str, QImage | None] = {}
 
 
 def item_picture(identifier: str) -> QImage | None:
-    """An item's Blender icon (``items/<id>.png``: wood, herb, flower, toy, coin, letter, story), or None."""
+    """An item's Blender icon (``items/<id>.png``: materials, dishes, finished goods), or None."""
     if identifier not in _ITEMS:
         path = ITEM_FOLDER / f"{identifier}.png"
         image = QImage(str(path)) if path.is_file() and path.parent == ITEM_FOLDER else None

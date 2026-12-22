@@ -38,7 +38,7 @@ USING_ACTIONS = {"sleep": "sleep", "nap": "sleep", "eat": "feed", "snack": "feed
                  "come": "greet", "tag": "play", "wash": "sit", "tidy": "idle"}
 # Work shown with the profession's own pose when the character has it (built-in characters
 # undressed, as whole-body frames); everyone else keeps sitting at the station.
-PROFESSION_ACTIONS = {"writing": "write", "gardening": "garden", "crafting": "craft"}
+PROFESSION_ACTIONS = {"writing": "write", "gardening": "garden", "crafting": "craft", "cooking": "craft"}
 
 
 def semantic_action(resident, world=None, renderer=None) -> str:

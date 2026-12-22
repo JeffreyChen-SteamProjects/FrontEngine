@@ -37,7 +37,7 @@ Les onglets
 La maison reste visible en haut. Les petits boutons dessous indiquent ce qui vous attend ; chacun ouvre le bon onglet.
 
 * **Habitants** : qui habite ici, comment chacun va, son emploi du temps et ses habits.
-* **Travail** : ce que chacun fabrique. Écrire demande un bureau, jardiner une jardinière, bricoler un établi. Ils progressent avec la
+* **Travail** : ce que chacun fabrique. Écrire demande un bureau, jardiner une jardinière, bricoler un établi, cuisiner une cuisinière. Ils progressent avec la
   pratique, s'entraident, et attendent s'il manque des matériaux.
 * **Meubles** : cliquez sur *Aménager* et faites glisser. Un cadre rouge dit pourquoi un meuble ne tient pas. ``Ctrl+Z`` annule. Vous
   pouvez aussi nommer des zones, prendre un agencement tout fait, choisir un thème, ou donner une partie de la maison à un second écran.
@@ -50,6 +50,21 @@ La maison reste visible en haut. Les petits boutons dessous indiquent ce qui vou
 * **Paramètres** : taille, son, animation calme, packs de meubles.
 
 La saison change tous les sept jours de jeu, et il y a une météo. Les deux ne sont là que pour l'ambiance.
+
+Cuisiner
+========
+
+Avec une *cuisinière* de la boutique, les animaux savent cuisiner. Ils s'y mettent d'eux-mêmes quand il y a moins de plats que d'animaux
+dans le *sac à dos*. Les légumes viennent d'un *potager* ou d'une jardinière, la farine de la boutique.
+
+* Un animal qui s'assoit à table prend un plat et s'en porte mieux : la soupe est réconfortante, les crêpes mettent de bonne humeur, le
+  pot-au-feu rapproche.
+* Chaque animal a un plat préféré, indiqué sur sa fiche.
+* Le *Livre de recettes* de l'onglet *Travail* montre les plats, ce qu'ils demandent et ce qu'ils apportent. *Demander ce plat* envoie le
+  meilleur cuisinier.
+* Un plat attendu par une commande est gardé jusqu'à la livraison.
+
+Sans cuisine, rien ne manque : les animaux mangent comme avant.
 
 Mode
 ====

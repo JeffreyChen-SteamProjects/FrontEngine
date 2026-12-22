@@ -29,7 +29,8 @@ QWIDGETSIZE_MAX = 16777215        # Qt's own "no limit", which PySide does not e
 # A job without an output of its own shows what it makes.
 RECIPE_ICONS = {"letter": "letter", "story": "story", "herbs": "herb", "flowers": "flower", "toy": "toy",
                 "stool": FURNITURE_PREFIX + "stool", "novel": "novel", "bouquet": "bouquet",
-                "music_box": "music_box"}
+                "music_box": "music_box", "vegetables": "vegetable", "bread": "bread", "salad": "salad", "soup": "soup",
+                "pancakes": "pancakes", "flower_tea": "flower_tea", "veggie_pie": "veggie_pie", "hot_pot": "hot_pot"}
 
 
 def _fit(image: QImage | None, size: int) -> QPixmap:

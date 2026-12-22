@@ -4,6 +4,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from frontengine.utils.multi_language.retranslate import translate
+from frontengine.utils.pet_game import kitchen
 from frontengine.utils.pet_game.catalog import FURNITURE_PREFIX
 from frontengine.utils.pet_game.resident import Resident
 
@@ -31,6 +32,8 @@ def activity_text(resident: Resident, world: World | None = None) -> str:
         activity = resident.activity
         kind = activity.kind if activity is not None else "idle"
         text = translate("pet_home_activity_" + kind, kind)
+        if activity is not None and activity.dish is not None and world is not None:
+            text = translate("pet_home_eating_dish", "Eating: {dish}").format(dish=item_label(world, activity.dish))
         if activity is not None and activity.reason:
             reason = translate("pet_home_reason_" + activity.reason, activity.reason)
             text = translate("pet_home_activity_line", "{activity} ({reason})").format(
@@ -84,6 +87,20 @@ def item_label(world: World, name: str) -> str:
     return translate(item.label_key, item.fallback) if item else name
 
 
+def meal_text(world: World, dish: str) -> str:
+    """What a dish does for the pet that eats it, as ``Comfort +15 · Fullness +10``."""
+    meal = world.catalog.items[dish].meal
+    return " · ".join(f"{translate(key, fallback)} +{meal[need]}" for need, key, fallback in NEED_KEYS if need in meal)
+
+
+def favourite_text(world: World, resident: Resident) -> str:
+    """The dish it loves; empty while the home has no kitchen to cook it in."""
+    dish = kitchen.favourite_dish(world.catalog, resident.identifier) if kitchen.has_kitchen(world) else None
+    if dish is None:
+        return ""
+    return translate("pet_home_favourite_dish", "Favourite dish: {dish}").format(dish=item_label(world, dish))
+
+
 def wish_text(world: World, resident: Resident) -> str:
     """What the resident would love right now, worded with how to make it happen."""
     wish = world.progress.wishes.get(resident.identifier, {}).get("wish")
@@ -97,7 +114,7 @@ def card_text(resident: Resident, world: World | None = None) -> str:
     needs = " · ".join(f"{translate(key, fallback)} {resident.needs[need]}" for need, key, fallback in NEED_KEYS)
     lines = [resident.name, activity_text(resident, world), needs, traits_text(resident)]
     if world is not None:
-        lines += [friends_text(world, resident), wish_text(world, resident)]
+        lines += [friends_text(world, resident), favourite_text(world, resident), wish_text(world, resident)]
     return "\n".join(line for line in lines if line)
 
 

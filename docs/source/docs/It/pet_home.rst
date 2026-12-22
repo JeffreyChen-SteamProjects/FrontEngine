@@ -38,7 +38,7 @@ La casa resta sempre visibile in alto. I piccoli pulsanti sotto mostrano che cos
 
 * **Abitanti**: chi vive qui, come sta, la giornata e i vestiti di ciascuno.
 * **Lavoro**: che cosa sta facendo ognuno. Per scrivere serve una scrivania, per il giardino una fioriera, per l'artigianato un banco da
-  lavoro. Con la pratica migliorano, si aiutano, e aspettano se mancano i materiali.
+  lavoro, per cucinare una cucina a gas. Con la pratica migliorano, si aiutano, e aspettano se mancano i materiali.
 * **Mobili**: premete *Sistema* e trascinate. Un bordo rosso dice perché qualcosa non ci sta. ``Ctrl+Z`` annulla. Potete anche dare un
   nome alle zone, usare una disposizione pronta, scegliere un tema o dare una parte della casa a un secondo schermo.
 * **Negozio**: mobili e materiali. Alcuni mobili si aprono quando la casa sale di livello.
@@ -50,6 +50,19 @@ La casa resta sempre visibile in alto. I piccoli pulsanti sotto mostrano che cos
 * **Impostazioni**: dimensione, suono, animazione calma, pacchetti di mobili.
 
 La stagione cambia ogni sette giorni di gioco, e c'è il tempo atmosferico. Entrambi servono solo all'atmosfera.
+
+Cucinare
+========
+
+Con una *cucina a gas* del negozio gli animali possono cucinare. Lo fanno da soli quando nello *zaino* ci sono meno piatti che animali. Le
+verdure vengono da un *orto* o da una fioriera, la farina dal negozio.
+
+* Chi si siede a tavola prende un piatto e si sente meglio: la zuppa è confortante, i pancake mettono di buon umore, lo stufato fa compagnia.
+* Ogni animale ha un piatto preferito, scritto nella sua scheda.
+* Il *Ricettario* nella scheda *Lavoro* elenca i piatti, che cosa serve e che effetto hanno. *Chiedi questo piatto* manda il cuoco migliore.
+* Un piatto richiesto da una commissione resta da parte finché non è consegnato.
+
+Senza cucina non manca nulla: gli animali mangiano come prima.
 
 Modalità
 ========

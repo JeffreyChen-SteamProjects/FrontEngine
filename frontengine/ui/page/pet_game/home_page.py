@@ -37,6 +37,7 @@ from frontengine.utils.pet_game.world import MODES
 from frontengine.ui.page.flow_layout import FlowLayout
 from frontengine.ui.page.layout_kit import FOLDED_KEY, Section, SettingPage
 from frontengine.ui.page.pet_game.collection_panel import CollectionPanel
+from frontengine.ui.page.pet_game.cookbook_panel import CookbookPanel
 from frontengine.ui.page.pet_game.home_pending import pending
 from frontengine.utils.browser.browser import open_browser
 from frontengine.utils.session_lock.session_lock import SessionLockWatcher
@@ -163,6 +164,7 @@ class PetHomePage(SettingPage):
         self.shop = ShopPanel(self)
         self.storage = StoragePanel(self)
         self.work = WorkPanel(self)
+        self.cookbook = CookbookPanel(self)
         self.collection = CollectionPanel(self)
         self._build_settings()
         self.view.reduced_motion = self.motion_check.isChecked()
@@ -998,7 +1000,7 @@ class PetHomePage(SettingPage):
         self.packs_label.setText(packs_text(self.service.store))
         self.view.set_world(self.service.world, self.zone)
         for panel in (self.residents, self.goals, self.layout_panel, self.shop, self.storage, self.work,
-                      self.collection, self.inbox):
+                      self.cookbook, self.collection, self.inbox):
             panel.refresh_lists()
         self.refresh_live()
         for strip in self.strip_list:         # a new pet or piece must take clicks even while paused
@@ -1122,7 +1124,7 @@ class PetHomePage(SettingPage):
         self._show_subtitle()
         self._refresh_zone_combo(world)
         for panel in (self.residents, self.goals, self.layout_panel, self.shop, self.storage, self.work,
-                      self.collection):
+                      self.cookbook, self.collection):
             panel.section.setEnabled(has_home)
         self.empty_home.setVisible(not has_home)
         self.view_area.setVisible(has_home)

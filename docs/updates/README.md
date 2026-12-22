@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261222-09 | 2026-12-22 | 寵物家園：烹飪，寵物會煮菜、吃菜，附食譜 | #done #pets #ui | [2026-12.md](2026-12.md) |
 | U-20261222-08 | 2026-12-22 | 寵物家園頁：畫面固定在上方，分頁在下方自己捲動 | #done #ui #pets | [2026-12.md](2026-12.md) |
 | U-20261222-07 | 2026-12-22 | 七棵文件樹整份重寫，每頁附新介面的截圖 | #done #docs | [2026-12.md](2026-12.md) |
 | U-20261222-06 | 2026-12-22 | 預設集涵蓋每一頁，載入時把畫面上的東西放回來 | #done #presets #fix | [2026-12.md](2026-12.md) |
@@ -503,7 +504,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | File | Period | Entries |
 |---|---|---:|
-| [2026-12.md](2026-12.md) | 2026-12 | 10 |
+| [2026-12.md](2026-12.md) | 2026-12 | 11 |
 | [2026-11-b.md](2026-11-b.md) | 2026-11 | 23 |
 | [2026-11.md](2026-11.md) | 2026-11 | 265 |
 | [2026-10.md](2026-10.md) | 2026-10 | 129 |

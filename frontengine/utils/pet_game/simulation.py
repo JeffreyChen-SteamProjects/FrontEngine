@@ -14,7 +14,7 @@ from frontengine.utils.pet_game.behaviour import (
     helpers, release,
     shared_completed, start_rest, together,
 )
-from frontengine.utils.pet_game import goals
+from frontengine.utils.pet_game import goals, kitchen
 from frontengine.utils.pet_game.resident import PROFESSION_TRAITS
 from frontengine.utils.pet_game.resident import Resident
 from frontengine.utils.pet_game.schedule import block_at, game_hour
@@ -166,10 +166,14 @@ def _walk(world: World, resident: Resident) -> None:
 
 
 def _season_meal(world: World, resident: Resident) -> None:
-    """Sitting down at a table uses one herb from storage, when there is one, for a happier meal."""
+    """Sitting down at a table takes a dish from storage, or failing that one herb, for a happier meal."""
+    transaction = f"meal:{resident.identifier[:12]}:{world.time_ms}"
+    resident.activity.dish = kitchen.serve(world, resident, transaction)
+    if resident.activity.dish is not None:
+        goals.complete_wish(world, resident, "home_cooking")
+        return
     if world.ledger.available("herb") <= 0:
         return
-    transaction = f"meal:{resident.identifier[:12]}:{world.time_ms}"
     if world.ledger.apply(transaction, "meal", items={"herb": -1}) == "accepted":
         resident.activity.bonus = True
 

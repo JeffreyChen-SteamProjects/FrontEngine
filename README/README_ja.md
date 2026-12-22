@@ -87,7 +87,7 @@ FrontEngine がすぐに終了します**（Windows。macOS では許可が必�
 - **[デスクトップペット](https://frontengine.readthedocs.io/en/latest/docs/Eng/pet.html)**：六つのキャラクターから一つ選ぶと、タスクバーを散歩し、画面の端を登り、ウィンドウの上に
   座ります。餌をやり、なで、ボールを投げ、43 点の衣装から着せ替えられます。ペットはあなたを覚えていて、少しずつ
   なついていきます。
-- **[ペットの家](https://frontengine.readthedocs.io/en/latest/docs/Eng/pet_home.html)**：ペットたちが自分で暮らす小さな家です。眠り、食べ、遊び、友だちを作り、働いてコインを
+- **[ペットの家](https://frontengine.readthedocs.io/en/latest/docs/Eng/pet_home.html)**：ペットたちが自分で暮らす小さな家です。眠り、食べ、料理し、遊び、友だちを作り、働いてコインを
   稼ぎます。あなたは部屋に家具を置き、注文をこなし、季節の移り変わりを眺めます。家はデスクトップの下端にも置けます。
 
 ### 快適に作業する

@@ -82,7 +82,7 @@
 
 - **[桌面寵物](https://frontengine.readthedocs.io/en/latest/docs/Zh/pet.html)**：從六個角色挑一個，牠會沿著工作列散步、爬上螢幕邊緣、坐在視窗上。你可以餵牠、摸牠、
   丟球給牠，用 43 件衣物替牠打扮。牠會記得你，也會和你越來越親近。
-- **[寵物家園](https://frontengine.readthedocs.io/en/latest/docs/Zh/pet_home.html)**：寵物自己生活的小房子。牠們會睡覺、吃飯、玩耍、交朋友，也會工作賺金幣。
+- **[寵物家園](https://frontengine.readthedocs.io/en/latest/docs/Zh/pet_home.html)**：寵物自己生活的小房子。牠們會睡覺、吃飯、煮菜、玩耍、交朋友，也會工作賺金幣。
   你可以布置房間、完成委託、看季節變換。家園也能沿著桌面下緣顯示。
 
 ### 工作得更舒服

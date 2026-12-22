@@ -38,7 +38,7 @@ Das Zuhause bleibt dabei oben im Bild. Die kleinen Schaltflächen darunter zeige
 Registerkarte.
 
 * **Bewohner**: wer hier wohnt, wie es allen geht, ihr Tagesablauf und ihre Kleidung.
-* **Arbeit**: was jedes Tier gerade macht. Schreiben braucht einen Schreibtisch, Gärtnern einen Pflanzkasten, Basteln eine Werkbank. Mit
+* **Arbeit**: was jedes Tier gerade macht. Schreiben braucht einen Schreibtisch, Gärtnern einen Pflanzkasten, Basteln eine Werkbank, Kochen einen Herd. Mit
   Übung werden sie besser, sie helfen einander und warten, wenn Material fehlt.
 * **Möbel**: *Einrichten* drücken und ziehen. Ein roter Rahmen sagt, warum etwas nicht passt. ``Strg+Z`` macht rückgängig. Sie
   können auch Bereiche benennen, eine fertige Einrichtung nehmen, ein Thema wählen oder einem zweiten Bildschirm einen Teil geben.
@@ -51,6 +51,20 @@ Registerkarte.
 * **Einstellungen**: Größe, Ton, ruhige Bewegung, Möbelpakete.
 
 Alle sieben Spieltage wechselt die Jahreszeit, und es gibt Wetter. Beides ist nur Stimmung.
+
+Kochen
+======
+
+Mit einem *Herd* aus dem Laden können die Tiere kochen. Sie tun es von selbst, wenn im *Rucksack* weniger Gerichte liegen, als Tiere im
+Haus wohnen. Gemüse kommt aus einem *Gemüsebeet* oder Pflanzkasten, Mehl aus dem Laden.
+
+* Setzt sich ein Tier an einen Tisch, nimmt es ein Gericht und fühlt sich danach besser: Suppe macht es behaglich, Pfannkuchen heben die
+  Laune, ein Eintopf bringt Gesellschaft.
+* Jedes Tier hat ein Lieblingsgericht. Es steht auf seiner Karte.
+* Das *Kochbuch* auf der Registerkarte *Arbeit* zeigt alle Gerichte, was sie brauchen und bewirken. *Kochen lassen* schickt den besten Koch.
+* Ein Gericht, das ein Auftrag verlangt, bleibt liegen, bis es abgegeben ist.
+
+Ohne Küche fehlt nichts: Die Tiere essen wie bisher.
 
 Modus
 =====

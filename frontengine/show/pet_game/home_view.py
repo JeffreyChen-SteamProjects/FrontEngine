@@ -13,7 +13,7 @@ from PySide6.QtCore import QEvent, QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QMouseEvent, QPainter, QPaintEvent, QPen
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
-from frontengine.show.pet_game.furniture_art import SURFACES, aspect, picture
+from frontengine.show.pet_game.furniture_art import SURFACES, aspect, item_picture, picture
 from frontengine.show.pet_game.themes import floor_color, paint_sky, sky_color
 from frontengine.utils.multi_language.retranslate import translate
 from frontengine.utils.pet_game.catalog import CELL_PIXELS, art_name
@@ -31,7 +31,8 @@ MAX_CELL = 40.0
 SPRITE_CELLS = 4.0
 CAPTION_ROOM = 34            # the name plate and a margin above the tallest pet
 ZOOMS = (1.0, 1.25, 1.5, 2.0)
-TOOL_ICONS = {"writing": "✎", "gardening": "❀", "crafting": "⚒"}
+TOOL_ICONS = {"writing": "✎", "gardening": "❀", "crafting": "⚒", "cooking": "♨"}
+PLATE_CELLS = 1.5            # the dish beside a pet that eats one
 DONE_SECONDS = 4.0
 AREA_COLORS = {"living": "#B8C7E6", "work": "#C9D9A5", "leisure": "#F2C6A8", "dining": "#F1DD9A",
                "clear": "#D8D2C6"}
@@ -419,8 +420,23 @@ class HomeView(QWidget):
         painter.setBrush(color)
         painter.drawEllipse(box)
 
+    def plate_rect(self, resident) -> QRectF:
+        """Where the dish of a pet that eats one is drawn: at its feet, on the side it faces."""
+        size = min(self.cell_width() * PLATE_CELLS, self.sprite_room() / 2)
+        x = self.resident_box(resident).center().x() + resident.facing * size * 0.9
+        return QRectF(x - size / 2, self._floor_y() - size, size, size)
+
+    def _paint_plate(self, painter: QPainter, resident) -> None:
+        activity = resident.activity
+        if activity is None or activity.dish is None or activity.phase != "using":
+            return
+        image = item_picture(activity.dish)
+        if image is not None:
+            painter.drawImage(self.plate_rect(resident), image)
+
     def _paint_resident(self, painter: QPainter, resident) -> None:
         self._paint_body(painter, resident)
+        self._paint_plate(painter, resident)
         kind = resident.activity.kind if resident.activity is not None else "idle"
         caption = resident.name + (" " + GLYPHS.get(kind, "") if GLYPHS.get(kind) else "")
         box = self.caption_rect(resident)

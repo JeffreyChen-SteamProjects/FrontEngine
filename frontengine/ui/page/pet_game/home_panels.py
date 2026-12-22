@@ -18,7 +18,7 @@ from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QGuiApplication, QIcon
 
 from frontengine.show.pet_game.captions import (
-    activity_text, friends_text, item_label, traits_text, wish_text,
+    activity_text, favourite_text, friends_text, item_label, traits_text, wish_text,
 )
 from frontengine.utils.pet_game.arrangement import (
     PRESETS, LayoutHistory, apply_layout, decode_layout, encode_layout, plan,
@@ -154,7 +154,8 @@ class ResidentPanel:
             return
         self.needs.set_needs(resident.needs)
         self.activity.setText(activity_text(resident, world))
-        lines = (traits_text(resident), friends_text(world, resident), wish_text(world, resident))
+        lines = (traits_text(resident), friends_text(world, resident), favourite_text(world, resident),
+                 wish_text(world, resident))
         self.character.setText("\n".join(line for line in lines if line))
 
     def _list_changed(self, current, _previous) -> None:

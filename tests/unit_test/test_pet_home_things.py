@@ -220,3 +220,56 @@ def test_a_waiting_name_with_an_ampersand_is_shown_whole(_qt_application):
     assert bar.buttons == []
     assert bar.caption.isHidden()
     bar.deleteLater()
+
+
+def _kitchen(page, **items: int):
+    """The page's home with a stove, one resident and things in storage."""
+    world = page.service.world
+    world.ledger.apply("kitchen", "test", 500, items)
+    assert page.service.run(lambda home: home.buy_and_place("stove", page.zone, "stove-1")) == "accepted"
+    page.residents.new_pet()
+    page.refresh()
+    return world, next(iter(world.residents.values()))
+
+
+def test_the_cookbook_lists_every_dish_and_what_it_needs(page):
+    from frontengine.utils.pet_game import kitchen
+    assert page.cookbook.hint.text().startswith("No kitchen yet")
+    world, resident = _kitchen(page, soup=2)
+    dishes = page.cookbook.dishes
+    assert [dishes.item(row).data(ROLE_KEY) for row in range(dishes.count())] == [
+        dish.identifier for dish in kitchen.dishes(world.catalog)]
+    texts = {dishes.item(row).data(ROLE_KEY): dishes.item(row).text() for row in range(dishes.count())}
+    assert texts["bread"] == "Bread\nnot cooked yet"
+    assert texts["pancakes"] == "Pancakes\nhome level 2"
+    assert page.cookbook.details.isHidden()
+    assert dishes.select_key(kitchen.favourite_dish(world.catalog, resident.identifier))
+    assert f"Favourite of: {resident.name}" in page.cookbook.details.text()
+    dishes.select_key("soup")
+    assert "At a meal: Fullness +10 · Comfort +15" in page.cookbook.details.text()
+    assert "2 × Vegetables, 1 × Herbs · Cooking level 2" in page.cookbook.details.text()
+
+
+def test_asking_for_a_dish_sends_a_cook_or_names_what_is_missing(page):
+    world, resident = _kitchen(page)
+    page.cookbook.dishes.select_key("bread")
+    page.cookbook.cook()
+    assert page.message.text() == "Missing materials: 2 × Flour."
+    world.ledger.apply("flour", "test", 0, {"flour": 2})
+    page.cookbook.cook()
+    assert page.message.text().startswith(f"{resident.name} will make 1 × Bread")
+    assert [task.recipe for task in world.tasks.values()] == ["bread"]
+
+
+def test_a_pet_eating_a_dish_shows_it_in_words_and_on_the_floor(page):
+    from PySide6.QtGui import QImage
+    from frontengine.show.pet_game.captions import activity_text, favourite_text
+    from frontengine.utils.pet_game.resident import Activity
+    world, resident = _kitchen(page)
+    assert favourite_text(world, resident).startswith("Favourite dish: ")
+    resident.activity = Activity("eat", "hungry", phase="using", started_ms=world.time_ms)
+    without = page.view.grab().toImage().convertToFormat(QImage.Format.Format_RGB32)
+    resident.activity.dish = "soup"
+    assert activity_text(resident, world).startswith("Eating: Vegetable soup")
+    assert page.view.rect().toRectF().contains(page.view.plate_rect(resident).center())
+    assert page.view.grab().toImage().convertToFormat(QImage.Format.Format_RGB32) != without
