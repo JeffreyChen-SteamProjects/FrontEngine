@@ -3,7 +3,10 @@ r"""
 
 跑法（從專案根目錄）::
 
-    .venv\Scripts\python.exe steam_assets/generate.py
+    .venv\Scripts\python.exe steam_assets/generate.py [輸出資料夾 output folder] [--screenshots]
+
+``--screenshots`` 只重出截圖，不動膠囊與程式庫圖。
+``--screenshots`` renews the screenshots alone and leaves the capsules and library art as they are.
 
 介面改過之後重跑一次，商店頁的截圖就不會跟實際程式脫節——這也是這支腳本進版控
 的理由：圖可以重出，才不會變成沒人敢動的化石。
@@ -13,12 +16,12 @@ r"""
 就好」那種偷懶。每種比例都是各自排版：橫式膠囊放得下一句副標，小膠囊只放得下名字
 （它會被縮到 120×45，副標在那個尺寸只是雜訊）。
 
-截圖是真的把程式渲染出來抓的，不是示意圖。寵物家園的截圖與膠囊背景用的是
-trailer.py 同一套布景：暫存設定資料夾、四隻存好的寵物搬進新家、在電影時鐘上
-過了半天——畫的是真正的家園，不是插圖。
-The screenshots are rendered from the real application. The pet home pictures and
-the capsule backdrops share trailer.py's staging: a temporary settings folder, four
-saved pets moving into a new home, half a day on the film clock.
+截圖是真的把程式渲染出來抓的，不是示意圖。布景和 trailer.py 共用：暫存設定資料夾、
+scene.py 畫的桌布與示範檔案、四隻存好的寵物搬進新家、在電影時鐘上過了半天——畫的
+是真正的視窗、覆蓋層與家園，不是插圖。
+The screenshots are rendered from the real application, staged like the trailer: a
+temporary settings folder, the wallpaper and sample files of scene.py, four saved pets
+moving into a new home, half a day on the film clock.
 """
 import json
 import os
@@ -27,6 +30,7 @@ import sys
 # trailer.py sets up the 1920x1080 offscreen screen and the temporary settings folder on import,
 # so it has to come before anything that touches Qt.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import scene  # noqa: E402
 import trailer  # noqa: E402
 
 from PySide6.QtCore import QRect, QSize, Qt  # noqa: E402
@@ -54,6 +58,9 @@ def output_folder(argv: list[str], launch_dir: "os.PathLike[str] | str", default
     return os.path.abspath(os.path.join(os.fspath(launch_dir), argv[0]))
 
 
+SCREENSHOTS_ONLY = "--screenshots" in sys.argv
+if SCREENSHOTS_ONLY:
+    sys.argv.remove("--screenshots")
 OUT = output_folder(sys.argv[1:], trailer.LAUNCH_DIR, os.path.join(REPO, "steam_assets"))
 
 NAME = "FrontEngine"
@@ -315,26 +322,23 @@ def compose(kind, width, height, icon, shot):
     return image
 
 
-def frame_shot(shot, width=1920, height=1080):
-    """把視窗畫面擺在深色底板中央，四周留白。"""
-    canvas = QImage(width, height, QImage.Format.Format_ARGB32)
-    canvas.fill(Qt.GlobalColor.transparent)
+def frame_shot(shot, ground, width=1920, height=1080):
+    """把視窗畫面擺在壓暗的桌布中央，四周留白。
+    The window in the middle of the darkened wallpaper, with room around it."""
+    canvas = ground.scaled(QSize(width, height), Qt.AspectRatioMode.IgnoreAspectRatio,
+                           Qt.TransformationMode.SmoothTransformation).convertToFormat(QImage.Format.Format_ARGB32)
     painter = QPainter(canvas)
     painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
-
-    gradient = QLinearGradient(0, 0, width, height)
-    gradient.setColorAt(0.0, QColor("#1a4252"))
-    gradient.setColorAt(1.0, QColor("#081820"))
-    painter.fillRect(0, 0, width, height, gradient)
-
-    margin = 70
+    painter.fillRect(canvas.rect(), QColor(16, 20, 24, 110))
+    margin = 44
     scaled = shot.scaled(QSize(width - margin * 2, height - margin * 2),
                          Qt.AspectRatioMode.KeepAspectRatio,
                          Qt.TransformationMode.SmoothTransformation)
     x = (width - scaled.width()) // 2
     y = (height - scaled.height()) // 2
-    # 一圈淡淡的外框，讓視窗和底板分得開
-    painter.fillRect(x - 1, y - 1, scaled.width() + 2, scaled.height() + 2, QColor(0, 0, 0, 140))
+    for reach in range(18, 0, -3):
+        painter.fillRect(x - reach, y - reach + 6, scaled.width() + 2 * reach, scaled.height() + 2 * reach,
+                         QColor(0, 0, 0, 16))
     painter.drawImage(x, y, scaled)
     painter.end()
     return canvas
@@ -360,31 +364,48 @@ def library_logo(icon):
     return image
 
 
-def screenshots(icon_path):
+PAGES = (
+    ("05_video", "tab_video_text"),
+    ("06_text", "tab_text_text"),
+    ("07_pet", "tab_pet_text"),
+    ("08_widgets", "tab_widgets_text"),
+    ("09_tools", "tab_tools_text"),
+    ("10_presenting", "tab_presentation_text"),
+    ("11_eye_care", "tab_screen_care_text"),
+    ("12_control_center", "tab_control_center_text"),
+)
+
+
+def dress_the_desktop(application, desk):
+    """Sample overlays around the window, which stands on the Desktop page with the video picked."""
+    window, media = desk.window, desk.media
+    window.setGeometry(620, 150, 1260, 660)
+    window.sidebar.select_page_id("tab_start_text")
+    desk.show_solid()
+    desk.put(media.video, QRect(40, 320, 540, 304))
+    desk.put(media.poster, QRect(40, 60, 174, 232))
+    desk.put(media.animation, QRect(236, 60, 232, 232))
+    desk.write("Deep work until 15:00", QRect(620, 40, 760, 84), 40)
+    trailer.settle(application, 2.5)                    # the video has to show its first frames
+    window.stage.select(desk.layer_of(media.video.stem))
+    desk.refresh()
+    application.processEvents()
+
+
+def screenshots():
     """
     把程式真的渲染出來逐頁抓圖，再合成到 1920×1080 的底板上。
 
-    兩件事必須先處理。**語言強制英文**：這台機器的 Steam 設定是繁體中文，程式的
-    首次啟動語言功能會照做，而離屏環境沒有中文字型，抓出來整片都是豆腐方塊。
-    **視窗不要開成 1920 寬**：重新設計之後控制項有最大寬度（對操作是對的），
-    整個視窗拉到 1920 的話右邊三分之二是空的，當商店截圖很難看。
+    **語言強制英文**：這台機器的 Steam 設定是繁體中文，程式的首次啟動語言功能會照做，
+    而商店的預設語言是英文。舞台上先放好示範檔案，空的舞台看不出它的用途。
 
-    Two things have to be handled first. **Force English**: this machine's Steam is
-    set to Traditional Chinese and the first-launch language feature honours it,
-    but the offscreen environment has no CJK font, so every label comes out as
-    tofu boxes. **Do not open the window at 1920 wide**: since the redesign the
-    controls have a maximum width - right for using it - which at 1920 leaves the
-    right two thirds empty and makes a poor store screenshot.
+    **English on purpose**: this machine's Steam is set to Traditional Chinese and the
+    first-launch language feature honours it, but the store's default is English. The
+    sample files go on the stage first: an empty one does not show what it is for.
     """
-    from frontengine.ui.main_ui import FrontEngineMainUI
-    from frontengine.ui.style.app_style import apply_app_style
-
-    window = FrontEngineMainUI(show_system_tray_ray=False, redirect_output=False)
-    apply_app_style(window, "dark", application=True)
-    window.resize(1360, 900)
-    window.show()
     application = QApplication.instance()
-    application.processEvents()
+    window, media = trailer.open_window(application)
+    desk = scene.Desktop(window, media)
 
     # The pet home first: staged like the trailer, then half a working day on the film clock.
     home = window.pet_home_ui
@@ -396,6 +417,7 @@ def screenshots(icon_path):
     presets = home.layout_panel.presets
     presets.setCurrentIndex(presets.findData("cozy"))
     home.layout_panel.apply_layout()
+    trailer.decorate(home, "cream_stripes", "oak_planks")
     # Half a day or so, until a clear afternoon: rain streaks read as scratches on a capsule.
     from frontengine.utils.pet_game.environment import weather
     from frontengine.utils.pet_game.schedule import game_hour
@@ -414,9 +436,12 @@ def screenshots(icon_path):
         image.save(path)
         print(f"  screenshot: {os.path.basename(path)}  {image.width()}x{image.height()}")
 
-    save("01_pet_home", frame_shot(window.grab().toImage()))
     save("02_pet_home_close", trailer.close_up_image(home.view, 3.0, trailer.home_center(home)))
     save("03_pet_home_desktop", trailer.desktop_image(home))
+    save("04_pet_home", frame_shot(window.grab().toImage(), desk.wallpaper))
+    dress_the_desktop(application, desk)
+    save("01_desktop", desk.image())
+    window.resize(1360, 900)
 
     def home_shot(width, height, floor_at, center_at=0.5):
         """The home redrawn for one capsule size: the floor near the bottom, the pets in view."""
@@ -434,26 +459,12 @@ def screenshots(icon_path):
         finally:
             del view._paint_resident
 
-    pages = [
-        ("04_video", window.video_setting_ui),
-        ("05_pet", window.pet_setting_ui),
-        ("06_tools", window.tools_setting_ui),
-        ("07_presenting", window.presentation_setting_ui),
-        ("08_eye_care", window.screen_care_setting_ui),
-        ("09_widgets", window.widgets_setting_ui),
-        ("10_wallpaper", window.wallpaper_setting_ui),
-        ("11_control_center", window.control_center_ui),
-    ]
-    shots = []
-    for name, page in pages:
-        window.page_stack.setCurrentWidget(page)
-        window.sidebar.select_page(window.page_stack.indexOf(page))
-        QApplication.processEvents()
-        framed = frame_shot(window.grab().toImage())
-        path = os.path.join(OUT, "screenshots", f"{name}_1920x1080.png")
-        framed.save(path)
-        shots.append(framed)
-        print(f"  screenshot: {os.path.basename(path)}  {framed.width()}x{framed.height()}")
+    for name, page_id in PAGES:
+        window.sidebar.select_page_id(page_id)
+        trailer.settle(application, 0.3)
+        desk.refresh()
+        application.processEvents()
+        save(name, frame_shot(window.grab().toImage(), desk.wallpaper))
     return home_shot
 
 
@@ -476,7 +487,10 @@ def main():
     icon = QIcon(icon_path) if os.path.exists(icon_path) else None
 
     print("=== screenshots (rendered from the real application) ===")
-    hero_shot = screenshots(icon_path)
+    hero_shot = screenshots()
+    if SCREENSHOTS_ONLY:
+        print(f"\nscreenshots written to: {OUT}")
+        return
 
     print("=== capsules ===")
     kinds = {

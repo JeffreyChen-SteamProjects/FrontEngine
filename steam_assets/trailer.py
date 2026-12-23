@@ -1,15 +1,17 @@
 r"""
-Record the pet home trailer from the real application.
+Record the store trailer from the real application: the stage of the desktop, then the pet home.
 
 Run from the repository root::
 
     .venv\Scripts\python.exe steam_assets/trailer.py [--out FILE] [--stills DIR] [--sound WAV]
 
 Nothing here is a mock-up. A fresh settings folder is made in a temporary directory, the real
-Pet home page is opened offscreen at 1920x1080, and a drawn pointer presses its real buttons and
-tabs. The only things done behind the interface set the scene: the saved pets, home coins for
-the shop, and the clock. The home runs on a film clock instead of the wall clock, so every frame
-is exactly 1/30 s of film however long it took to draw, and quiet stretches can run faster.
+main window is opened offscreen at 1920x1080, and a drawn pointer presses its real buttons and
+tabs, drops real files on the stage and drags the real overlays there (see ``scene.py`` for the
+desktop around it). The only things done behind the interface set the scene: the sample files, the
+saved pets, home coins for the shop, and the clock. Everything runs on a film clock instead of the
+wall clock, so every frame is exactly 1/30 s of film however long it took to draw, and quiet
+stretches can run faster.
 
 The film is H.264 at 1920x1080 and 30 fps, written by Qt Multimedia (QVideoFrameInput into a
 QMediaRecorder). It has no sound unless --sound names a 16-bit PCM WAV (music, say), which is
@@ -68,19 +70,21 @@ def _offscreen_screen() -> None:
 _offscreen_screen()
 sys.path.insert(0, str(REPO))
 
-from PySide6.QtCore import QPoint, QPointF, QRectF, QSize, Qt, QUrl  # noqa: E402
+from PySide6.QtCore import QEvent, QPoint, QPointF, QRect, QRectF, QSize, Qt, QUrl  # noqa: E402
 from PySide6.QtGui import (QColor, QFont, QImage, QLinearGradient, QPainter, QPainterPath,  # noqa: E402
                            QPen, QPolygonF)
 from PySide6.QtMultimedia import (QAudioBuffer, QAudioBufferInput, QAudioFormat,  # noqa: E402
                                   QMediaCaptureSession, QMediaFormat, QMediaRecorder, QVideoFrame,
-                                  QVideoFrameFormat, QVideoFrameInput)
-from PySide6.QtWidgets import QApplication, QVBoxLayout, QWidget  # noqa: E402
+                                  QVideoFrameInput)
+from PySide6.QtWidgets import QApplication, QWidget  # noqa: E402
+
+import scene  # noqa: E402
 
 # ----- film timing ------------------------------------------------------------------------------
 
 # English, the store's language; and never the wallpaper of the machine that renders: these
-# pictures are published, so the window stands on FrontEngine's own built-in one. Pets stay home:
-# one roaming the desktop is a window moved by the wall clock, which the film clock cannot hold.
+# pictures are published, so the stage is given the one painted in scene.py. Pets stay home: one
+# roaming the desktop is a window moved by the wall clock, which the film clock cannot hold.
 SETTINGS = {"language": "English", "theme": "dark", "wallpaper_backdrop": False, "pet_home_outings": False}
 
 FADE_S = 0.6
@@ -89,7 +93,6 @@ POINTER_SCALE = 1.6
 PAGE_SCALE = 1.5
 CAPTION_PX = 46
 CAPTION_COLOR = QColor("#fff4dc")
-ACCENT = QColor("#ffc691")
 
 
 class FilmClock:
@@ -123,12 +126,11 @@ class Recorder:
     """Frames and sound into an MP4 through Qt Multimedia, waiting whenever the encoder is busy."""
 
     def __init__(self, app: QApplication, out: Path, sound: bytes | None = None, rate: int = 0,
-                 channels: int = 0) -> None:
+                 channels: int = 0, size: QSize = QSize(WIDTH, HEIGHT)) -> None:
         """``sound`` is 16-bit PCM; without it the film has no sound track at all."""
         self.app = app
-        video = QVideoFrameFormat(QSize(WIDTH, HEIGHT), QVideoFrameFormat.PixelFormat.Format_BGRA8888)
-        video.setStreamFrameRate(FPS)
-        self.video = QVideoFrameInput(video)
+        # Without a format of its own: given one, Qt 6.11 never becomes ready for the first frame.
+        self.video = QVideoFrameInput()
         self.session = QMediaCaptureSession()
         self.session.setVideoFrameInput(self.video)
         self.media_recorder = QMediaRecorder()
@@ -148,14 +150,14 @@ class Recorder:
             self.media_recorder.setAudioSampleRate(rate)
             self.media_recorder.setAudioBitRate(192_000)
         self.media_recorder.setMediaFormat(media)
-        self.media_recorder.setVideoResolution(QSize(WIDTH, HEIGHT))
+        self.media_recorder.setVideoResolution(size)
         self.media_recorder.setVideoFrameRate(FPS)
         self.media_recorder.setVideoBitRate(VIDEO_BITRATE)
         self.media_recorder.setQuality(QMediaRecorder.Quality.VeryHighQuality)
         out.parent.mkdir(parents=True, exist_ok=True)
         if out.exists():
             out.unlink()
-        self.media_recorder.setOutputLocation(QUrl.fromLocalFile(str(out)))
+        self.media_recorder.setOutputLocation(QUrl.fromLocalFile(str(out.resolve())))
         self.errors: list[str] = []
         self.media_recorder.errorOccurred.connect(lambda _code, text: self.errors.append(text))
         self.sound, self.rate, self.channels = sound, rate, channels
@@ -307,6 +309,22 @@ def outlined_text(painter: QPainter, rect: QRectF, text: str, pixels: int, color
     painter.restore()
 
 
+def caption_plate(painter: QPainter, top: float, text: str, opacity: float) -> None:
+    """A dark plate behind a caption."""
+    if opacity <= 0 or not text:
+        return
+    painter.save()
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+    painter.setOpacity(opacity)
+    painter.setFont(_font(CAPTION_PX))
+    metrics = painter.fontMetrics()
+    width = max(metrics.horizontalAdvance(line) for line in text.split("\n")) + 72
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(QColor(20, 22, 24, 225))
+    painter.drawRoundedRect(QRectF((WIDTH - width) / 2, top - 14, width, metrics.height() + 28), 10, 10)
+    painter.restore()
+
+
 ARROW = [(0, 0), (0, 17), (4.2, 13), (7.2, 20), (10, 18.8), (7.2, 12.2), (12.5, 12.2)]
 
 
@@ -325,6 +343,30 @@ def draw_pointer(painter: QPainter, point: QPointF, ring: float | None) -> None:
     painter.restore()
 
 
+def draw_file(painter: QPainter, point: QPointF, name: str) -> None:
+    """The label of a file being dragged, as a file manager hangs it on the pointer."""
+    painter.save()
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+    painter.setFont(_font(20, bold=False))
+    width = painter.fontMetrics().horizontalAdvance(name)
+    box = QRectF(point.x() + 22, point.y() + 26, width + 58, 40)
+    painter.setPen(QPen(QColor(0, 0, 0, 90), 1))
+    painter.setBrush(QColor(250, 250, 248, 240))
+    painter.drawRoundedRect(box, 7, 7)
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(QColor(scene_color(name)))
+    painter.drawRoundedRect(QRectF(box.x() + 10, box.y() + 8, 24, 24), 5, 5)
+    painter.setPen(QColor("#17191b"))
+    painter.drawText(box.adjusted(44, 0, 0, 0), Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, name)
+    painter.restore()
+
+
+def scene_color(name: str) -> str:
+    """The colour FrontEngine gives this kind of file."""
+    from frontengine.ui.style.tokens import KINDS
+    return KINDS["video" if name.endswith(".mp4") else "image"][0]
+
+
 def ease(t: float) -> float:
     t = max(0.0, min(1.0, t))
     return t * t * (3 - 2 * t)
@@ -332,26 +374,15 @@ def ease(t: float) -> float:
 
 # ----- the film ---------------------------------------------------------------------------------
 
-class Stage(QWidget):
-    """The film's window: the page on the ground the real main window gives it."""
-
-    def __init__(self, page: QWidget) -> None:
-        super().__init__()
-        page.setParent(self)
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(page)
-
-    def paintEvent(self, event) -> None:
-        from frontengine.ui.style.tokens import palette_for
-        QPainter(self).fillRect(self.rect(), QColor(palette_for("dark")["window"]))
-
-
 class Film:
-    """Owns the page, the clock and the output; each shot calls ``frame`` once per 1/30 s."""
+    """Owns the window, the clock and the output; each shot calls ``frame`` once per 1/30 s."""
 
-    def __init__(self, app: QApplication, sink, page, logo: QImage) -> None:
-        self.app, self.sink, self.page, self.logo = app, sink, page, logo
+    def __init__(self, app: QApplication, sink, window, media: "scene.Media", logo: QImage) -> None:
+        self.app, self.sink, self.window, self.page, self.logo = app, sink, window, window.pet_home_ui, logo
+        self.desk = scene.Desktop(window, media, CLOCK.film_now)
+        self.camera = scene.Camera()
+        self.carried = ""         # the file the pointer is holding
+        self.live_stage = False   # whether the miniature has to follow film time
         self.pointer = QPointF(WIDTH * 0.62, HEIGHT * 0.7)
         self.ring: float | None = None
         self.caption = ""
@@ -372,12 +403,18 @@ class Film:
             remaining -= step
             if service.world is not None:
                 service._tick()
+        if self.live_stage:
+            self.desk.refresh()
         self.app.processEvents()
         image = render()
         painter = QPainter(image)
-        if render == self.page_shot:         # the pointer belongs to the interface, not to the views
+        if render in (self.page_shot, self.stage_shot):    # it belongs to the interface, not to the views
+            if self.carried:
+                draw_file(painter, self.pointer, self.carried)
             draw_pointer(painter, self.pointer, self.ring)
-        top = HEIGHT * (0.12 if render == self.desktop else 0.83)
+        top = HEIGHT * {self.desktop: 0.12, self.stage_shot: 0.035}.get(render, 0.83)
+        if render == self.page_shot:         # a page has words of its own under the caption
+            caption_plate(painter, top, self.caption, self.caption_alpha)
         outlined_text(painter, QRectF(0, top, WIDTH, 140), self.caption, CAPTION_PX,
                       CAPTION_COLOR, self.caption_alpha)
         if self.black > 0:
@@ -410,8 +447,26 @@ class Film:
     # --- the hand: move to a widget and press it, as a viewer would
     def point_at(self, widget: QWidget, local: QPoint | None = None) -> QPointF:
         local = local or widget.rect().center()
-        point = widget.mapTo(self.page, local)
+        point = widget.mapTo(self.window, local)
         return QPointF(point.x() * PAGE_SCALE, point.y() * PAGE_SCALE)
+
+    def in_picture(self, screen_point: QPointF) -> QPointF:
+        """Where a place on the desktop is in the picture the camera takes."""
+        return (screen_point - self.camera.corner()) * self.camera.zoom
+
+    def stage_point(self, desktop_point: QPoint) -> QPointF:
+        """Where a place on the desktop is on the miniature, in the picture."""
+        return self.in_picture(self.desk.on_screen(self.desk.canvas, self.desk.on_stage(desktop_point)))
+
+    def look(self, zoom: float, x: float, y: float, seconds: float) -> None:
+        """Move the camera; the pointer keeps its place on the desktop."""
+        camera, count = self.camera, max(1, round(seconds * FPS))
+        start, held = (camera.zoom, camera.x, camera.y), self.pointer / camera.zoom + camera.corner()
+        for index in range(1, count + 1):
+            k = ease(index / count)
+            camera.zoom, camera.x, camera.y = (a + (b - a) * k for a, b in zip(start, (zoom, x, y)))
+            self.pointer = self.in_picture(held)
+            self.hold(1 / FPS, self.stage_shot)
 
     def move(self, target: QPointF, seconds: float, render) -> None:
         start = QPointF(self.pointer)
@@ -466,9 +521,13 @@ class Film:
         painter.setRenderHint(QPainter.RenderHint.TextAntialiasing, True)
         painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
         painter.scale(PAGE_SCALE, PAGE_SCALE)
-        self.page.window().render(painter, QPoint(0, 0))
+        self.window.render(painter, QPoint(0, 0))
         painter.end()
         return image
+
+    def stage_shot(self) -> QImage:
+        """The whole desktop, or the part the camera looks at: window, overlays and wallpaper."""
+        return self.desk.image(self.camera)
 
     def pan(self, scale: float, start: float, end: float, seconds: float):
         """A close-up whose camera glides from ``start`` to ``end`` (view pixels) over ``seconds``."""
@@ -533,12 +592,8 @@ def desktop_image(page) -> QImage:
     image = QImage(WIDTH, HEIGHT, QImage.Format.Format_ARGB32)
     painter = QPainter(image)
     painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
-    wall = QLinearGradient(0, 0, WIDTH, HEIGHT)
-    wall.setColorAt(0, QColor("#2b4a6f"))
-    wall.setColorAt(0.6, QColor("#3f6f8f"))
-    wall.setColorAt(1, QColor("#e3a96b"))
-    painter.fillRect(0, 0, WIDTH, HEIGHT, wall)
-    taskbar = 48
+    painter.drawImage(0, 0, scene.wallpaper())
+    taskbar = scene.TASK_BAR
     painter.fillRect(0, HEIGHT - taskbar, WIDTH, taskbar, QColor(24, 26, 30, 235))
     shot = page.window().grab().toImage().scaled(1000, 560, Qt.AspectRatioMode.KeepAspectRatio,
                                                  Qt.TransformationMode.SmoothTransformation)
@@ -557,8 +612,8 @@ def card_image(logo: QImage) -> QImage:
     painter = QPainter(image)
     painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
     gradient = QLinearGradient(0, 0, WIDTH, HEIGHT)
-    gradient.setColorAt(0, QColor("#153846"))
-    gradient.setColorAt(1, QColor("#081820"))
+    gradient.setColorAt(0, QColor("#3a3d40"))
+    gradient.setColorAt(1, QColor("#1c1e20"))
     painter.fillRect(0, 0, WIDTH, HEIGHT, gradient)
     logo = logo.scaledToWidth(int(WIDTH * 0.42), Qt.TransformationMode.SmoothTransformation)
     painter.drawImage(QPointF((WIDTH - logo.width()) / 2, HEIGHT * 0.36 - logo.height() / 2), logo)
@@ -658,6 +713,14 @@ SHOWROOM = ("bed_cozy", "bookshelf", "armchair", "tv_set", "fireplace", "piano",
             "toy_box", "telescope", "wardrobe_closet", "kotatsu", "floor_lamp", "plant_pot")
 
 
+def decorate(page, wall: str, floor: str) -> None:
+    """Pick a wallpaper and a floor in the Furniture tab, as a player does."""
+    for surface, pattern in (("wall", wall), ("floor", floor)):
+        combo = page.layout_panel.patterns[surface]
+        combo.setCurrentIndex(combo.findData(pattern))
+        combo.activated.emit(combo.currentIndex())
+
+
 def furnish_showroom(page) -> None:
     """Set the free-arranging home out like a showroom (setting the scene, as with the saved pets)."""
     world, zone = page.service.world, page.zone
@@ -668,6 +731,7 @@ def furnish_showroom(page) -> None:
             print(f"warning: {name} not placed ({result})")
         cell += world.catalog.furniture[name].width + 1
     page.refresh()
+    decorate(page, "blue_checks", "oak_planks")
 
 
 def furniture_span(page) -> tuple[float, float]:
@@ -686,7 +750,7 @@ def ask_everyone(page, command: str) -> None:
 def furniture_interactions(film: Film, app: QApplication) -> None:
     """Free arranging, then the pets using the pieces made for what they were asked to do."""
     page, shot = film.page, film.page_shot
-    film.say("Free arranging: every piece of furniture, no costs")
+    film.say("Free arranging: every piece, wallpaper and floor, no costs")
     film.top(shot, 0.0)
     film.hold(0.6, shot, fade_in=True)
     film.click(page.sandbox_button, shot)
@@ -724,17 +788,114 @@ def furniture_interactions(film: Film, app: QApplication) -> None:
     film.speed = 3.0
 
 
+# Where the overlays go in the opening: beside the window, so the real one is seen with its miniature.
+WINDOW_PLACE = QRect(660, 170, 1220, 800)
+VIDEO_FIRST, VIDEO_LAST = QPoint(336, 260), QPoint(336, 760)
+POSTER_POINT, CAROUSEL_POINT = QPoint(180, 300), QPoint(500, 200)
+
+
+def drop_file(film: Film, path: Path, place: QPoint, seconds: float) -> None:
+    """Carry a file from the lower left of the desktop to a spot on the miniature and let go."""
+    shot, desk = film.stage_shot, film.desk
+    film.carried = path.name
+    film.move(film.stage_point(place), seconds * 0.85, shot)
+    spot = desk.on_stage(place)
+    desk.drag_file(path, spot, "enter")
+    desk.drag_file(path, spot, "move")
+    film.hold(0.35, shot)
+    desk.drag_file(path, spot, "drop")
+    film.carried = ""
+    film.ring = 0.0
+
+
+def drag_on_stage(film: Film, start: QPoint, end: QPoint, seconds: float) -> None:
+    """Press at ``start`` on the miniature, pull to ``end`` and let go (places on the real screen)."""
+    desk, shot = film.desk, film.stage_shot
+    film.move(film.stage_point(start), 0.6, shot)
+    desk.mouse(QEvent.Type.MouseButtonPress, desk.on_stage(start))
+    film.ring = 0.0
+    count = max(1, round(seconds * FPS))
+    for index in range(1, count + 1):
+        k = ease(index / count)
+        place = QPoint(round(start.x() + (end.x() - start.x()) * k), round(start.y() + (end.y() - start.y()) * k))
+        film.pointer = film.stage_point(place)
+        desk.mouse(QEvent.Type.MouseMove, desk.on_stage(place))
+        film.hold(1 / FPS, shot)
+    desk.mouse(QEvent.Type.MouseButtonRelease, desk.on_stage(end))
+    film.hold(0.3, shot)
+
+
+def slide(film: Film, slider, value: int, seconds: float) -> None:
+    """Pull the handle of a slider in the panel to ``value``."""
+    bar, shot = slider, film.stage_shot
+
+    def handle() -> QPointF:
+        share = (bar.value() - bar.minimum()) / max(1, bar.maximum() - bar.minimum())
+        return film.in_picture(film.desk.on_screen(bar, QPointF(9 + share * (bar.width() - 18), bar.height() / 2)))
+    film.move(handle(), 0.6, shot)
+    film.ring = 0.0
+    start, count = bar.value(), max(1, round(seconds * FPS))
+    for index in range(1, count + 1):
+        bar.setValue(round(start + (value - start) * ease(index / count)))
+        film.pointer = handle()
+        film.hold(1 / FPS, shot)
+
+
+def desktop_stage(film: Film) -> None:
+    """The opening: files dropped on the small screen appear on the real one, and follow the hand there."""
+    desk, shot, media = film.desk, film.stage_shot, film.desk.media
+    film.window.setGeometry(WINDOW_PLACE)
+    film.window.sidebar.select_page_id("tab_start_text")
+    desk.show_solid()
+    film.live_stage = True
+    film.pointer = QPointF(300, 900)
+    film.say("Put anything on top of your screen")
+    film.hold(1.0, shot, fade_in=True)
+    drop_file(film, media.video, VIDEO_FIRST, 1.4)
+    film.hold(1.2, shot)
+    film.say("The small screen is your real one: drag it there, it moves here")
+    video = desk.layer_of(media.video.stem)
+    drag_on_stage(film, video.rect.center(), VIDEO_LAST, 1.8)
+    corner = video.rect.topRight()
+    drag_on_stage(film, corner, corner + QPoint(-90, 51), 1.0)
+    film.pointer = film.in_picture(QPointF(60, 120))
+    drop_file(film, media.poster, POSTER_POINT, 1.0)
+    film.hold(0.4, shot)
+    film.pointer = film.in_picture(QPointF(60, 120))
+    drop_file(film, media.animation, CAROUSEL_POINT, 1.0)
+    film.hold(0.8, shot)
+    film.say("Opacity, volume, speed and place in one spot")
+    film.window.stage.select(desk.layer_of(media.video.stem))
+    film.hold(0.3, shot)
+    film.look(1.5, 1330, 440, 1.0)          # the caption then stands above the window
+    slide(film, film.window.start_page.inspector.opacity, 35, 1.3)
+    film.hold(0.4, shot)
+    slide(film, film.window.start_page.inspector.opacity, 100, 1.0)
+    film.look(1.0, WIDTH / 2, HEIGHT / 2, 0.8)
+    film.say("Videos, pictures, web pages, text, widgets, and pets")
+    film.hold(2.4, shot)
+    film.say("")
+    film.hold(0.5, shot, fade_out=True)
+    film.window.control_center_ui.clear_all()
+    film.live_stage = False
+
+
+def open_pet_home(film: Film) -> None:
+    """The window alone fills the picture for the pet home, at the size its text can be read in."""
+    film.window.setGeometry(0, 0, int(WIDTH / PAGE_SCALE), int(HEIGHT / PAGE_SCALE))
+    film.window.sidebar.select_page_id("tab_pet_home_text")
+    film.pointer = QPointF(WIDTH * 0.62, HEIGHT * 0.7)
+    settle(film.app, 0.3)
+
+
 def shoot(film: Film, app: QApplication) -> None:
     page = film.page
     shot = film.page_shot
 
-    film.say("")
-    film.hold(2.6, film.card, fade_in=True)
-    film.say("Your desktop pets get a home of their own")
-    film.hold(2.4, film.card, fade_out=True)
-
-    film.say("Your saved pets move in as themselves")
-    film.hold(1.2, shot, fade_in=True)
+    desktop_stage(film)
+    open_pet_home(film)
+    film.say("Your desktop pets have a home of their own")
+    film.hold(1.6, shot, fade_in=True)
     film.click(page.create_button, shot)
     settle(app, 1.5)
     wait_for_art(app, page)
@@ -791,7 +952,7 @@ def shoot(film: Film, app: QApplication) -> None:
     film.say("")
     film.hold(0.5, film.desktop, fade_out=True)
 
-    film.say("Pet home. In FrontEngine now.")
+    film.say("Put anything on top of your screen")
     film.hold(3.5, film.card, fade_in=True)
     film.say("")
     film.sink.fade_sound(1.5)       # the sound goes with the picture
@@ -803,7 +964,7 @@ def _tr(key: str, fallback: str) -> str:
     return language_wrapper.language_word_dict.get(key, fallback)
 
 
-PLANNED_SECONDS = 90          # the soundtrack is cut longer than the film and faded with it
+PLANNED_SECONDS = 115         # the soundtrack is cut longer than the film and faded with it
 
 
 def stage_page(app: QApplication, page) -> None:
@@ -831,6 +992,28 @@ def stage_page(app: QApplication, page) -> None:
     settle(app, 1.0)
 
 
+def open_window(app: QApplication):
+    """The main window in the dark theme with the sample files beside it; shared with ``generate.py``."""
+    # Offscreen, Qt would take the first family it finds. The symbols on the pets' name plates are
+    # named too: looking for one, Qt opens every font there is until even Segoe UI cannot be opened.
+    app.setFont(QFont(["Segoe UI", "Segoe UI Emoji", "Segoe UI Symbol"], 9))
+    from frontengine.ui.main_ui import FrontEngineMainUI
+    from frontengine.ui.style.app_style import apply_app_style
+
+    def record(path: Path, picture, seconds: float) -> None:
+        film = Recorder(app, path, size=scene.VIDEO_SIZE)
+        for number in range(round(seconds * FPS)):
+            film.add(picture(number / FPS, scene.VIDEO_SIZE.width(), scene.VIDEO_SIZE.height()))
+        film.close()
+    media = scene.write_media(Path("Videos"), record)
+    window = FrontEngineMainUI(show_system_tray_ray=False, redirect_output=False)
+    apply_app_style(window, "dark", application=True)
+    window.resize(1360, 900)
+    window.show()
+    settle(app, 0.5)
+    return window, media
+
+
 def run_home(app: QApplication, page, home_seconds: float) -> None:
     """Let the home live ``home_seconds`` on the film clock without filming it."""
     for _ in range(int(home_seconds)):
@@ -842,7 +1025,7 @@ def run_home(app: QApplication, page, home_seconds: float) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[1])
-    parser.add_argument("--out", default=str(REPO / "steam_assets" / "trailer_pet_home.mp4"))
+    parser.add_argument("--out", default=str(REPO / "steam_assets" / "trailer.mp4"))
     parser.add_argument("--stills", default=None, help="write JPEG stills to this folder instead of a film")
     parser.add_argument("--sound", default=None,
                         help="a 16-bit PCM WAV to loop under the film; without it the film is silent")
@@ -854,21 +1037,8 @@ def main() -> None:
     app.setApplicationName("FrontEngine")
     _use_film_clock()
 
-    from frontengine.ui.runtime_lifetime import DefaultSettingsLifetime
-    lifetime = DefaultSettingsLifetime.open()
-    from frontengine.user_setting.user_setting_file import read_user_setting
-    read_user_setting()
-    from frontengine.utils.multi_language.language_wrapper import language_wrapper
-    language_wrapper.reset_language("English")
-    from frontengine.ui.style.app_style import apply_app_style
-    from frontengine.ui.page.pet_game.home_page import PetHomePage
-
-    page = PetHomePage(lifetime=lifetime)
-    stage = Stage(page)
-    apply_app_style(stage, "dark", application=True)
-    stage.resize(int(WIDTH / PAGE_SCALE), int(HEIGHT / PAGE_SCALE))
-    stage.show()
-    stage_page(app, page)
+    window, media = open_window(app)
+    stage_page(app, window.pet_home_ui)
 
     logo = QImage(str(REPO / "steam_assets" / "library_logo_1280x720.png"))
     out = LAUNCH_DIR / args.out
@@ -878,12 +1048,12 @@ def main() -> None:
         sink = Recorder(app, out, *soundtrack(LAUNCH_DIR / args.sound, PLANNED_SECONDS + 5))
     else:
         sink = Recorder(app, out)
-    film = Film(app, sink, page, logo)
+    film = Film(app, sink, window, media, logo)
     shoot(film, app)
     sink.close()
     seconds = sink.frames / FPS
     print(f"{sink.frames} frames, {seconds:.1f} s" + ("" if args.stills else f" -> {out}"))
-    os._exit(0)      # the page's lifetime and save thread are not ours to wind down cleanly here
+    os._exit(0)      # the window's lifetime and save thread are not ours to wind down cleanly here
 
 
 if __name__ == "__main__":
