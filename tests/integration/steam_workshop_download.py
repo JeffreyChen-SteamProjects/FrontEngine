@@ -8,12 +8,13 @@ import os
 import tempfile
 from pathlib import Path
 
-from PySide6.QtCore import QEventLoop, QTimer
+from PySide6.QtCore import QEventLoop, QObject, QTimer
 from PySide6.QtWidgets import QApplication
 
 from frontengine.show.scene.scene import SceneManager
 from frontengine.utils.scene_format.scene_package import load_package
 from frontengine.utils.steam.steam_runtime import APP_ID, DetailsResult, PACK, SteamRuntime, I32, U64
+from frontengine.utils.work_lifetime import WorkLifetime
 from frontengine.utils.workshop.workshop_cache import WorkshopCache
 from frontengine.utils.workshop.workshop_publications import item_id
 from frontengine.utils.workshop.workshop_service import WorkshopService
@@ -54,7 +55,9 @@ def download(service, cache, published_id: str) -> dict:
     loop, timeout = QEventLoop(), QTimer()
     timeout.setSingleShot(True)
     timeout.timeout.connect(loop.quit)
-    subscriptions = WorkshopSubscriptions(service, cache)
+    owner = QObject()
+    owner.lifetime = WorkLifetime()                  # the checks in the background belong to somebody
+    subscriptions = WorkshopSubscriptions(service, cache, owner)
     result = []
     def changed(items):
         for item in items:
@@ -73,6 +76,7 @@ def download(service, cache, published_id: str) -> dict:
     finally:
         timeout.stop()
         subscriptions.stop()
+        owner.lifetime.close()
 
 
 def main() -> int:

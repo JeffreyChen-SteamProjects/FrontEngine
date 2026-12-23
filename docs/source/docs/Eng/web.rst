@@ -7,6 +7,7 @@ Keeps a web page over everything else: a chat, a stream, a train board.
 
 1. Type the address and press ``Enter``. ``example.com`` is enough; YouTube links open as a player.
    For a web page on this computer, drop the ``.html`` file on the page or press *Choose a web page file...*.
+   The page can use the files in its own folder and the folders below it, and no other file on your computer.
 2. Set *Opacity*, *Zoom* and *Load it again every*. The page on screen follows.
 3. Press *Close* when you are done.
 

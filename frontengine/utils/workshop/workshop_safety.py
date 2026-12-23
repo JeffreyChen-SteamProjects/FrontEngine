@@ -1,14 +1,16 @@
 """What content shared between users may hold: data files, and no address outside the item.
 
-A web page opened from a file can read the other files on the computer and send them away, so shared
-content never brings one along. A path such as \\\\server\\share makes Windows sign in to that server as
-soon as it is opened, so a shared preset keeps no path that leads out of its own files.
+A web page file is a program somebody else wrote, so shared content never brings one along. A path such as
+\\\\server\\share makes Windows sign in to that server as soon as it is opened, so a shared preset keeps no
+path that leads out of its own files.
 """
 from __future__ import annotations
 
 import re
 from pathlib import Path, PurePosixPath
 from typing import Any, Iterable
+
+from frontengine.utils.web_url import normalize_web_url
 
 DATA_SUFFIXES = frozenset({
     ".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif", ".tga", ".tif", ".tiff",
@@ -74,11 +76,11 @@ def _leads_out(key: object, value: str, own_files: Path | None) -> bool:
 
 
 def _cleaned_web(section: dict) -> dict:
-    """Web addresses only: a shared page file would run with access to the computer's files."""
+    """Web addresses only, also those typed without https; a shared preset opens no page file."""
     web = {**section, "open_file": False}
-    if "url" in web and not is_web_address(web["url"]):
+    if "url" in web and not is_web_address(normalize_web_url(web["url"])):
         web["url"] = ""
     if isinstance(web.get("dashboard"), str):
         web["dashboard"] = "\n".join(line for line in web["dashboard"].splitlines()
-                                     if not line.strip() or line.strip().startswith("#") or is_web_address(line))
+                                     if not line.strip() or line.strip().startswith("#") or is_web_address(normalize_web_url(line)))
     return web

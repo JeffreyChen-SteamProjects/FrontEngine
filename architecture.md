@@ -231,7 +231,7 @@ re-check this file.
 
 ## Workshop publication boundaries
 
-`utils/workshop/workshop_safety.py` holds the rules for content shared between users, applied when an item is published, staged from Steam and imported (the offline import included): files are of the types in `DATA_SUFFIXES` (no page files, no programs), a scene's WEB layers use http or https, and `shareable_preset` blanks every path that leads out of the item's own files. A local page may read any file on the computer, which is why shared content never brings one.
+`utils/workshop/workshop_safety.py` holds the rules for content shared between users, applied when an item is published, staged from Steam and imported (the offline import included): files are of the types in `DATA_SUFFIXES` (no page files, no programs), a scene's WEB layers use http or https, and `shareable_preset` blanks every path that leads out of the item's own files. A page file is a program somebody else wrote, which is why shared content never brings one.
 
 `utils/workshop/workshop_manifest.py` validates versioned scene/preset/pet-pack declarations and confines resources. `workshop_package.py` creates validated publication snapshots with explicit media only. Native publishing is implemented separately. Legacy empty/known presets remain readable; arbitrary metadata JSON cannot become preset settings. Preset ZIP imports validate archive limits and reject flat-name collisions before extraction.
 

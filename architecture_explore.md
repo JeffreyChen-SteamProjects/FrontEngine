@@ -109,6 +109,7 @@ FrontEngine 是一個 PySide6 桌面**覆蓋層（overlay）框架**：把影片
 | `image/paint_image.py` | 57 | `ImageWidget`：靜態圖片。 |
 | `video/video_player.py` | 79 | `VideoWidget(QVideoWidget)`：影片播放（音量、播放速率、循環）。 |
 | `web/webview.py` | 87 | `WebWidget(QWebEngineView)`：網頁或本機 HTML，含縮放與自動重新整理。 |
+| `web/local_page.py` | 117 | 本機網頁檔一律經 `load_page()` 開啟（`WebWidget` 與場景的 WEB 圖層都用它）：改用自訂協定 `frontengine-page://<資料夾代號>/`，只供應網頁所在資料夾的檔案，讀不到其他 `file://`。協定要在行程的第一個網頁元件之前登記，所以在匯入這個模組時就登記；來不及時改為關掉本機檔案存取。 |
 | `text/draw_text.py` | 163 | `TextWidget`：文字覆蓋層。字型、顏色、外框、對齊、跑馬燈，並可接 `utils/text_source` 顯示時鐘／倒數／系統負載／天氣。 |
 | `sound_player/sound_player.py` | 65 | `SoundPlayer`：音樂播放（mp3/wav/mp4）。 |
 | `sound_player/sound_effect.py` | 61 | `SoundEffectWidget`：WAV 音效（低延遲、可重複觸發）。 |
@@ -581,7 +582,7 @@ Windows installs include `winrt-Windows.Media.Control`; Now playing prefers its 
 
 `workshop_publications.py` owns account/App-scoped publication journals, validated snapshots and content fingerprints. `workshop_publisher.py` consumes call-result events, verifies item ownership, configures private-by-default uploads and reports progress/terms/failures. Created IDs are persisted before upload; interrupted creation without an ID cannot be blindly retried. `WorkshopService.stopping` lets publishers persist uncertain outcomes before native shutdown. Snapshot preparation can run outside the GUI thread; native operations and callback handling stay with the Qt service.
 
-`utils/workshop/workshop_safety.py` holds the rules for content shared between users, applied when an item is published, staged from Steam and imported (the offline import included): files are of the types in `DATA_SUFFIXES` (no page files, no programs), a scene's WEB layers use http or https, and `shareable_preset` blanks every path that leads out of the item's own files. A local page may read any file on the computer, which is why shared content never brings one. 
+`utils/workshop/workshop_safety.py` holds the rules for content shared between users, applied when an item is published, staged from Steam and imported (the offline import included): files are of the types in `DATA_SUFFIXES` (no page files, no programs), a scene's WEB layers use http or https, and `shareable_preset` blanks every path that leads out of the item's own files. A page file is a program somebody else wrote, which is why shared content never brings one. 
 
 `utils/workshop/workshop_manifest.py` validates versioned scene/preset and pet home (`home_furniture`, `home_theme` - a content pack folder; `home_blueprint` - a file) declarations, an optional `requires` list of content pack ids, and confines resources. `workshop_package` checks home items with the home's own loaders, copies only `pack.json`, the thumbnail and furniture PNGs into `content/<pack id>`, ships a blueprint as `canonical_blueprint` output and writes its `required_packs` into the manifest; the Workshop dialog shows `needs: …` for items whose packs are missing, opens a subscribed blueprint as a visit and says a pack arrives in the home on the next start. `workshop_package.py` creates validated publication snapshots with explicit media only. Native publishing is implemented separately. Legacy empty/known presets remain readable; arbitrary metadata JSON cannot become preset settings. Preset ZIP imports validate archive limits and reject flat-name collisions before extraction.
 

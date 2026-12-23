@@ -64,7 +64,9 @@ def test_settings_text_and_packed_files_stay(tmp_path) -> None:
 def test_a_shared_web_page_comes_from_the_web(tmp_path) -> None:
     kept = {"web": {"url": "https://example.com/a?b=1", "open_file": False, "dashboard": "# mine\nhttp://a.example\n"}}
     assert shareable_preset(kept)["web"] == {**kept["web"], "dashboard": "# mine\nhttp://a.example"}
-    for url in (*OUTSIDE, str(tmp_path / "page.html"), "media/page.html", "javascript:alert(1)", "data:text/html,x",
+    typed = {"web": {"url": "example.com/a", "open_file": False, "dashboard": "localhost:3000\nyoutu.be/abc"}}
+    assert shareable_preset(typed) == typed
+    for url in (*OUTSIDE, "evil.example\\a", str(tmp_path / "page.html"), "media/page.html", "javascript:alert(1)", "data:text/html,x",
                 "https://a.example\nfile:///C:/a.html", None):
         web = shareable_preset({"web": {"url": url, "open_file": True, "dashboard": f"https://a.example\n{url}"}}, tmp_path)["web"]
         assert web["url"] == "" and web["open_file"] is False
