@@ -17,6 +17,9 @@ If you changed something you downloaded and a new version arrives, FrontEngine a
 To share something of your own, fill in *Publish / update* in the same window: the file, a preview picture under 1 MB, a title.
 It starts out private, so you can look at it on Steam first.
 
+Shared items hold pictures, videos, sounds, models and settings. FrontEngine refuses an item with a program or a web page file in it;
+web addresses are fine. Paths to files on your computer are left out when you publish.
+
 Without Steam, *Import Workshop content* reads a folder you already have.
 
 Furniture packs

@@ -10,7 +10,7 @@ import unicodedata
 import zipfile
 from os import getcwd
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from frontengine.utils.exception.exceptions import FrontEngineJsonFileException
 from frontengine.utils.imervue.puppet_asset import check_archive_budget, checked_members
@@ -148,14 +148,15 @@ class PresetRepository:
             source.read_text(encoding="utf-8"), encoding="utf-8")
         return destination
 
-    def import_preset(self, source: Path) -> str:
+    def import_preset(self, source: Path, prepare: Optional[Callable[[Dict[str, Any]], Dict[str, Any]]] = None) -> str:
         """
         Read a preset document from an arbitrary location, validate it is a
         JSON object, and store it under the presets directory. The preset
         name is taken from the reserved "__preset_name__" key when present,
         otherwise from the file stem. Returns the stored preset name: a
         preset of yours by that name is never replaced, the import gets a
-        number - unless it is the same preset, imported again.
+        number - unless it is the same preset, imported again. ``prepare`` may
+        rewrite the settings first, as is done for a preset somebody shared.
         """
         source = Path(source)
         repo = JsonRepository(source)
@@ -167,6 +168,7 @@ class PresetRepository:
         raw_name = data.get("__preset_name__")
         name = raw_name if isinstance(raw_name, str) and raw_name.strip() else source.stem
         payload = {key: value for key, value in data.items() if key != "__preset_name__"}
+        payload = prepare(payload) if prepare is not None else payload
         if self._holds(name, payload):
             return _sanitize(name)
         name = self._free_name(name)

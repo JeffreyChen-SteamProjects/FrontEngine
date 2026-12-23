@@ -231,6 +231,8 @@ re-check this file.
 
 ## Workshop publication boundaries
 
+`utils/workshop/workshop_safety.py` holds the rules for content shared between users, applied when an item is published, staged from Steam and imported (the offline import included): files are of the types in `DATA_SUFFIXES` (no page files, no programs), a scene's WEB layers use http or https, and `shareable_preset` blanks every path that leads out of the item's own files. A local page may read any file on the computer, which is why shared content never brings one.
+
 `utils/workshop/workshop_manifest.py` validates versioned scene/preset/pet-pack declarations and confines resources. `workshop_package.py` creates validated publication snapshots with explicit media only. Native publishing is implemented separately. Legacy empty/known presets remain readable; arbitrary metadata JSON cannot become preset settings. Preset ZIP imports validate archive limits and reject flat-name collisions before extraction.
 
 `utils/steam/steam_runtime.py` lazily loads the Windows x64 flat API, checks interface 021 and App identity, owns copied manual-dispatch events and shuts down exactly once. `utils/workshop/workshop_service.py` pumps a bounded callback batch through a Qt timer. Native ABI and read-only initialization checks are explicit tools in `tests/integration/steam_workshop_abi.cpp` and `steam_workshop_smoke.py`; native availability is not inferred from fake tests.

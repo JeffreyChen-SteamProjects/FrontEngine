@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261223-03 | 2026-12-23 | 創意工坊的內容只收資料檔，路徑不能指到物品外面 | #done #workshop #security | [2026-12.md](2026-12.md) |
 | U-20261223-02 | 2026-12-23 | Steam 商店說明重寫，並發佈桌面舞台的更新公告 | #done #steam #docs | [2026-12.md](2026-12.md) |
 | U-20261223-01 | 2026-12-23 | Steam 商店截圖、宣傳片與膠囊圖換成桌面舞台介面 | #done #steam #docs | [2026-12.md](2026-12.md) |
 | U-20261222-15 | 2026-12-22 | 整個介面重新設計為「桌面舞台」 | #decision #done #ui #ux | [2026-12.md](2026-12.md) |

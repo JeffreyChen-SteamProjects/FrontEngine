@@ -14,6 +14,7 @@ from frontengine.utils.imervue.puppet_asset import MAX_ARCHIVE_BYTES, MAX_ARCHIV
 from frontengine.utils.workshop.workshop_content import (
     KIND_PRESET, find_workshop_dir, preset_files, scan_workshop_items,
 )
+from frontengine.utils.workshop.workshop_safety import shareable_preset
 from frontengine.user_setting.user_setting_file import user_setting_dict, write_user_setting
 from frontengine.utils.logging.loggin_instance import front_engine_logger
 from frontengine.utils.multi_language.language_wrapper import language_wrapper
@@ -439,7 +440,7 @@ def _install_workshop_items(items) -> int:
             continue
         for preset_path in preset_files(item["path"]):
             try:
-                repository.import_preset(Path(preset_path))
+                repository.import_preset(Path(preset_path), prepare=shareable_preset)
                 imported += 1
             except Exception as error:  # pragma: no cover - third-party content
                 front_engine_logger.warning(
