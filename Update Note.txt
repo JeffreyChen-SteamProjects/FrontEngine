@@ -1,42 +1,28 @@
-[i]Everything new since 6 December 2026.[/i]
+[i]A follow-up to the interface update of 23 December 2026.[/i]
 
-FrontEngine has a new interface. The middle of the window is now a small copy of your screen, and you arrange things right on it. In the pet home, pets have learned to cook, travel and receive visitors. Your settings, presets and pets carry over.
+The Steam Workshop for FrontEngine is now open to everyone. This update also limits what files from other people can do on your computer, so please install it before you subscribe to anything.
 
-[h2]Arrange your screen on a small copy of it[/h2]
+[h2]The Workshop is open[/h2]
 [list]
-[*][b]Drop a file on the small screen[/b] and it appears on the real one, where you let go.
-[*][b]Move and resize with the mouse.[/b] Drag something to move it, pull a corner to resize it, or nudge it with the arrow keys. The real screen follows while you do it.
-[*][b]Everything about it in one place.[/b] Select something to change its opacity, volume and speed, put it in one of nine positions, fill the screen with it, or send it behind your other windows.
-[*][b]A tab for each monitor[/b], with a list below it that shows what covers what.
+[*][b]Share and subscribe[/b] to scenes, preset packages, and furniture packs, themes and blueprints for the pet home. In FrontEngine, open Presets, then Manage Workshop. It was announced on 6 December, but its page was still closed to players until now.
+[*][b]The first item is there:[/b] Starlit reading room, a pet home blueprint with two rooms to look around in.
+[*][b]Your uploads start as private[/b], so you can check them before anyone else sees them.
 [/list]
 
-[h2]A new look, and less to click through[/h2]
+[h2]Safer files from other people[/h2]
 [list]
-[*][b]Settings beside the picture.[/b] Most pages now sit next to the small screen, so you see each change as you make it.
-[*][b]A colour for each kind of overlay.[/b] Videos, pictures, text and the rest keep the same colour in the sidebar, in lists and on buttons. Plain light and dark surfaces replace the glass panels.
-[*][b]The Control Center lists everything on the screen.[/b] Make one thing fainter, mute, hide or close it without touching the rest.
-[*][b]One Settings page[/b] for what used to be spread over menus and windows, with a line that explains each setting.
-[*][b]Presets bring back what was on the screen[/b], and they now cover every page. Presets you saved earlier still restore their settings; save them again to include the screen.
-[/list]
-
-[h2]New in the pet home[/h2]
-[list]
-[*][b]Cooking.[/b] Pets grow vegetables, cook seven dishes from a cookbook and eat them at the table. Each pet has a favourite.
-[*][b]Trips.[/b] Pack a dish and send a pet to one of five places for 15 minutes to an hour. It brings back a souvenir and a postcard, and the trip goes on while FrontEngine is closed.
-[*][b]Visitors and a merchant.[/b] A neighbour drops by about every two home days and leaves a small gift. Every four home days, a travelling merchant brings furniture that the shop does not sell, such as a gramophone, a bonsai and a koi pond.
-[*][b]Wallpaper and floors.[/b] Choose from six of each, separately for every area of the home.
-[*][b]The home stays in view[/b] while you use the tabs below it, and your pets' needs are shown as bars.
+[*][b]Workshop items hold data only.[/b] An item with a web page file or a program in it is refused, and a shared preset cannot point to files outside the item.
+[*][b]A web page file only sees its own folder.[/b] Until now, a page opened from your computer could read your other files as well.
+[*][b]FrontEngine asks before it uses another computer.[/b] If a preset or scene file needs files from another computer, you see its name and decide, because Windows signs in there with your account.
 [/list]
 
 [h2]Fixed[/h2]
 [list]
-[*]Mute all now also silences videos and web pages.
-[*]The OK, Cancel and Close buttons now follow the language you chose.
-[*]Letters such as g, y and p are no longer cut off on the pet pages.
-[*]The sidebar no longer stays folded when the window starts maximised.
+[*]Yes and No in questions, and the right-click menu of text fields, now follow the language you chose.
+[*]The online guide is complete again. Several of its pages, such as the one about the pet home, could not be opened.
 [/list]
 
 [h2]Good to know[/h2]
-Once this version has saved your pet home, an older version of FrontEngine cannot open it.
+If you show a web page file that uses pictures or scripts from outside its folder, move them into that folder. Otherwise they no longer load.
 
 If something looks wrong or breaks, tell me in the discussions. Thanks for using FrontEngine!
