@@ -58,7 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
-| U-20261223-01 | 2026-12-23 | Steam 商店截圖與宣傳片換成桌面舞台介面 | #done #steam #docs | [2026-12.md](2026-12.md) |
+| U-20261223-01 | 2026-12-23 | Steam 商店截圖、宣傳片與膠囊圖換成桌面舞台介面 | #done #steam #docs | [2026-12.md](2026-12.md) |
 | U-20261222-15 | 2026-12-22 | 整個介面重新設計為「桌面舞台」 | #decision #done #ui #ux | [2026-12.md](2026-12.md) |
 | U-20261222-14 | 2026-12-22 | 拆開過於複雜的函式；桌面驗收改在受支援的 Python 上確認 | #cleanup #test | [2026-12.md](2026-12.md) |
 | U-20261222-13 | 2026-12-22 | 最大化啟動時側欄不再一直收合 | #fix #ui | [2026-12.md](2026-12.md) |

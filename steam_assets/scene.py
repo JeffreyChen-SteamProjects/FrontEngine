@@ -49,9 +49,11 @@ def _canvas(width: int, height: int, top: str, bottom: str) -> tuple[QImage, QPa
     return image, painter
 
 
-def wallpaper() -> QImage:
+def wallpaper(scale: float = 1.0) -> QImage:
+    """The desktop picture, painted at ``scale`` times the size of the screen."""
     width, height = SCREEN.width(), SCREEN.height()
-    image, painter = _canvas(width, height, "#263E54", "#C4B09E")
+    image, painter = _canvas(math.ceil(width * scale), math.ceil(height * scale), "#263E54", "#C4B09E")
+    painter.scale(scale, scale)
     for base, swing, phase, color in ((700, 60, .4, "#70828E"), (800, 70, 1.9, "#4A6270"),
                                       (920, 60, 3.1, "#2C424E"), (1010, 40, 4.4, "#1A2A34")):
         _ridge(painter, width, base, swing, phase, color, height)

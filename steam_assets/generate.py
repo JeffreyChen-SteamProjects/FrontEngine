@@ -30,12 +30,13 @@ import sys
 # trailer.py sets up the 1920x1080 offscreen screen and the temporary settings folder on import,
 # so it has to come before anything that touches Qt.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import capsules  # noqa: E402
 import scene  # noqa: E402
 import trailer  # noqa: E402
 
 from PySide6.QtCore import QRect, QSize, Qt  # noqa: E402
 from PySide6.QtGui import (  # noqa: E402
-    QColor, QFont, QIcon, QImage, QLinearGradient, QPainter, QRadialGradient,
+    QColor, QFont, QIcon, QImage, QLinearGradient, QPainter,
 )
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
@@ -64,8 +65,6 @@ if SCREENSHOTS_ONLY:
 OUT = output_folder(sys.argv[1:], trailer.LAUNCH_DIR, os.path.join(REPO, "steam_assets"))
 
 NAME = "FrontEngine"
-TAGLINE = "Put anything on top of your screen"
-TAGLINE_LONG = "Overlays, a desktop pet with a home of its own, focus tools and presenting aids"
 
 # 取自程式自己的暗色主題（ui/style/tokens.py），商店頁和實際程式看起來才是同一個東西
 # The application's own dark theme, so the store page and the program look like one thing.
@@ -119,28 +118,6 @@ def fit_font(text, max_width, start_size, bold=True):
     return font(8, bold)
 
 
-def home_backdrop(painter, width, height, home, text_top=True):
-    """
-    家園近景墊底，文字那一側壓深色漸層。家園是角色和家具，清楚的比模糊的好看；
-    模糊的設定頁截圖讀起來像破圖。
-    The pet home close-up as the backdrop, darkened on the side the text sits. The home is
-    characters and furniture, which read sharply; a blurred settings page reads as a fault.
-    """
-    scaled = home.scaled(QSize(width, height), Qt.AspectRatioMode.KeepAspectRatioByExpanding,
-                         Qt.TransformationMode.SmoothTransformation)
-    painter.drawImage((width - scaled.width()) // 2, height - scaled.height(), scaled)
-    shade = QLinearGradient(0, 0, 0, height)
-    if text_top:
-        shade.setColorAt(0.0, QColor(*SCRIM, 245))
-        # Dark to below the tagline, which sits lower on a portrait capsule.
-        shade.setColorAt(0.56 if height > width else 0.52, QColor(*SCRIM, 215))
-        shade.setColorAt(0.66, QColor(*SCRIM, 0))
-    else:
-        shade.setColorAt(0.0, QColor(*SCRIM, 0))
-        shade.setColorAt(1.0, QColor(*SCRIM, 120))
-    painter.fillRect(0, 0, width, height, shade)
-
-
 def backdrop(painter, width, height, shot=None, scrim=0.82):
     """底：深色漸層，有截圖的話墊在後面再壓一層暗罩讓文字讀得出來。"""
     gradient = QLinearGradient(0, 0, width, height)
@@ -171,59 +148,6 @@ def backdrop(painter, width, height, shot=None, scrim=0.82):
     painter.fillRect(0, int(height * 0.45), width, int(height * 0.55) + 1, fade)
 
 
-def atmosphere(painter, width, height, icon, logo_safe=True):
-    """
-    寬幅背景：深色漸層 + 柔光 + 低透明度的巨大圖示。
-
-    這兩張不能鋪截圖。收藏庫主調圖是 3.1:1，把 16:9 的截圖塞進去只會得到一塊糊
-    掉的色斑，兩側大片空白——看起來像沒做完，而不像背景。頁面底圖同理。
-
-    `logo_safe` 會把重點推到右側：收藏庫主調圖上面會疊 logo，中左區必須留空，
-    否則 logo 會壓在圖示上，兩個都看不清楚。
-    A wide backdrop: dark gradient, a soft glow, and the icon very large and very
-    faint.
-
-    Neither of these can take a screenshot. The library hero is 3.1:1, and a 16:9
-    screenshot dropped into it is a blurred smear with empty space either side -
-    it reads as unfinished rather than as a background. The page background has
-    the same problem.
-
-    `logo_safe` pushes the interest to the right: Steam lays the logo over the
-    hero, so the centre-left has to stay clear or the two sit on top of each other
-    and neither can be read.
-    """
-    gradient = QLinearGradient(0, 0, width, height)
-    gradient.setColorAt(0.0, QColor("#0f2833"))
-    gradient.setColorAt(0.55, QColor("#153846"))
-    gradient.setColorAt(1.0, QColor("#081820"))
-    painter.fillRect(0, 0, width, height, gradient)
-
-    # 柔光：放在右側三分之一，和 logo 的位置錯開
-    glow_x = width * (0.74 if logo_safe else 0.5)
-    glow = QRadialGradient(glow_x, height * 0.45, max(width, height) * 0.55)
-    glow.setColorAt(0.0, QColor(255, 198, 145, 46))
-    glow.setColorAt(0.45, QColor(255, 198, 145, 16))
-    glow.setColorAt(1.0, QColor(255, 198, 145, 0))
-    painter.fillRect(0, 0, width, height, glow)
-
-    # 巨大但很淡的圖示當浮水印
-    if icon is not None:
-        mark = int(height * 0.92)
-        pixmap = icon.pixmap(QSize(mark, mark))
-        if not pixmap.isNull():
-            painter.save()
-            painter.setOpacity(0.13)
-            painter.drawPixmap(int(glow_x - mark * 0.5), int((height - mark) / 2),
-                               mark, mark, pixmap)
-            painter.restore()
-
-    # 底部壓一道，Steam 疊上去的文字才讀得出來
-    fade = QLinearGradient(0, height * 0.55, 0, height)
-    fade.setColorAt(0.0, QColor(*SCRIM, 0))
-    fade.setColorAt(1.0, QColor(*SCRIM, 200))
-    painter.fillRect(0, int(height * 0.55), width, int(height * 0.45) + 1, fade)
-
-
 def draw_icon(painter, icon, x, y, size):
     if icon is None:
         return
@@ -234,92 +158,6 @@ def draw_icon(painter, icon, x, y, size):
 
 def accent_rule(painter, x, y, width, height=4):
     painter.fillRect(QRect(x, y, width, height), ACCENT)
-
-
-def compose(kind, width, height, icon, shot):
-    image = QImage(width, height, QImage.Format.Format_ARGB32)
-    image.fill(Qt.GlobalColor.transparent)
-    painter = QPainter(image)
-    painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
-    painter.setRenderHint(QPainter.RenderHint.TextAntialiasing, True)
-    painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
-
-    if kind == "small":
-        # 會被縮到 120×45，所以只有名字，而且要大。副標在那個尺寸是雜訊。
-        backdrop(painter, width, height, None)
-        icon_size = int(height * 0.62)
-        margin = int(height * 0.19)
-        draw_icon(painter, icon, margin, margin, icon_size)
-        text_left = margin * 2 + icon_size
-        available = width - text_left - margin
-        painter.setFont(fit_font(NAME, available, height * 0.40))
-        painter.setPen(TEXT)
-        painter.drawText(QRect(text_left, 0, available, height),
-                         Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, NAME)
-
-    elif kind in ("header", "main"):
-        home_backdrop(painter, width, height, shot(width, height, 0.98))
-        # 名字和圖示同一列放在上方，下面留給家園。
-        # Icon and name share a row at the top; the lower part belongs to the home.
-        margin = int(width * 0.055)
-        icon_size = int(height * 0.20)
-        top = int(height * 0.08)
-        draw_icon(painter, icon, margin, top, icon_size)
-        text_left = margin + icon_size + int(height * 0.05)
-        painter.setFont(fit_font(NAME, width - text_left - margin, height * 0.17))
-        painter.setPen(TEXT)
-        painter.drawText(QRect(text_left, top, width - text_left - margin, icon_size),
-                         Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, NAME)
-        name_y = top + icon_size
-
-        accent_rule(painter, margin, name_y + int(height * 0.04), int(width * 0.13),
-                    max(3, int(height * 0.012)))
-
-        painter.setFont(font(height * 0.062, bold=False))
-        painter.setPen(MUTED)
-        painter.drawText(QRect(margin, name_y + int(height * 0.08),
-                               width - margin * 2, int(height * 0.2)),
-                         Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft
-                         | Qt.TextFlag.TextWordWrap,
-                         TAGLINE if kind == "header" else TAGLINE_LONG)
-
-    elif kind in ("vertical", "library"):
-        # 文字在上半，家園在下半：直式膠囊的下方剛好放得下一整排寵物和家具。
-        # Text in the upper half, the home in the lower: a tall capsule has just the room
-        # below for a row of pets and furniture.
-        home_backdrop(painter, width, height, shot(width, height, 0.97))
-        margin = int(width * 0.10)
-        icon_size = int(width * 0.26)
-        draw_icon(painter, icon, (width - icon_size) // 2, int(height * 0.08), icon_size)
-
-        painter.setFont(fit_font(NAME, width - margin * 2, width * 0.145))
-        painter.setPen(TEXT)
-        painter.drawText(QRect(0, int(height * 0.32), width, int(height * 0.14)),
-                         Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop, NAME)
-
-        # 底線要在文字下伸部之下，不然會切過「g」的尾巴。
-        # Below the descenders, or the rule cuts through the tail of the "g".
-        accent_rule(painter, (width - int(width * 0.22)) // 2, int(height * 0.475),
-                    int(width * 0.22), max(3, int(height * 0.007)))
-
-        painter.setFont(font(width * 0.052, bold=False))
-        painter.setPen(MUTED)
-        painter.drawText(QRect(margin, int(height * 0.51), width - margin * 2, int(height * 0.16)),
-                         Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop
-                         | Qt.TextFlag.TextWordWrap, TAGLINE)
-
-    elif kind == "hero":
-        # Hero 上面會疊 logo，所以不放任何文字；家園的重點偏右，讓出中左給 logo。
-        # Steam lays the logo over the hero, so no text here, and the home leans right of the logo: it
-        # is furnished from its left end, so it is shown mirrored.
-        home_backdrop(painter, width, height,
-                      shot(width, height, 0.94, 0.32).flipped(Qt.Orientation.Horizontal), text_top=False)
-
-    elif kind == "background":
-        atmosphere(painter, width, height, icon, logo_safe=False)
-
-    painter.end()
-    return image
 
 
 def frame_shot(shot, ground, width=1920, height=1080):
@@ -342,26 +180,6 @@ def frame_shot(shot, ground, width=1920, height=1080):
     painter.drawImage(x, y, scaled)
     painter.end()
     return canvas
-
-
-def library_logo(icon):
-    """透明背景的識別標誌，Steam 會把它疊在 hero 上。"""
-    width, height = 1280, 720
-    image = QImage(width, height, QImage.Format.Format_ARGB32)
-    image.fill(Qt.GlobalColor.transparent)
-    painter = QPainter(image)
-    painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
-    painter.setRenderHint(QPainter.RenderHint.TextAntialiasing, True)
-
-    icon_size = 260
-    draw_icon(painter, icon, (width - icon_size) // 2, 150, icon_size)
-    painter.setFont(fit_font(NAME, width - 160, 150))
-    painter.setPen(TEXT)
-    painter.drawText(QRect(0, 440, width, 180),
-                     Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop, NAME)
-    accent_rule(painter, (width - 220) // 2, 620, 220, 8)
-    painter.end()
-    return image
 
 
 PAGES = (
@@ -414,6 +232,8 @@ def screenshots():
     window.sidebar.select_page(window.page_stack.indexOf(home))
     home.create_home()
     trailer.wait_for_art(application, home)
+    trailer.run_home(application, home, 6)              # on their feet, before any of them takes a seat
+    pets = capsules.pet_portraits(home.view)
     presets = home.layout_panel.presets
     presets.setCurrentIndex(presets.findData("cozy"))
     home.layout_panel.apply_layout()
@@ -443,29 +263,13 @@ def screenshots():
     save("01_desktop", desk.image())
     window.resize(1360, 900)
 
-    def home_shot(width, height, floor_at, center_at=0.5):
-        """The home redrawn for one capsule size: the floor near the bottom, the pets in view."""
-        view = home.view
-        # Big enough that the pets read even on a 920x430 header, small enough that their ears stay
-        # below the words, and never narrower than the picture. The sky may be cropped.
-        scale = max(height * (1.0 if width > height else 0.85) / view.height(), width / view.width())
-        # A tall picture has room for only a few pieces: it shows the pets, a wide one the whole home.
-        middle = trailer.pets_center(home) if width < height else trailer.home_center(home)
-        center = middle + (0.5 - center_at) * width / scale
-        # No names on a capsule: they land among its own words.
-        view._paint_resident = view._paint_body
-        try:
-            return trailer.close_up_image(view, scale, center, width, height, floor_at)
-        finally:
-            del view._paint_resident
-
     for name, page_id in PAGES:
         window.sidebar.select_page_id(page_id)
         trailer.settle(application, 0.3)
         desk.refresh()
         application.processEvents()
         save(name, frame_shot(window.grab().toImage(), desk.wallpaper))
-    return home_shot
+    return pets
 
 
 def main():
@@ -487,7 +291,7 @@ def main():
     icon = QIcon(icon_path) if os.path.exists(icon_path) else None
 
     print("=== screenshots (rendered from the real application) ===")
-    hero_shot = screenshots()
+    pets = screenshots()
     if SCREENSHOTS_ONLY:
         print(f"\nscreenshots written to: {OUT}")
         return
@@ -503,12 +307,12 @@ def main():
         "page_background_1438x810": "background",
     }
     for name, width, height in CAPSULES:
-        image = compose(kinds[name], width, height, icon, hero_shot)
+        image = capsules.compose(kinds[name], width, height, icon, pets)
         path = os.path.join(OUT, f"{name}.png")
         image.save(path)
         print(f"  {name}.png  {image.width()}x{image.height()}")
 
-    logo = library_logo(icon)
+    logo = capsules.library_logo(icon)
     logo.save(os.path.join(OUT, "library_logo_1280x720.png"))
     print(f"  library_logo_1280x720.png  {logo.width()}x{logo.height()}  (transparent)")
 
