@@ -69,17 +69,21 @@ def test_a_shared_web_page_comes_from_the_web(tmp_path) -> None:
     for url in (*OUTSIDE, "evil.example\\a", str(tmp_path / "page.html"), "media/page.html", "javascript:alert(1)", "data:text/html,x",
                 "https://a.example\nfile:///C:/a.html", None):
         web = shareable_preset({"web": {"url": url, "open_file": True, "dashboard": f"https://a.example\n{url}"}}, tmp_path)["web"]
-        assert web["url"] == "" and web["open_file"] is False
-        assert web["dashboard"].splitlines()[0] == "https://a.example" and "file:" not in web["dashboard"]
-    assert not is_web_address("https:\\\\server\\a") and not is_web_address("https://")
+        assert web["url"] == ""
+        assert web["open_file"] is False
+        assert web["dashboard"].splitlines()[0] == "https://a.example"
+        assert "file:" not in web["dashboard"]
+    assert not is_web_address("https:\\\\server\\a")
+    assert not is_web_address("https://")
 
 
 @pytest.mark.parametrize("name", ["media/page.html", "media/PAGE.HTM", "media/run.exe", "media/icon.svg", "media/no_suffix",
                                   "media/a.png.lnk"])
 def test_an_item_with_another_kind_of_file_is_refused(tmp_path, name) -> None:
     item = _item(tmp_path / "steam" / "456", "preset", "preset.zip", {"preset.json": {"image": {}}, name: "x"})
+    cache = WorkshopCache(123, tmp_path / "cache")
     with pytest.raises(ValueError, match="cannot contain"):
-        WorkshopCache(123, tmp_path / "cache").stage(item)
+        cache.stage(item)
 
 
 def test_a_page_file_beside_the_package_is_refused(tmp_path) -> None:
@@ -115,7 +119,8 @@ def test_importing_keeps_the_packed_picture_only(tmp_path, preview) -> None:
     cache, repository = WorkshopCache(123, tmp_path / "cache"), PresetRepository(tmp_path / "presets")
     cache.import_preset(cache.stage(item), "Mine", repository)
     saved = repository.load("Mine")
-    assert saved["video"]["video_path"] == "" and saved["web"] == {"url": "", "open_file": False}
+    assert saved["video"]["video_path"] == ""
+    assert saved["web"] == {"url": "", "open_file": False}
     with open(saved["image"]["image_path"], "rb") as picture:
         assert picture.read() == preview.read_bytes()
 
@@ -129,8 +134,10 @@ def test_publishing_leaves_the_authors_folders_out(tmp_path, preview) -> None:
     with zipfile.ZipFile(tmp_path / "snapshot" / "content" / "preset.zip") as archive:
         document = json.loads(archive.read("preset.json"))
         assert archive.read("media/preview.png") == preview.read_bytes()
-    assert document["image"]["image_path"] == "media/preview.png" and document["__preset_name__"] == "Test"
-    assert document["text"]["text_file"] == "" and document["wallpaper"]["folders"] == {"0": ""}
+    assert document["image"]["image_path"] == "media/preview.png"
+    assert document["__preset_name__"] == "Test"
+    assert document["text"]["text_file"] == ""
+    assert document["wallpaper"]["folders"] == {"0": ""}
 
 
 def test_publishing_a_preset_with_a_page_file_says_why(tmp_path, preview) -> None:
@@ -152,4 +159,5 @@ def test_the_offline_import_follows_the_same_rules(tmp_path, monkeypatch) -> Non
                                                   "web": {"url": "file:///C:/a.html", "open_file": True}}), encoding="utf-8")
     assert _install_workshop_items([{"id": "456", "kind": "preset", "title": "Look", "path": str(folder)}]) == 1
     saved = PresetRepository().load("Look")
-    assert saved["image"]["image_path"] == "" and saved["web"] == {"url": "", "open_file": False}
+    assert saved["image"]["image_path"] == ""
+    assert saved["web"] == {"url": "", "open_file": False}

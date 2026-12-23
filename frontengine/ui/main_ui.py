@@ -80,6 +80,7 @@ from frontengine.utils.keep_awake.keep_awake import KeepAwake
 from frontengine.utils.media_keys.media_keys import send_media_key
 from frontengine.utils.logging.loggin_instance import front_engine_logger
 from frontengine.utils.multi_language.language_wrapper import language_wrapper
+from frontengine.utils.multi_language.qt_texts import qt_texts
 from frontengine.utils.multi_language.retranslate import retranslator, translate
 from frontengine.utils.plugins.plugin_loader import load_plugins
 from frontengine.utils.preset_schedule.preset_schedule_service import PresetScheduleService
@@ -188,6 +189,8 @@ class FrontEngineMainUI(QMainWindow):
         # Language support
         self.language_wrapper = language_wrapper
         self.language_wrapper.reset_language(self._startup_language())
+        if main_app is not None:                 # embedded in another program, the buttons there are its own
+            qt_texts.start()
 
         # 初始化 UI
         # Initialize UI
