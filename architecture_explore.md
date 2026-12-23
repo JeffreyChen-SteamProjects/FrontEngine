@@ -333,7 +333,7 @@ HomeService owns its successfully attached store through shutdown. Mode preparat
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `multi_language/language_wrapper.py` | 70 | 語言註冊表與 `reset_language()`。 |
-| `multi_language/qt_texts.py` | 54 | Qt 自己的文字（是／否、確定、檔案視窗、輸入框右鍵選單）跟著介面語言：載入 PySide6 附的 `qtbase_*.qm`。主視窗以獨立程式啟動時才 `start()`，嵌入其他程式時不動對方的按鈕。 |
+| `multi_language/qt_texts.py` | 49 | Qt 自己的文字（是／否、確定、檔案視窗、輸入框右鍵選單）跟著介面語言：載入 PySide6 附的 `qtbase_*.qm`。主視窗以獨立程式啟動時才 `start()`，嵌入其他程式時不動對方的按鈕。 |
 | `multi_language/retranslate.py` | 171 | **即時換語言的核心**：`Retranslator` 記住「哪個控制項的文字來自哪個鍵」，換語言時原地重寫。`tr(widget, key, fallback)` 回傳 widget 本身，可直接寫在指派右邊。<br>⚠ 執行期會換字的按鈕要用 `retranslator.set_text`，用 `setText` 會讓換語言時狀態文字跳回初始值。<br>⚠ 下拉選單項目不要在建構時用 `language_word_dict.get` 填一次：那只會是建構當下的語言，換語言後留著舊字。固定清單用 `page/utils.add_translated_item`。 |
 | `multi_language/{english,traditional_chinese,simplified_chinese,germany,russian,france,italy}.py` | 676–686 | 七份語言字典。**鍵集合必須完全一致**，由 `test_translations.py` 守著。 |
 | `steam/steam_language.py` | 118 | 第一次啟動時讀 Steam 客戶端語言（Windows 讀登錄檔、其他平台從 `registry.vdf` 撈字串）。 |
