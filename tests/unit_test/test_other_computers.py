@@ -31,12 +31,13 @@ def test_names_are_listed_once_and_shown_text_is_not_a_path() -> None:
 @pytest.fixture
 def answers(monkeypatch, tmp_path):
     """The dialogs without windows: what was asked, and the answer to give."""
-    said = {"asked": [], "answer": QMessageBox.StandardButton.No, "told": [], "source": ""}
+    said = {"asked": [], "answer": False, "told": [], "source": ""}
 
-    def question(_parent, _title, text, *_buttons):
-        said["asked"].append(text)
-        return said["answer"]
-    monkeypatch.setattr(QMessageBox, "question", question)
+    def answer(box) -> None:
+        assert box.defaultButton() == box.escapeButton() != box.buttons()[0]
+        said["asked"].append(box.text())
+        box.buttons()[0 if said["answer"] else 1].click()
+    monkeypatch.setattr(QMessageBox, "exec", answer)
     monkeypatch.setattr(QMessageBox, "information", lambda _parent, _title, text: said["told"].append(text))
     monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *_args, **_kwargs: (said["source"], ""))
     monkeypatch.setattr(preset_menu, "PresetRepository", lambda: PresetRepository(tmp_path / "presets"))
@@ -62,7 +63,7 @@ def test_an_import_waits_for_a_yes(kind, action, answers, tmp_path) -> None:
     action(None)()
     assert "nas" in answers["asked"][0] and repository.list_presets() == [] and answers["told"] == []
     assert not (tmp_path / "presets" / "media").exists()
-    answers["answer"] = QMessageBox.StandardButton.Yes
+    answers["answer"] = True
     action(None)()
     assert repository.load("Given")["video"]["video_path"] == r"\\nas\film\a.mp4" and len(answers["told"]) == 1
 
@@ -88,7 +89,7 @@ class _Actions:
 
 
 @pytest.mark.parametrize("path, answer, opened", [
-    (r"\\nas\a.png", QMessageBox.StandardButton.No, False), (r"\\nas\a.png", QMessageBox.StandardButton.Yes, True),
+    (r"\\nas\a.png", False, False), (r"\\nas\a.png", True, True),
     ("a.png", None, True)])
 def test_a_scene_file_is_read_after_the_answer(path, answer, opened, answers, tmp_path, monkeypatch) -> None:
     source = tmp_path / "scene.json"

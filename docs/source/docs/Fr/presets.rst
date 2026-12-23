@@ -19,7 +19,7 @@ Tout est dans le menu *Préréglages*. Vos préréglages sont aussi sur la page 
   avant de la rétablir.
 
 Si un préréglage ou un fichier de scène utilise des fichiers d’un autre ordinateur, FrontEngine nomme cet ordinateur et demande avant de
-les ouvrir, car Windows s’y connecte avec votre compte. Ne répondez *Oui* que pour un ordinateur que vous connaissez.
+les ouvrir, car Windows s’y connecte avec votre compte. Ne choisissez *Ouvrir quand même* que pour un ordinateur que vous connaissez.
 
 Le laisser agir seul
 ====================

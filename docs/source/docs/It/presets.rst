@@ -19,7 +19,7 @@ Tutto è nel menu *Preimpostazioni*. Le vostre preimpostazioni sono anche nella 
   ripristinarla.
 
 Se una preimpostazione o un file di scena usa file di un altro computer, FrontEngine indica quel computer e chiede prima di aprirli,
-perché Windows vi accede con il vostro account. Rispondete *Sì* solo per un computer che conoscete.
+perché Windows vi accede con il vostro account. Scegliete *Apri comunque* solo per un computer che conoscete.
 
 Lasciarlo agire da solo
 =======================
