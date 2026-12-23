@@ -18,6 +18,9 @@ Everything is in the *Presets* menu. Your presets are also on the :doc:`start` p
 * *Preset versions* goes back to an earlier version. FrontEngine keeps the last 50, and you can look at one before you
   restore it.
 
+If a preset or scene file uses files on another computer, FrontEngine names that computer and asks before it opens them,
+because Windows signs in there with your account. Choose *Open anyway* only for a computer you know.
+
 Let it act by itself
 ====================
 

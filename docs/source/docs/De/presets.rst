@@ -18,6 +18,9 @@ Alles steht im Menü *Voreinstellungen*. Ihre Voreinstellungen finden Sie auch a
 * *Vorlagenversionen* führt zu einem früheren Stand zurück. FrontEngine behält die letzten 50, und Sie können einen
   ansehen, bevor Sie ihn wiederherstellen.
 
+Verwendet eine Voreinstellung oder Szenendatei Dateien auf einem anderen Computer, nennt FrontEngine diesen Computer und fragt vor dem
+Öffnen nach, denn Windows meldet sich dort mit Ihrem Konto an. Wählen Sie *Trotzdem öffnen* nur bei einem bekannten Computer.
+
 Von selbst handeln lassen
 =========================
 

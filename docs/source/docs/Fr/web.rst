@@ -7,6 +7,7 @@ Garde une page web par-dessus tout le reste : une discussion, un direct, un tabl
 
 1. Saisissez l'adresse et appuyez sur ``Enter``. ``example.com`` suffit ; les liens YouTube s'ouvrent comme un lecteur.
    Pour une page web de cet ordinateur, déposez le fichier ``.html`` sur la page ou cliquez sur *Choisir un fichier de page web…*.
+   La page peut utiliser les fichiers de son dossier et de ses sous-dossiers, mais aucun autre fichier de votre ordinateur.
 2. Réglez *Opacité*, *Zoom* et *Recharger toutes les*. La page à l'écran suit.
 3. Cliquez sur *Fermer* quand vous avez fini.
 

@@ -11,6 +11,7 @@ from PySide6.QtWebEngineCore import QWebEnginePage
 from shiboken6 import isValid
 
 from frontengine.show.base_widget import BaseWidget
+from frontengine.show.web.local_page import load_page
 from frontengine.utils.logging.loggin_instance import front_engine_logger
 from frontengine.utils.power_mode.power_mode import tier_interval, scaled_interval, tier_render_scale
 from frontengine.utils.multi_language.retranslate import translate
@@ -110,7 +111,7 @@ class SceneMediaFrame(BaseWidget):
         self.host.page().setBackgroundColor(QColor(Qt.GlobalColor.transparent))
         self.host.loadFinished.connect(lambda success: None if success else self._fail('Web preview failed to load'))
         self.host.renderProcessTerminated.connect(lambda _status, _code: self._fail('Web renderer stopped'))
-        self.host.load(QUrl(url))
+        load_page(self.host, QUrl(url))
 
     def _build_puppet(self) -> None:
         from frontengine.show.pet.puppet_pet import PuppetPetWidget

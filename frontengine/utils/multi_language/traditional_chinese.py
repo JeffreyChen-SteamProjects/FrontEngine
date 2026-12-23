@@ -268,6 +268,8 @@ traditional_chinese_word_dict = {
     "preset_import_title": "匯入預設集",
     "preset_exported": "已匯出預設集。",
     "preset_imported": "已匯入預設集。",
+    "other_computer_ask": "這個檔案會用到其他電腦上的檔案：{names}\n\n一開啟，Windows 就會用你的帳號登入那台電腦。確定認得那台電腦再開啟。",
+    "other_computer_open": "仍要開啟",
     "preset_file_filter": "預設集檔案 (*.json)",
     "preset_pick_label": "預設集：",
     "preset_no_presets": "尚未儲存任何預設集。",

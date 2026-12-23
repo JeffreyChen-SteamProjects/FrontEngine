@@ -1,17 +1,22 @@
 import json
+from pathlib import Path
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import QWidget, QGridLayout, QPlainTextEdit, QPushButton, QCheckBox, QDialog, QMessageBox
 
 from frontengine.show.scene.extend_graphic_view import ExtendGraphicView
+from frontengine.ui.dialog.choose_file_dialog import confirm_other_computers
 from frontengine.ui.page.utils import create_monitor_selection_dialog
 from frontengine.user_setting.scene_setting import choose_scene_file, write_scene_file, scene_json
 from frontengine.utils.logging.loggin_instance import front_engine_logger
-from frontengine.utils.multi_language.retranslate import tr
+from frontengine.utils.multi_language.retranslate import tr, translate
 from frontengine.utils.scene_format.scene_3d_document import SceneDocument, read_scene_document
 from frontengine.user_setting.scene_setting import current_scene_document, adopt_scene_document
 from frontengine.user_setting.user_setting_file import user_setting_dict
+from frontengine.utils.workshop.workshop_safety import other_computers
+
+_MAX_SCENE_BYTES = 8 * 1024 * 1024                 # what the reader accepts
 
 
 class SceneManagerUI(QWidget):
@@ -236,10 +241,20 @@ class SceneManagerUI(QWidget):
         and goes into the editor once it has proved readable."""
         front_engine_logger.info("[SceneManagerUI] update_scene_json")
         path = choose_scene_file(self)
-        if not path:
+        if not path or not confirm_other_computers(self, translate("scene_input"), self._computers_in(Path(path))):
             return
         operation = self.actions.request(json.dumps({"path": path}), load_only=True)
         operation.finished.connect(self._scene_read)
+
+    @staticmethod
+    def _computers_in(path: Path) -> list:
+        """Asked before the reader starts, which opens the models of a 3D scene; a package brings its own files."""
+        try:
+            if path.suffix.lower() != ".json" or path.stat().st_size > _MAX_SCENE_BYTES:
+                return []
+            return other_computers(json.loads(path.read_text(encoding="utf-8-sig")))
+        except (OSError, ValueError, RecursionError):     # the reader says what is wrong with it
+            return []
 
     def _scene_read(self, success: bool, error: str) -> None:
         if not success:

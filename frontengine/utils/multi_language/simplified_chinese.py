@@ -268,6 +268,8 @@ simplified_chinese_word_dict = {
     "preset_import_title": "导入预设",
     "preset_exported": "已导出预设。",
     "preset_imported": "已导入预设。",
+    "other_computer_ask": "这个文件会用到其他电脑上的文件：{names}\n\n一打开，Windows 就会用你的账号登录那台电脑。确定认得那台电脑再打开。",
+    "other_computer_open": "仍要打开",
     "preset_file_filter": "预设档 (*.json)",
     "preset_pick_label": "预设:",
     "preset_no_presets": "还没有保存任何预设。",

@@ -187,6 +187,9 @@ background repository persistence retain their existing shutdown contracts.
   `shutdown_finished` and `MainRuntimeInUse` (a `RuntimeError`). The constructor's keywords, those
   names and their side effects are therefore a contract. PyBreeze inherits both entries
   through `EditorMain`.
+- **Import order**: `show/web/local_page.py` registers a URL scheme when it is imported, and Qt only accepts that before
+  the first web view of the process. A host that opens one before it imports `frontengine` still works, but local page
+  files then open without the pictures and scripts beside them.
 - **Release channel**: JEditor depends on the stable `frontengine` package. A change reaches it only
   after a `dev → main` release. `release.yml` copies `stable.toml` over `pyproject.toml` to build it.
 - **PySide6 pin**: it must match JEditor and PyBreeze. FrontEngine pins it in `pyproject.toml`,
@@ -230,6 +233,8 @@ Per-module changes go to `architecture_explore.md`. Refresh the "Last verified" 
 re-check this file.
 
 ## Workshop publication boundaries
+
+`utils/workshop/workshop_safety.py` holds the rules for content shared between users, applied when an item is published, staged from Steam and imported (the offline import included): files are of the types in `DATA_SUFFIXES` (no page files, no programs), a scene's WEB layers use http or https, and `shareable_preset` blanks every path that leads out of the item's own files. A page file is a program somebody else wrote, which is why shared content never brings one. For presets and scenes opened by hand, `other_computers` lists the network computers they name, and the import asks before it goes on.
 
 `utils/workshop/workshop_manifest.py` validates versioned scene/preset/pet-pack declarations and confines resources. `workshop_package.py` creates validated publication snapshots with explicit media only. Native publishing is implemented separately. Legacy empty/known presets remain readable; arbitrary metadata JSON cannot become preset settings. Preset ZIP imports validate archive limits and reject flat-name collisions before extraction.
 

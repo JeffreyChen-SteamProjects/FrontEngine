@@ -18,6 +18,9 @@ Si vous avez modifié un contenu téléchargé et qu'une nouvelle version arrive
 Pour partager votre création, remplissez *Publier / mettre à jour* dans la même fenêtre : le fichier, une image d'aperçu de moins de 1 Mo, un titre. Elle est
 d'abord privée, pour que vous puissiez la regarder sur Steam.
 
+Les contenus partagés contiennent des images, des vidéos, des sons, des modèles et des réglages. FrontEngine refuse un contenu qui comporte un
+programme ou un fichier de page web ; les adresses web sont acceptées. Les chemins de fichiers de votre ordinateur sont retirés à la publication.
+
 Sans Steam, *Importer du contenu Workshop* lit un dossier que vous avez déjà.
 
 Packs de meubles

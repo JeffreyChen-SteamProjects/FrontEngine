@@ -18,6 +18,9 @@ Tout est dans le menu *Préréglages*. Vos préréglages sont aussi sur la page 
 * *Versions des préréglages* revient à une version plus ancienne. FrontEngine garde les 50 dernières, et vous pouvez en regarder une
   avant de la rétablir.
 
+Si un préréglage ou un fichier de scène utilise des fichiers d’un autre ordinateur, FrontEngine nomme cet ordinateur et demande avant de
+les ouvrir, car Windows s’y connecte avec votre compte. Ne choisissez *Ouvrir quand même* que pour un ordinateur que vous connaissez.
+
 Le laisser agir seul
 ====================
 
