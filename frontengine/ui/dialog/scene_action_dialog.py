@@ -6,10 +6,11 @@ from shiboken6 import isValid
 
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (
-    QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog,
+    QComboBox, QDialog, QDoubleSpinBox, QFileDialog,
     QFormLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton,
 )
 
+from frontengine.ui.dialog.dialog_kit import ok_cancel, roomy
 from frontengine.utils.scene_format.scene_action_values import scene_request, layer_changes
 from frontengine.utils.multi_language.retranslate import tr, translate
 
@@ -21,7 +22,7 @@ class SceneActionDialog(QDialog):
         super().__init__(parent)
         self.action, self.entries = action, entries
         self.setWindowTitle(translate('rules_choose_target'))
-        self.form = QFormLayout(self)
+        self.form = roomy(QFormLayout(self))
         self.error = QLabel()
         self.error.setWordWrap(True)
         if action in ('scene_load', 'scene_start'):
@@ -29,7 +30,7 @@ class SceneActionDialog(QDialog):
         else:
             self._layer_fields(value)
         self.form.addRow(self.error)
-        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        buttons = ok_cancel()
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         self.form.addRow(buttons)

@@ -1,4 +1,4 @@
-"""The Start page: put something on screen, see what is there, and go back to what was used last.
+"""The desktop's own page, beside the stage: put something on screen, or change what is selected there.
 
 It knows no other page. The main window hands it ``StartSources``, so the page can be built and
 tested with plain functions.
@@ -11,27 +11,16 @@ from typing import Callable
 
 from PySide6.QtWidgets import QFileDialog, QLabel, QPushButton
 
-from frontengine.ui.page.control_center.overlay_entries import OverlayEntry
 from frontengine.ui.page.drop_zone import DropZone
 from frontengine.ui.page.layout_kit import SettingPage
-from frontengine.ui.page.overlay_list import OverlayList
 from frontengine.ui.page.tiles import Tile, TileGrid
 from frontengine.ui.runtime_lifetime import owned_action
+from frontengine.ui.stage.inspector import LayerInspector
+from frontengine.ui.stage.layer import Layer
 from frontengine.utils.multi_language.retranslate import retranslator, tr, translate
 
 RECENT_SHOWN = 6
 PRESETS_SHOWN = 8
-# (picture, page, title key, English): what someone comes for, not what the page is called.
-ERRANDS = (
-    ("text", "tab_text_text", "start_text", "Write on the screen"),
-    ("web", "tab_web_text", "start_web", "Show a web page"),
-    ("scene", "tab_scene_text", "start_scene", "Compose a scene"),
-    ("wallpaper", "tab_wallpaper_text", "start_wallpaper", "Change the wallpaper"),
-    ("widgets", "tab_widgets_text", "start_widgets", "Notes, clock and meters"),
-    ("eye", "tab_screen_care_text", "start_eyes", "Rest my eyes"),
-    ("focus", "tab_focus_text", "start_focus", "Concentrate"),
-    ("present", "tab_presentation_text", "start_present", "Present something"),
-)
 
 
 @dataclass(frozen=True)
@@ -51,7 +40,6 @@ class HomeSummary:
 
 @dataclass(frozen=True)
 class StartSources:
-    overlays: Callable[[], list[OverlayEntry]]
     open_page: Callable[[str], object]
     file_types: tuple[str, ...]
     show_file: Callable[[str, "str | None"], bool]
@@ -70,17 +58,17 @@ class StartPage(SettingPage):
         self._preset_said = ""
         self._files: list[RecentFile] | None = None
         self._names: list[str] | None = None
-        self._build_errands()
-        on_screen = self.add_content_section("section_on_screen_now", "On screen now")
-        self.overlays = on_screen.add_widget(OverlayList(sources.overlays))
-        self.lifetime.connect_owned(self.overlays.page_requested, sources.open_page)
+        self.inspector = self.add_body_widget(LayerInspector())
+        self.inspector.hide()
+        self.lifetime.connect_owned(self.inspector.page_requested, sources.open_page)
+        self._build_new()
         self._build_again()
         self._build_home()
         self.finish_body()
         retranslator.bind_call(self.refresh)
         self.refresh()
 
-    def _build_errands(self) -> None:
+    def _build_new(self) -> None:
         section = self.add_content_section("start_section_new", "What would you like to do?")
         section.set_foldable(False)
         self.drop_zone = section.add_widget(DropZone(
@@ -92,12 +80,6 @@ class StartPage(SettingPage):
         self.message.setWordWrap(True)
         self.message.hide()
         section.add_widget(self.message)
-        tiles = []
-        for picture, page, key, fallback in ERRANDS:
-            tile = Tile.translated(picture, key, fallback)
-            self.lifetime.connect_owned(tile.clicked, lambda _checked=False, page=page: self.sources.open_page(page))
-            tiles.append(tile)
-        self.errands = section.add_widget(TileGrid(tuple(tiles)))
 
     def _build_again(self) -> None:
         """Files and presets used before; each part shows only once it has something."""
@@ -162,8 +144,18 @@ class StartPage(SettingPage):
 
     # ----- what it shows -----------------------------------------------------------------
 
+    @owned_action
+    def show_layer(self, layer: "Layer | None") -> None:
+        """What is selected on the stage takes the whole page; with nothing selected it is a start page."""
+        self.inspector.show_layer(layer)
+        self.banner.setVisible(layer is None)
+        for section in self._sections:
+            section.setVisible(layer is None)
+        if layer is None:
+            self.recent_section.setVisible(bool(self._files))
+        self._scroll.verticalScrollBar().setValue(0)
+
     def refresh(self) -> None:
-        self.overlays.refresh()
         self._refresh_recent()
         self._refresh_presets()
         self._refresh_home()
@@ -173,7 +165,7 @@ class StartPage(SettingPage):
         if files == self._files:
             return
         self._files = files
-        self.recent_section.setVisible(bool(files))
+        self.recent_section.setVisible(bool(files) and self.inspector.layer is None)
         tiles = []
         for file in files:
             tile = Tile(file.icon, Path(file.path).name, file.kind)

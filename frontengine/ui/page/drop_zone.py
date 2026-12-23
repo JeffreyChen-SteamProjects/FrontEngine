@@ -5,15 +5,16 @@ from typing import Callable, Iterable
 
 from PySide6.QtCore import QEvent, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QPainter, QPen
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QWidget
+from PySide6.QtWidgets import QBoxLayout, QLabel, QPushButton, QWidget
 
 from frontengine.ui.page.utils import enable_file_drop
-from frontengine.ui.style.glass import colors_of, set_hand
 from frontengine.ui.style.nav_icons import icon
+from frontengine.ui.style.panels import colors_of, set_hand
 from frontengine.ui.style.tokens import RADIUS_FIELD
 from frontengine.utils.multi_language.retranslate import tr
 
 PICTURE = 26
+STACK_BELOW = 440                # narrower than this, the button goes under the words
 
 
 class DropZone(QWidget):
@@ -28,9 +29,9 @@ class DropZone(QWidget):
         super().__init__(parent)
         self.setObjectName("dropZone")
         self._held = False
-        row = QHBoxLayout(self)
-        row.setContentsMargins(20, 16, 16, 16)
-        row.setSpacing(16)
+        row = self._row = QBoxLayout(QBoxLayout.Direction.LeftToRight, self)
+        row.setContentsMargins(16, 16, 16, 16)
+        row.setSpacing(12)
         self.picture = QLabel()
         self.picture.setFixedSize(PICTURE, PICTURE)
         self.text = tr(QLabel(), key, fallback)
@@ -45,12 +46,22 @@ class DropZone(QWidget):
         self._draw()
 
     def _draw(self) -> None:
-        self.picture.setPixmap(icon("add", colors_of(self)["accent_line"]).pixmap(PICTURE, PICTURE))
+        self.picture.setPixmap(icon("add", colors_of(self)["text"]).pixmap(PICTURE, PICTURE))
 
     def event(self, event) -> bool:
         if event.type() == QEvent.Type.PaletteChange and hasattr(self, "picture"):
             self._draw()
         return super().event(event)
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        stacked = event.size().width() < STACK_BELOW
+        self._row.setDirection(QBoxLayout.Direction.TopToBottom if stacked else QBoxLayout.Direction.LeftToRight)
+        for part in (self.picture, self.text, self.choose_button):
+            self._row.setAlignment(part, Qt.AlignmentFlag.AlignHCenter if stacked and part is not self.text
+                                   else Qt.AlignmentFlag(0))
+        self.text.setAlignment(Qt.AlignmentFlag.AlignCenter if stacked else
+                               Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
 
     def _set_held(self, held: bool) -> None:
         if held != self._held:
@@ -68,5 +79,5 @@ class DropZone(QWidget):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.setPen(QPen(QColor(colors["accent_line"] if self._held else colors["border_strong"]), 1.5,
                             Qt.PenStyle.DashLine))
-        painter.setBrush(QColor(colors["glass_hover" if self._held else "glass_nested"]))
+        painter.setBrush(QColor(colors["hover" if self._held else "panel_nested"]))
         painter.drawRoundedRect(QRectF(self.rect()).adjusted(1, 1, -1, -1), RADIUS_FIELD, RADIUS_FIELD)

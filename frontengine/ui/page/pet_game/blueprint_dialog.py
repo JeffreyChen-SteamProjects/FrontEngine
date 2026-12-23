@@ -1,10 +1,10 @@
 """Visiting a home from a blueprint file: look around, nothing runs, nothing is saved or sent."""
 from __future__ import annotations
 
-from PySide6.QtWidgets import QComboBox, QDialog, QDialogButtonBox, QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QComboBox, QDialog, QLabel, QVBoxLayout, QWidget
 
 from frontengine.show.pet_game.home_view import HomeView
-from frontengine.ui.dialog.dialog_kit import roomy
+from frontengine.ui.dialog.dialog_kit import close_only, roomy
 from frontengine.utils.multi_language.retranslate import translate
 
 
@@ -34,7 +34,7 @@ class BlueprintVisit(QDialog):
         self.missing.setWordWrap(True)
         self.missing.setVisible(bool(self.missing.text()))
         layout.addWidget(self.missing)
-        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        buttons = close_only()
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
         self.resize(900, 360)

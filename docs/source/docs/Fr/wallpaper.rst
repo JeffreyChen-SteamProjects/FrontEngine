@@ -7,7 +7,7 @@ Un fond d'écran qui change tout seul et se place derrière toutes les fenêtres
 
 1. Cliquez sur *Choisir un dossier…* et choisissez un dossier d'images, de GIF ou de vidéos.
 2. Indiquez sous *Changer toutes les* combien de temps chacun reste.
-3. Cliquez sur *Démarrer le fond d'écran*. *Fond d'écran suivant* passe tout de suite au suivant.
+3. Cliquez sur *Démarrer le fond d'écran*. *Fond suivant* passe tout de suite au suivant.
 
 Les vidéos sont muettes, et un fichier impossible à afficher est ignoré. Avec plusieurs écrans, choisissez d'abord
 *Écran* : chacun peut avoir son dossier.

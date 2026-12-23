@@ -8,9 +8,10 @@ from __future__ import annotations
 from typing import Any, Dict, Optional
 
 from PySide6.QtWidgets import (
-    QCheckBox, QComboBox, QDialog, QDialogButtonBox, QGridLayout, QLabel, QSpinBox, QWidget,
+    QCheckBox, QComboBox, QDialog, QGridLayout, QLabel, QSpinBox, QWidget,
 )
 
+from frontengine.ui.dialog.dialog_kit import ok_cancel, roomy
 from frontengine.user_setting.user_setting_file import (
     replace_setting, user_setting_dict, write_user_setting,
 )
@@ -84,12 +85,11 @@ class ScreensaverDialog(QDialog):
         self.status = QLabel()
         self.status.setWordWrap(True)
 
-        buttons = QDialogButtonBox(
-            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        buttons = ok_cancel()
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
 
-        layout = QGridLayout(self)
+        layout = roomy(QGridLayout(self))
         layout.addWidget(self.enable_checkbox, 0, 0, 1, 2)
         layout.addWidget(self.idle_label, 1, 0)
         layout.addWidget(self.idle_spinbox, 1, 1)

@@ -6,6 +6,7 @@ from threading import Event
 from copy import deepcopy
 from PySide6.QtCore import QObject, QRunnable, Qt, Signal
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QComboBox, QLabel, QFileDialog
+from frontengine.show.floating_style import BAR_STYLE, SHEET_RGBA
 from frontengine.utils.whiteboard.document import read_document, write_document
 from frontengine.utils.whiteboard.raster import save_page
 from frontengine.utils.multi_language.retranslate import tr, translate, retranslator
@@ -40,7 +41,9 @@ class WhiteboardControls(QWidget):
         self.lifetime = captured_lifetime(board)
         self.lifetime.adopt(self)
         self.board, self.closed, self.pending = board, False, None
-        self.setAutoFillBackground(True)
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        self.setObjectName('boardControls')
+        self.setStyleSheet(f'#boardControls {{ background: {SHEET_RGBA}; }}' + BAR_STYLE)
         self.result = _Result(self)
         self.result.done.connect(self._done, Qt.ConnectionType.QueuedConnection)
         layout = QVBoxLayout(self)
@@ -60,8 +63,9 @@ class WhiteboardControls(QWidget):
             button.clicked.connect(callback)
             (file_row if key in ('board_file_save', 'board_file_open', 'board_export') else row).addWidget(button)
             self.buttons.append(button)
-        layout.addLayout(row)
-        layout.addLayout(file_row)
+        for line in (row, file_row):
+            line.addStretch(1)               # the buttons keep their own width on a wide screen
+            layout.addLayout(line)
         self.status = tr(QLabel(), 'board_hint')
         self.status.setWordWrap(True)
         self.status.setTextFormat(Qt.TextFormat.PlainText)

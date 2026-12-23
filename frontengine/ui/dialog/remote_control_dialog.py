@@ -19,7 +19,7 @@ from shiboken6 import isValid
 from PySide6.QtCore import QSignalBlocker
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (
-    QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QGridLayout, QLabel,
+    QAbstractItemView, QCheckBox, QComboBox, QDialog, QFileDialog, QGridLayout, QLabel,
     QPushButton, QTableWidget, QTableWidgetItem, QWidget,
 )
 
@@ -30,7 +30,7 @@ from frontengine.utils.multi_language.language_wrapper import language_wrapper
 from frontengine.utils.multi_language.retranslate import tr
 from frontengine.utils.remote.remote_server import ALLOWED_ACTIONS
 from frontengine.utils.actions.action_registry import ACTION_LABELS
-from frontengine.ui.dialog.dialog_kit import button_row, roomy, save_or_tell
+from frontengine.ui.dialog.dialog_kit import button_row, ok_cancel, roomy, save_or_tell
 
 MIDI_KEY = "midi_bindings"
 REMOTE_KEY = "phone_remote"
@@ -119,8 +119,7 @@ class RemoteControlDialog(QDialog):
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.horizontalHeader().setStretchLastSection(True)
 
-        self.button_box = QDialogButtonBox(
-            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        self.button_box = ok_cancel()
         self.button_box.accepted.connect(self.accept)
         self.button_box.rejected.connect(self.reject)
 

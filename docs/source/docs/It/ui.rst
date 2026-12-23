@@ -9,15 +9,15 @@ si chiama sovrapposizione. Potete averne quante volete, su ogni monitor.
 La prima sovrapposizione
 ========================
 
-1. Aprite la pagina :doc:`start` e rilasciatevi un file. Oppure scegliete una pagina a sinistra, per esempio *Video*, e lì un file.
-2. È sullo schermo. Cambiate trasparenza, dimensione o volume e vedete subito il risultato.
+1. Al centro della finestra c'è il vostro schermo in miniatura. Trascinateci un file. Oppure scegliete una pagina a sinistra, per esempio *Video*, e lì un file.
+2. È sullo schermo, e nella miniatura. Lì trascinatelo per spostarlo e tirate un angolo per ridimensionarlo. Vedere :doc:`start`.
 3. *Chiudi*, nella stessa pagina, lo toglie.
 
 I clic passano attraverso
 =========================
 
-Una sovrapposizione non dà fastidio: i clic arrivano alla finestra sotto. Per spostarne una, spuntate prima
-*Gli overlay ricevono il mouse e si trascinano* nella pagina :doc:`control_center`, oppure premete ``Ctrl+Maiusc+L``. Ricorda dove l'avete messa.
+Una sovrapposizione non dà fastidio: i clic arrivano alla finestra sotto. Spostatele nella miniatura. Per
+trascinarle direttamente sullo schermo, spuntate prima *Gli overlay ricevono il mouse e si trascinano* nella pagina :doc:`control_center`, oppure premete ``Ctrl+Maiusc+L``.
 
 Liberare lo schermo
 ===================
@@ -38,7 +38,8 @@ Che cosa hanno in comune le pagine
 La finestra
 ===========
 
-Le pagine sono a sinistra. ``Ctrl+B`` riduce l'elenco a icone. ``Ctrl+K`` trova qualsiasi funzione o impostazione con una parola. I menu in alto:
+Le pagine sono a sinistra e, accanto a quasi tutte, c'è il vostro schermo in miniatura: si vede subito che cosa fa un'impostazione. In una finestra stretta la pagina ha tutto
+lo spazio. ``Ctrl+B`` riduce l'elenco a icone. ``Ctrl+K`` trova qualsiasi funzione o impostazione con una parola. I menu in alto:
 
 * *Funzioni*: tutte le funzioni, raggruppate per scopo.
 * *Preimpostazioni*: conservare una configurazione e ritrovarla. Vedere :doc:`presets`.

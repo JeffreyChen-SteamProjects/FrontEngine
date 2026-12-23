@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
     QPushButton, QStyledItemDelegate, QTableWidget, QTableWidgetItem, QVBoxLayout,
 )
 
+from frontengine.ui.dialog.dialog_kit import roomy
 from frontengine.utils.multi_language.retranslate import retranslator, tr, translate
 
 
@@ -37,7 +38,7 @@ class ColorPaletteDialog(QDialog):
         self.owner, self.palette = owner, palette
         self.resize(760, 580)
         retranslator.bind(self, "palette_title", setter="setWindowTitle")
-        layout = QVBoxLayout(self)
+        layout = roomy(QVBoxLayout(self))
         self.search = QLineEdit()
         retranslator.bind(self.search, "palette_search", setter="setPlaceholderText")
         self.table = QTableWidget(0, 3)

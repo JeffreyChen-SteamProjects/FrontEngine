@@ -57,7 +57,7 @@ def test_the_command_palette_shortcut_needs_no_menu_entry(make_main_window):
 def test_the_overlay_status_sits_beside_the_menus(make_main_window):
     window = _shown(make_main_window)
     bar = window.overlay_status
-    assert window.menu_bar.cornerWidget(Qt.Corner.TopRightCorner) is bar
+    assert window.menu_bar.cornerWidget(Qt.Corner.TopRightCorner).isAncestorOf(bar)
     assert not bar.toggle_button.isVisible() and not bar.close_button.isVisible()    # nothing to act on
     height = window.menu_bar.height()
     overlay = QWidget()
@@ -73,15 +73,15 @@ def test_the_overlay_status_sits_beside_the_menus(make_main_window):
         window.image_setting_ui.image_widget_list.clear()
 
 
-def test_a_system_menu_bar_leaves_the_status_under_the_page(make_main_window, monkeypatch):
+def test_a_system_menu_bar_leaves_the_header_a_row_of_its_own(make_main_window, monkeypatch):
     monkeypatch.setattr(QMenuBar, "isNativeMenuBar", lambda _self: True)
     window = _shown(make_main_window)
     bar = window.overlay_status
     assert window.menu_bar.cornerWidget(Qt.Corner.TopRightCorner) is None
-    assert bar.isVisible() and bar.mapTo(window, bar.rect().topLeft()).y() > window.page_stack.height() // 2
-    window.resize(1200, 500)
-    _settle()
-    assert not bar.isVisible()                               # a short window keeps the height for the page
+    for part in (bar, window.brand, window.command_search_button, window.navigation.fold_button):
+        assert part.isVisible()
+        assert part.mapTo(window, part.rect().bottomLeft()).y() < window.page_stack.mapTo(
+            window, window.page_stack.rect().topLeft()).y()
 
 
 def test_a_narrow_window_shows_the_status_as_icons_that_still_have_names():

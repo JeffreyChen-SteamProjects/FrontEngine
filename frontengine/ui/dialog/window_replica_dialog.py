@@ -12,7 +12,7 @@ from typing import List, Optional, Tuple
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QAbstractItemView, QComboBox, QDialog, QDialogButtonBox, QGridLayout, QLabel,
+    QAbstractItemView, QComboBox, QDialog, QGridLayout, QLabel,
     QListWidget, QListWidgetItem, QPushButton, QSlider, QWidget,
 )
 
@@ -22,7 +22,7 @@ from frontengine.utils.multi_language.language_wrapper import language_wrapper
 from frontengine.utils.multi_language.retranslate import retranslator, tr
 from frontengine.utils.window_pin import window_pin
 from frontengine.utils.window_replica.dwm_thumbnail import available
-from frontengine.ui.dialog.dialog_kit import button_row, roomy
+from frontengine.ui.dialog.dialog_kit import button_row, close_only, roomy
 
 # 要顯示來源的哪一塊，用比例（左, 上, 右, 下）表示。
 # 用比例而不是像素：來源視窗被調整大小之後，框到的還是同一塊。
@@ -82,7 +82,7 @@ class WindowReplicaDialog(QDialog):
         retranslator.bind(self.hint_label, hint_key, hint_fallback)
         self.hint_label.setWordWrap(True)
 
-        self.button_box = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        self.button_box = close_only()
         self.button_box.rejected.connect(self.reject)
 
         layout = roomy(QGridLayout(self))

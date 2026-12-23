@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (
     QComboBox, QDialog, QFileDialog, QFormLayout, QLabel, QPushButton, QSpinBox, QVBoxLayout,
 )
 
+from frontengine.ui.dialog.dialog_kit import roomy
 from frontengine.utils.multi_language.retranslate import tr, translate
 from frontengine.ui.style.app_style import mark_ink
 
@@ -36,7 +37,7 @@ class PetPhotoDialog(QDialog):
         self.snapshot = snapshot.copy()
         self.renderer, self.mirrored = renderer, mirrored
         self.image = self.snapshot.copy()
-        layout = QVBoxLayout(self)
+        layout = roomy(QVBoxLayout(self))
         hint = tr(QLabel(), 'pet_photo_hint', 'Only the pet is saved, with a transparent background.')
         hint.setWordWrap(True)
         layout.addWidget(hint)

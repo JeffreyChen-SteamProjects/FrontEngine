@@ -4,6 +4,7 @@ import weakref
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QComboBox, QPushButton, QLabel
 
+from frontengine.ui.dialog.dialog_kit import roomy
 from frontengine.utils.window_pin.window_pin import list_windows
 from frontengine.utils.multi_language.retranslate import tr, retranslator
 
@@ -16,7 +17,7 @@ class WindowFollowDialog(QDialog):
         self.service, self.provider, self.lister = service, provider, lister
         tr(self, 'follow_title', setter='setWindowTitle')
         self.resize(640, 300)
-        layout = QVBoxLayout(self)
+        layout = roomy(QVBoxLayout(self))
         self.overlays, self.targets = QComboBox(), QComboBox()
         for key, widget in [('follow_overlay', self.overlays), ('follow_target', self.targets)]:
             row = QHBoxLayout()

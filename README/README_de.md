@@ -58,9 +58,10 @@ Sie 3.14.5 oder neuer. `frontengine --preset "Work"` startet mit einer gespeiche
 
 ## Die ersten fünf Minuten
 
-1. **Ziehen Sie eine Datei auf die Seite *Start*.** Ein Bild, ein Video, ein GIF oder ein Klang ist sofort da.
-2. **Passen Sie es an.** Öffnen Sie links in der Liste die Seite dazu. Deckkraft, Lautstärke und Tempo ändern sich auf dem
-   Bildschirm, während Sie den Regler ziehen.
+1. **Ziehen Sie eine Datei auf den kleinen Bildschirm** in der Mitte des Fensters. Ein Bild, ein Video oder ein GIF ist
+   sofort auf dem echten Bildschirm, dort, wo Sie loslassen.
+2. **Ordnen Sie es an.** Auf dem kleinen Bildschirm verschieben Sie es durch Ziehen und ändern an einer Ecke die Größe.
+   Deckkraft, Lautstärke und Tempo stehen rechts. Der echte Bildschirm macht alles sofort mit.
 3. **Räumen Sie auf.** *Alles schließen* steht oben rechts im Fenster. `Strg+Umschalt+F12` tut dasselbe von überall.
 
 Ein Overlay kann den ganzen Bildschirm bedecken, auch das Fenster von FrontEngine. Wenn gar nichts mehr geht, **beendet

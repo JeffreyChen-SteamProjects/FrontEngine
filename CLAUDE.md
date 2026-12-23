@@ -114,10 +114,15 @@ checks the seven trees stay page-consistent — details under "Environment notes
   樣式是自有設計系統：顏色與尺寸只在 `ui/style/tokens.py`（亮／暗兩組色票），
   `ui/style/app_style.py` 由它產生整份樣式表與 QPalette，樣式表裡不寫色碼
   （`test_design_system.py` 會擋）。勾選、箭頭等圖示是 `ui/style/icons/` 的 SVG。
-  外觀是疊放的玻璃：底圖在 `ui/style/backdrop.py`（模糊桌布，由不透明的主視窗自己畫，
-  不要改成透明視窗——部分 GPU 會變黑），面板在 `ui/style/glass.py`；容器要透明。亮暗用
-  `glass.tone_of()` 問，不要看元件自己的 palette（樣式表背景會改寫它）。賽璐珞工作台
-  風格（U-20261125-02）使用者不採用，不要改回去。
+  外觀是「桌面舞台」（使用者選定，U-20261222-15）：外框是不偏色的中性灰平面，顏色只用來
+  分辨覆蓋層種類（`tokens.KINDS`），主角是縮小版的螢幕（`ui/stage/`）。頁面怎麼和舞台並排由
+  `ui/nav/workspace.py` 決定，頁面用 `set_docked()` 換樣子。亮暗用 `panels.tone_of()` 問，
+  不要看元件自己的 palette（樣式表背景會改寫它）。玻璃疊層（U-20261125-03）與賽璐珞工作台
+  （U-20261125-02）都不採用，不要改回去；主視窗也不要改成透明視窗——部分 GPU 會變黑。
+- **對話框用 `ui/dialog/dialog_kit.py`**：`roomy()`、`ok_cancel()`、`close_only()`。直接建
+  `QDialogButtonBox` 的話，按鈕的字在任何語言都是英文。
+- **不要保存 `QScreen` 物件**：`widget.screen()` 給的包裝物件會變成那個元件的子物件，元件一刪，
+  其他人手上的同一個螢幕也失效（`Internal C++ object already deleted`）。記名稱與位置，用時再找。
 - **頁面會把 `width`／`height` 拿去當欄位名**（場景的 Puppet 子分頁就是），共用基底
   在 `resizeEvent` 等原生回呼裡要用事件的尺寸；回呼裡丟例外會讓行程原生當機，
   而且 faulthandler 只會指到 `processEvents`。

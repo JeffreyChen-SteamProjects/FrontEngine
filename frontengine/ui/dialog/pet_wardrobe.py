@@ -126,6 +126,7 @@ class PetWardrobeDialog(QDialog):
         layout.addWidget(self.status)
         self.install_progress = tr(QProgressBar(), 'pet_wardrobe_builtin_busy',
                                    'Drawing the character and its wardrobe…', 'setAccessibleName')
+        self.install_progress.setTextVisible(False)      # the line above says what is going on
         self.install_progress.hide()
         layout.addWidget(self.install_progress)
         self.install_button = tr(QPushButton(), 'pet_wardrobe_install', 'Install asset folder')

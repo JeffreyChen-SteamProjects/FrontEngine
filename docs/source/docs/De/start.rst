@@ -1,26 +1,35 @@
-Start
------
+Desktop
+-------
 
 .. image:: ../image/main/FrontEngine.png
 
-Mit dieser Seite öffnet FrontEngine. Hier bringen Sie etwas auf den Bildschirm oder kehren zu dem zurück, was Sie hatten.
+Ihr Bildschirm im Kleinen, mit allem, was Sie darauf eingeblendet haben. Hier ordnen Sie die Dinge an, ohne sie auf dem echten Bildschirm zu suchen.
 
-Was möchten Sie tun?
+Etwas darauf bringen
 ====================
 
-* **Ziehen Sie eine Datei irgendwo auf die Seite.** Ein Bild, ein Video, ein GIF, ein Ton oder eine ``.puppet``-Datei
-  erscheint sofort, mit den Einstellungen ihrer eigenen Seite.
-* **Oder wählen Sie, was Sie tun möchten.** Jede Taste öffnet die passende Seite.
+* **Ziehen Sie eine Datei auf den kleinen Bildschirm.** Ein Bild, ein Video oder ein GIF startet dort, wo Sie loslassen. Auch ein Ton oder eine
+  ``.puppet``-Datei startet so.
+* **Oder wählen Sie rechts**: eine Datei, eine zuletzt gezeigte oder eine Ihrer :doc:`Voreinstellungen <presets>`.
+* Alles andere hat links in der Liste seine eigene Seite.
 
-Jetzt auf dem Bildschirm
-========================
+Bei mehreren Bildschirmen hat jeder oben einen eigenen Reiter.
 
-Alles, was Sie eingeblendet haben. Deckkraft, Ton, Ausblenden und Schließen gibt es für jedes Element einzeln. Siehe
-:doc:`control_center`.
+Anordnen
+========
 
-Noch einmal zeigen
-==================
+Klicken Sie im kleinen Bildschirm auf etwas. Was Sie ändern, geschieht sofort auf dem echten Bildschirm.
 
-Die zuletzt gezeigten Dateien. Ein Klick zeigt eine Datei erneut. Verschobene oder gelöschte Dateien fehlen in der Liste.
+* **Ziehen** verschiebt es; die Pfeiltasten tun das auch.
+* **An einer Ecke ziehen** ändert die Größe. Mit ``Umschalt`` ändert sich auch das Seitenverhältnis.
+* **Rechts** stehen Deckkraft, Lautstärke und Tempo, neun Plätze zur Wahl und Knöpfe für den ganzen Bildschirm oder die eigene Größe.
+  *Hinter anderen Fenstern* legt es hinter Ihre Fenster.
+* **Ein Doppelklick** öffnet die zugehörige Seite. *Fertig* oder ``Esc`` hebt die Auswahl auf.
 
-Darunter stehen Ihre :doc:`Voreinstellungen <presets>` und Neuigkeiten aus dem :doc:`Haustier-Zuhause <pet_home>`.
+Soll etwas immer an einem bestimmten Platz starten, wählen Sie ihn auf seiner Seite unter *Wo*.
+
+Was auf dem Bildschirm ist
+==========================
+
+Die Liste unter dem kleinen Bildschirm enthält alles, was eingeblendet ist, das Oberste zuerst, auch Töne. Mit den Knöpfen in jeder Zeile schalten Sie es stumm,
+blenden es aus, öffnen seine Seite oder schließen es. Für alles auf einmal siehe :doc:`control_center`.

@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (
 )
 
 from frontengine.ui.style import app_style
-from frontengine.ui.style.tokens import DARK, LIGHT, THEMES, normalise_theme, resolve_theme
+from frontengine.ui.style.tokens import DARK, KINDS, LIGHT, THEMES, normalise_theme, resolve_theme
 from frontengine.utils.theme_schedule.theme_schedule_service import ThemeScheduleService
 
 
@@ -63,12 +63,20 @@ def test_legacy_qt_material_names_are_normalised():
 def test_both_palettes_define_the_same_tokens_and_ink_reads_on_the_accent():
     assert set(LIGHT) == set(DARK)
     for colors in (LIGHT, DARK):
-        assert app_style.contrast_text(colors["accent"]) == "#000000"   # dark text, as on_accent says
         assert app_style.contrast_ratio(colors["accent"], colors["on_accent"]) >= 4.5
         assert app_style.contrast_ratio(colors["window"], colors["text"]) >= 7
         assert app_style.contrast_ratio(colors["surface"], colors["muted"]) >= 4.5
         assert app_style.contrast_ratio(colors["tooltip"], colors["on_tooltip"]) >= 7
-        assert app_style.contrast_ratio(colors["pill"], colors["on_pill"]) >= 7             # the selected page
+        assert app_style.contrast_ratio(colors["selected"], colors["on_selected"]) >= 7     # the selected page
+        for ground in ("header", "window", "panel", "panel_nested", "surface", "hover", "button", "button_hover", "accent_soft",
+                       "input", "well"):
+            assert app_style.contrast_ratio(colors[ground], colors["text"]) >= 4.5, ground
+        for ground in ("header", "window", "panel", "panel_nested", "surface", "well"):
+            assert app_style.contrast_ratio(colors[ground], colors["muted"]) >= 4.5, ground
+        for kind in KINDS:                                    # dark words and pictures on each kind's colour
+            assert app_style.contrast_ratio(colors[f"kind_{kind}"], colors["on_kind"]) >= 4.5, kind
+            assert app_style.contrast_ratio(colors[f"kind_{kind}_hover"], colors["on_kind"]) >= 4.5, kind
+        assert app_style.contrast_ratio(colors["bezel"], colors["stage_line"]) >= 7         # words on the stage
         assert app_style.contrast_ratio(colors["surface"], colors["accent_line"]) >= 3      # focus shows
 
 
@@ -232,3 +240,18 @@ def test_the_ink_font_keeps_its_descenders():
     finally:
         page.close()
         page.deleteLater()
+
+
+def test_floating_controls_use_the_dark_themes_colours_and_a_shipped_arrow():
+    """They repeat the colours because overlays do not import the interface; this keeps the two in step."""
+    from frontengine.show import floating_style as floating
+    assert floating.ARROW.is_file()
+    assert (floating.TEXT, floating.EDGE, floating.HOVER) == (DARK["text"], DARK["well_edge"], DARK["hover"])
+    assert (floating.CHOSEN, floating.ON_CHOSEN) == (DARK["selected"], DARK["on_selected"])
+    assert floating.SHEET[-6:] == DARK["header"].lstrip("#")
+    plain, hover = KINDS["pet"]
+    assert floating.ACCENT == plain
+    assert floating.ACCENT_HOVER == hover
+    for ground in (floating.SHEET[-6:], floating.HOVER.lstrip("#")):
+        assert app_style.contrast_ratio(floating.TEXT, "#" + ground) >= 4.5
+    assert app_style.contrast_ratio(floating.ON_CHOSEN, floating.ACCENT) >= 4.5

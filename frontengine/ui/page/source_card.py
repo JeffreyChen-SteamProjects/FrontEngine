@@ -13,7 +13,7 @@ from frontengine.ui.page.media_preview import (
     PICTURE_TYPES, PLAYED_TYPES, MediaProbe, length_text, read_picture, size_text,
 )
 from frontengine.ui.page.overlay_list import ElidedLabel
-from frontengine.ui.style.glass import colors_of, paint_panel
+from frontengine.ui.style.panels import colors_of, paint_panel
 from frontengine.ui.style.nav_icons import icon
 from frontengine.ui.style.tokens import RADIUS_FIELD, RADIUS_SMALL
 from frontengine.utils.multi_language.retranslate import retranslator, tr, translate
@@ -64,8 +64,8 @@ class FilePanel(QWidget):
         super().__init__()
         self._held = False
         row = QHBoxLayout(self)
-        row.setContentsMargins(10, 10, 16, 10)
-        row.setSpacing(16)
+        row.setContentsMargins(10, 10, 12, 10)
+        row.setSpacing(12)
         self.thumbnail = Thumbnail(picture)
         self.name, self.facts, self.folder = ElidedLabel(), ElidedLabel(), ElidedLabel()
         self.name.setObjectName("rowTitle")
@@ -76,12 +76,13 @@ class FilePanel(QWidget):
         texts.addStretch(1)
         for label in (self.name, self.facts, self.folder):
             texts.addWidget(label)
-        texts.addStretch(1)
         self.choose_button = tr(QPushButton(), "media_change", "Change...")
         self.choose_button.clicked.connect(self.choose_requested)
         row.addWidget(self.thumbnail)
+        texts.addSpacing(6)
+        texts.addWidget(self.choose_button, 0, Qt.AlignmentFlag.AlignLeft)
+        texts.addStretch(1)
         row.addLayout(texts, 1)
-        row.addWidget(self.choose_button)
 
     def set_held(self, held: bool) -> None:
         if held != self._held:
@@ -90,10 +91,9 @@ class FilePanel(QWidget):
 
     def paintEvent(self, event) -> None:
         painter, colors = QPainter(self), colors_of(self)
-        if self._held:
-            colors = {**colors, "glass_nested": colors["glass_hover"], "glass_edge": colors["accent_line"],
-                      "glass_edge_low": colors["accent_line"]}
-        paint_panel(painter, QRectF(self.rect()), colors, nested=True, radius=RADIUS_FIELD)
+        paint_panel(painter, QRectF(self.rect()), colors, nested=True, radius=RADIUS_FIELD,
+                    fill=colors["hover"] if self._held else None,
+                    outline=colors["accent_line"] if self._held else None)
 
 
 class SourceCard(QWidget):

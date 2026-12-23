@@ -9,10 +9,9 @@ from __future__ import annotations
 from PySide6.QtCore import QRect, QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QPainter
 
+from frontengine.show.floating_style import ACCENT, CORNER, SHEET, TEXT
+
 _PADDING_X, _PADDING_Y, _TOP = 22, 12, 36
-_BACKGROUND = QColor(14, 36, 48, 232)
-_TEXT = QColor("#F4F8FA")
-_ACCENT = QColor("#FFC691")
 
 
 def hint_rect(painter: QPainter, area: QRect, text: str) -> QRect:
@@ -35,10 +34,10 @@ def draw_hint(painter: QPainter, area: QRect, text: str) -> None:
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
     rect = hint_rect(painter, area, text)
     painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(_BACKGROUND)
-    painter.drawRoundedRect(QRectF(rect), min(22, rect.height() / 2), min(22, rect.height() / 2))
-    painter.setBrush(_ACCENT)
+    painter.setBrush(QColor(SHEET))
+    painter.drawRoundedRect(QRectF(rect), CORNER, CORNER)
+    painter.setBrush(QColor(ACCENT))
     painter.drawEllipse(QRectF(rect.x() + 10, rect.center().y() - 2, 6, 6))
-    painter.setPen(_TEXT)
+    painter.setPen(QColor(TEXT))
     painter.drawText(rect, Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap, text)
     painter.restore()

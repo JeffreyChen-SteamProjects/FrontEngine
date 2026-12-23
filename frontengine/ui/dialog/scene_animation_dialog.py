@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from PySide6.QtWidgets import QDialog, QDoubleSpinBox, QTableWidget, QTableWidgetItem, QPushButton, QVBoxLayout, QHBoxLayout, QMessageBox, QLabel
 
+from frontengine.ui.dialog.dialog_kit import roomy
 from frontengine.utils.multi_language.retranslate import tr, translate, retranslator
 from frontengine.utils.scene_format.scene_animation import CHANNELS, MAX_KEYFRAMES, base_values, validate_animation
 
@@ -15,7 +16,7 @@ class SceneAnimationDialog(QDialog):
         self.document, self.key = document, key
         tr(self, 'scene_animation_edit', setter='setWindowTitle')
         self.resize(720, 450)
-        layout = QVBoxLayout(self)
+        layout = roomy(QVBoxLayout(self))
         self.table = QTableWidget(0, 5)
         self._headers()
         retranslator.bind_call(self._headers)
