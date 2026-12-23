@@ -125,7 +125,7 @@ def _wide(painter: QPainter, w: int, h: int, icon, pets) -> None:
     _card(painter, scene.harbour(1.0), video, selected=True)
     side = h * 0.33
     _icon(painter, icon, QRectF(w * 0.04, h * 0.04, side, side))
-    _name(painter, QRectF(w * 0.04, h * 0.385, w * 0.615, h * 0.25))
+    _name(painter, QRectF(w * 0.04, h * 0.405, w * 0.615, h * 0.25))
     _pets(painter, pets, (w * 0.14, w * 0.37, w * 0.61, w * 0.85), h - bar * 0.8, h * 0.27)
 
 
@@ -135,7 +135,7 @@ def _tall(painter: QPainter, w: int, h: int, icon, pets) -> None:
     _ground(painter, w, h, bar)
     side = h * 0.24
     _icon(painter, icon, QRectF((w - side) / 2, h * 0.03, side, side))
-    name = _name(painter, QRectF(w * 0.045, h * 0.28, w * 0.91, h * 0.16))
+    name = _name(painter, QRectF(w * 0.045, h * 0.29, w * 0.91, h * 0.16))
     wide = min(w * 0.60, h * 0.40)
     left, top = (w - wide * 1.27) / 2, name.bottom() + h * 0.035
     _card(painter, scene.poster(), QRectF(left, top, wide * 0.435, wide * 0.58))
@@ -145,12 +145,12 @@ def _tall(painter: QPainter, w: int, h: int, icon, pets) -> None:
 
 
 def _small(painter: QPainter, w: int, h: int, icon, pets) -> None:
-    """Shown at 120 x 45: the icon and the name, as large as they go."""
+    """Shown at 120 x 45: the icon and the name, which have to fill most of the picture."""
     _ground(painter, w, h, 0)
     painter.fillRect(0, 0, w, h, QColor(20, 26, 32, 120))
-    side = h * 0.56
-    _icon(painter, icon, QRectF(h * 0.14, (h - side) / 2, side, side))
-    _name(painter, QRectF(h * 0.14 + side + h * 0.10, h * 0.16, w - side - h * 0.38, h * 0.68))
+    side = h * 0.86
+    _icon(painter, icon, QRectF(h * 0.03, (h - side) / 2, side, side))
+    _name(painter, QRectF(h * 0.03 + side + h * 0.02, h * 0.12, w - side - h * 0.11, h * 0.76))
 
 
 def _hero(painter: QPainter, w: int, h: int, icon, pets) -> None:
