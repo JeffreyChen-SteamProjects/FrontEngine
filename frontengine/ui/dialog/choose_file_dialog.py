@@ -14,6 +14,18 @@ _GIF = ".gif"
 _WEBP = ".webp"
 
 
+def confirm_other_computers(trigger_ui: QWidget, title: str, names: List[str]) -> bool:
+    """Ask before a file from somebody else makes this computer sign in to another one; no names, no question."""
+    if not names:
+        return True
+    text = language_wrapper.language_word_dict.get("other_computer_ask", "").format(names=", ".join(names))
+    answer = QMessageBox.question(
+        trigger_ui, title, text, QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+        QMessageBox.StandardButton.No)
+    front_engine_logger.info(f"[choose_file] other computers accepted={answer == QMessageBox.StandardButton.Yes}")
+    return answer == QMessageBox.StandardButton.Yes
+
+
 def choose_file(
         trigger_ui: QWidget,
         file_filter: str,

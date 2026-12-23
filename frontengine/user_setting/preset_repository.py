@@ -217,13 +217,14 @@ class PresetRepository:
         _write_package(destination, preset_bytes, media_map)
         return destination
 
-    def import_package(self, source: Path) -> str:
+    def import_package(self, source: Path, prepare: Optional[Callable[[Dict[str, Any]], Dict[str, Any]]] = None) -> str:
         """
         匯入 export_package 產生的 .zip：解開媒體檔到 presets/media/<名稱>/，
         將預設集內的 media/ 路徑改寫為實際位置後存檔。對 zip-slip 具防護。
         Import a .zip produced by export_package: extract media into
         ``presets/media/<name>/``, rewrite the preset's ``media/`` paths to the
-        extracted locations, and store it. Protected against zip-slip.
+        extracted locations, and store it. Protected against zip-slip. ``prepare``
+        sees the settings before anything is written, as in import_preset.
         """
         source = Path(source)
         if not source.exists() or not zipfile.is_zipfile(source):
@@ -235,6 +236,7 @@ class PresetRepository:
             if len(media_names) != len(set(media_names)):
                 raise ValueError("Preset package contains colliding media filenames")
             document = _read_package_preset(archive)
+            document = prepare(document) if prepare is not None else document
             # A name and a media folder of its own: another preset may be using the files in an old one.
             name = self._free_name(_package_name(document, source))
             media_dir = self._free_media_dir(name)

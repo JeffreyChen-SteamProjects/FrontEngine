@@ -8,13 +8,14 @@ from PySide6.QtCore import QTimer
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QFileDialog, QInputDialog, QMessageBox
 
+from frontengine.ui.dialog.choose_file_dialog import confirm_other_computers
 from frontengine.ui.menu.preset_screen import restore_screen, screen_state
 from frontengine.user_setting.preset_repository import LAST_SESSION_PRESET, PresetRepository
 from frontengine.utils.imervue.puppet_asset import MAX_ARCHIVE_BYTES, MAX_ARCHIVE_MEMBERS, ArchiveBudgetError
 from frontengine.utils.workshop.workshop_content import (
     KIND_PRESET, find_workshop_dir, preset_files, scan_workshop_items,
 )
-from frontengine.utils.workshop.workshop_safety import shareable_preset
+from frontengine.utils.workshop.workshop_safety import other_computers, shareable_preset
 from frontengine.user_setting.user_setting_file import user_setting_dict, write_user_setting
 from frontengine.utils.logging.loggin_instance import front_engine_logger
 from frontengine.utils.multi_language.language_wrapper import language_wrapper
@@ -250,6 +251,19 @@ def _export_action(ui: "FrontEngineMainUI") -> Callable[[], None]:
     return handler
 
 
+class _Declined(Exception):
+    """The user does not know the computer the preset wants to open files from."""
+
+
+def _ask_first(ui: "FrontEngineMainUI", title: str) -> Callable[[dict], dict]:
+    """The check an import runs on the settings before it stores them."""
+    def prepare(document: dict) -> dict:
+        if not confirm_other_computers(ui, title, other_computers(document)):
+            raise _Declined
+        return document
+    return prepare
+
+
 def _import_action(ui: "FrontEngineMainUI") -> Callable[[], None]:
     def handler() -> None:
         front_engine_logger.info("[PresetMenu] import")
@@ -260,7 +274,9 @@ def _import_action(ui: "FrontEngineMainUI") -> Callable[[], None]:
         if not source:
             return
         try:
-            PresetRepository().import_preset(Path(source))
+            PresetRepository().import_preset(Path(source), _ask_first(ui, title))
+        except _Declined:
+            return
         except (OSError, ValueError) as error:
             QMessageBox.warning(ui, title, str(error))
             return
@@ -387,7 +403,9 @@ def _import_package_action(ui: "FrontEngineMainUI") -> Callable[[], None]:
         if not source:
             return
         try:
-            PresetRepository().import_package(Path(source))
+            PresetRepository().import_package(Path(source), _ask_first(ui, title))
+        except _Declined:
+            return
         except (OSError, ValueError) as error:
             QMessageBox.warning(ui, title, str(error))
             return

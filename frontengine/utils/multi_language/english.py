@@ -268,6 +268,7 @@ english_word_dict = {
     "preset_import_title": "Import preset",
     "preset_exported": "Preset exported.",
     "preset_imported": "Preset imported.",
+    "other_computer_ask": "This file uses files on another computer: {names}\n\nWindows signs in to that computer with your account as soon as they are opened. Open it only if you know that computer.\n\nOpen it anyway?",
     "preset_file_filter": "Preset files (*.json)",
     "preset_pick_label": "Preset:",
     "preset_no_presets": "No presets saved yet.",

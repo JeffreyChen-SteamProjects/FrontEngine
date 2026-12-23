@@ -169,7 +169,7 @@
 
 ## 線上文件
 
-- [ ] #149 Read the Docs 從 2026-09 起每次建置都失敗，README 連過去的 `pet_home.html`、`add_ons.html` 等頁是 404。原因是 PDF 產出多個檔案（建置通知 `build:user:output:has-multiple-files`），`.readthedocs.yaml` 已拿掉 pdf（U-20261223-04）。剩下：合併到 `main` 後在 Read the Docs 重新建置 `latest` 與 `stable` 並確認頁面打得開；GitHub 上的兩個 Read the Docs webhook 回 404 與 406，2026-10-12 之後就沒有自動觸發，要在 Read the Docs 的 Integrations 重新連接。
+- [ ] #149 Read the Docs 從 2026-09 起每次建置都失敗，README 連過去的 `pet_home.html`、`add_ons.html` 等頁是 404。原因是 PDF 產出多個檔案（建置通知 `build:user:output:has-multiple-files`），`.readthedocs.yaml` 已拿掉 pdf（U-20261223-04）。連續失敗 25 次後 Read the Docs 自動停用了這個專案的建置，所以 2026-10-12 之後沒有再觸發。剩下：合併到 `main` 後到 Read the Docs 專案設定取消勾選 *Disable builds for this project*，重新建置 `latest` 與 `stable`，並確認頁面打得開；GitHub 上的兩個 webhook 回 404 與 406，恢復後要看新的推送有沒有自動觸發。
 
 ## 桌面寵物生活經營遊戲開發計畫
 

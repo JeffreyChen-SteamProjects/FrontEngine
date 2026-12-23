@@ -55,6 +55,37 @@ def shareable_preset(document: dict, own_files: Path | None = None) -> dict:
     return cleaned
 
 
+def other_computers(document: Any) -> list[str]:
+    """The computers whose files a preset or scene would open; Windows signs in to each with the user's account."""
+    found: set[str] = set()
+    waiting = [document]
+    while waiting:
+        value = waiting.pop()
+        if isinstance(value, dict):
+            waiting.extend(item for name, item in value.items() if name not in _FREE_TEXT)
+        elif isinstance(value, list):
+            waiting.extend(value)
+        elif isinstance(value, str):
+            found.update(filter(None, map(_computer_in, value.splitlines())))
+    return sorted(found, key=str.casefold)
+
+
+def _computer_in(address: str) -> str:
+    """The name in \\\\name\\share, however it is written; empty for a path on this computer and for the web."""
+    text = address.strip().replace("\\", "/")
+    if text[:5].lower() == "file:":
+        text = text[5:]
+        if len(text) - len(text.lstrip("/")) == 3:       # file:///home/me and file:///C:/ are here
+            return ""
+    if not text.startswith("//"):
+        return ""
+    parts = [part for part in text.split("/") if part]
+    if parts and parts[0] in ("?", "."):                 # \\?\C:\ is here, \\?\UNC\name\share is not
+        parts = parts[2:] if len(parts) > 1 and parts[1].lower() == "unc" else []
+    name = parts[0] if parts else ""
+    return "" if name.lower() == "localhost" or re.fullmatch("[a-z]:", name, re.IGNORECASE) else name
+
+
 def _cleaned(key: object, value: Any, own_files: Path | None) -> Any:
     if isinstance(value, dict):
         # The wallpaper page keeps {screen: folder}, so the values there are paths as well.
