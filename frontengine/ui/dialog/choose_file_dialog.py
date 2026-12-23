@@ -14,6 +14,26 @@ _GIF = ".gif"
 _WEBP = ".webp"
 
 
+def confirm_other_computers(trigger_ui: QWidget, title: str, names: List[str]) -> bool:
+    """Ask before a file from somebody else makes this computer sign in to another one; no names, no question."""
+    if not names:
+        return True
+    words = language_wrapper.language_word_dict
+    box = QMessageBox(QMessageBox.Icon.Warning, title, words.get("other_computer_ask", "").format(names=", ".join(names)),
+                      parent=trigger_ui)
+    box.setTextFormat(Qt.TextFormat.PlainText)            # the names come out of somebody else's file
+    # Buttons of our own: the standard ones are in English whatever the language.
+    accept = box.addButton(words.get("other_computer_open", "Open anyway"), QMessageBox.ButtonRole.AcceptRole)
+    cancel = box.addButton(words.get("dialog_cancel", "Cancel"), QMessageBox.ButtonRole.RejectRole)
+    box.setDefaultButton(cancel)
+    box.setEscapeButton(cancel)
+    box.exec()
+    accepted = box.clickedButton() == accept
+    box.deleteLater()
+    front_engine_logger.info(f"[choose_file] other computers accepted={accepted}")
+    return accepted
+
+
 def choose_file(
         trigger_ui: QWidget,
         file_filter: str,

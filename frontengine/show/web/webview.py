@@ -5,6 +5,7 @@ from PySide6.QtGui import QAction
 from PySide6.QtWebEngineWidgets import QWebEngineView
 from PySide6.QtWidgets import QMessageBox, QMenu
 
+from frontengine.show.web.local_page import load_page
 from frontengine.show.window_helpers import apply_overlay_window_flags, load_overlay_icon
 from frontengine.utils.logging.loggin_instance import front_engine_logger
 from frontengine.utils.multi_language.language_wrapper import language_wrapper
@@ -27,13 +28,13 @@ class WebWidget(QWebEngineView):
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
 
         if not is_file:
-            self.load(url)
+            load_page(self, QUrl(url))
         else:
             self.web_url = Path(url)
             if self.web_url.exists() and self.web_url.is_file():
                 source = QUrl.fromLocalFile(str(self.web_url))
                 front_engine_logger.info(f"[WebWidget] Loading local file: {self.web_url}")
-                self.load(source)
+                load_page(self, source)
             else:
                 front_engine_logger.error(f"[WebWidget] File not found: {url}")
                 message_box = QMessageBox(self)

@@ -17,6 +17,9 @@ Haben Sie etwas Heruntergeladenes geändert und kommt eine neue Version, fragt F
 Um Eigenes zu teilen, füllen Sie im selben Fenster *Veröffentlichen / aktualisieren* aus: die Datei, ein Vorschaubild unter 1 MB, einen Titel. Es ist zunächst
 nicht öffentlich, damit Sie es auf Steam ansehen können.
 
+Geteilte Einträge enthalten Bilder, Videos, Klänge, Modelle und Einstellungen. Einen Eintrag mit einem Programm oder einer Webseiten-Datei
+lehnt FrontEngine ab; Webadressen sind erlaubt. Pfade zu Dateien auf Ihrem Computer werden beim Veröffentlichen weggelassen.
+
 Ohne Steam liest *Workshop-Inhalte importieren* einen Ordner, den Sie schon haben.
 
 Möbelpakete

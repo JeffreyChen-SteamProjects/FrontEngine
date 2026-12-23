@@ -14,13 +14,16 @@ from frontengine.utils.workshop.workshop_content import classify_item, preset_fi
 from frontengine.utils.workshop.workshop_manifest import checked_tree, read_manifest, safe_path
 from frontengine.utils.workshop.workshop_package import validate_content
 from frontengine.utils.workshop.workshop_publications import PublicationStore, fingerprints, item_id
+from frontengine.utils.workshop.workshop_safety import (
+    DATA_SUFFIXES, PACKAGE_SUFFIXES, check_file_names, shareable_preset,
+)
 
 
 def validate_installed(root: Path) -> dict:
     """Retain bounded legacy import support without accepting arbitrary metadata."""
-    checked_tree(root)
     if (root / "workshop.json").exists():
         return validate_content(root)
+    check_file_names((path.name for path in checked_tree(root)), DATA_SUFFIXES | PACKAGE_SUFFIXES)
     kind = classify_item(root)
     if kind != "preset" or not preset_files(root):
         raise ValueError("This Workshop content format is unsupported")
@@ -113,7 +116,10 @@ class WorkshopCache:
         return root
 
     def import_preset(self, item: dict, name: str, repository) -> str:
-        """Import media into a separate lease directory, without overwriting presets."""
+        """Import media into a separate lease directory, without overwriting presets.
+
+        The preset keeps the paths of that media only: whatever else it points at is not the item's.
+        """
         from frontengine.user_setting.preset_repository import PresetRepository
         validate_installed(Path(item["path"]))
         if repository.exists(name):
@@ -129,5 +135,5 @@ class WorkshopCache:
             if len(files) != 1:
                 raise ValueError("Select a legacy item with exactly one preset")
             imported = isolated.import_preset(Path(files[0]))
-        repository.save(name, isolated.load(imported))
+        repository.save(name, shareable_preset(isolated.load(imported), isolated.directory))
         return name

@@ -14,21 +14,24 @@ from frontengine.utils.scene_format.scene_package import load_package, save_pack
 from frontengine.utils.workshop.workshop_manifest import (
     FORMAT, KINDS, VERSION, checked_tree, read_manifest, safe_path,
 )
+from frontengine.utils.workshop.workshop_safety import (
+    DATA_SUFFIXES, PACKAGE_SUFFIXES, check_file_names, check_scene_addresses, shareable_preset,
+)
+
+_PRESET_MEMBER = "preset.json"
+
 
 def validate_content(root: Path) -> dict:
     """Validate all files and the actual packaged payload before it is used."""
-    checked_tree(root)
+    check_file_names((path.name for path in checked_tree(root)), DATA_SUFFIXES | PACKAGE_SUFFIXES)
     manifest = read_manifest(root)
     entry = safe_path(root, manifest["entry"])
     if manifest["kind"] == "scene":
-        entries, lease = load_package(entry)
-        lease.cleanup()
-        if not entries:
-            raise ValueError("A Workshop scene must contain at least one layer")
+        _validate_scene(entry)
     elif manifest["kind"] == "preset":
         with zipfile.ZipFile(entry) as archive:
-            checked_members(archive)
-            read_json_member(archive, "preset.json")
+            _check_archive_names(archive)
+            read_json_member(archive, _PRESET_MEMBER)
         with tempfile.TemporaryDirectory(prefix="frontengine-preset-check-") as directory:
             PresetRepository(Path(directory)).import_package(entry)
     elif manifest["kind"] in ("home_furniture", "home_theme"):
@@ -38,6 +41,20 @@ def validate_content(root: Path) -> dict:
     else:
         raise ValueError("This Workshop content kind is unsupported")
     return manifest
+
+
+def _check_archive_names(archive: zipfile.ZipFile) -> None:
+    check_file_names(name for name, info in checked_members(archive).items() if not info.is_dir())
+
+
+def _validate_scene(source: Path) -> None:
+    entries, lease = load_package(source)
+    lease.cleanup()
+    if not entries:
+        raise ValueError("A Workshop scene must contain at least one layer")
+    with zipfile.ZipFile(source) as archive:
+        _check_archive_names(archive)
+    check_scene_addresses(entries if isinstance(entries, dict) else entries.entries)
 
 
 def _validate_home_pack(kind: str, source: Path):
@@ -82,6 +99,18 @@ def _copy_home_pack(kind: str, source: Path, content: Path) -> str:
     return f"content/{pack.identifier}"
 
 
+def _copy_preset(source: Path, target: Path) -> None:
+    """Copy the package without the paths on the author's computer, which would name their folders."""
+    with zipfile.ZipFile(source) as archive, zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as output:
+        _check_archive_names(archive)
+        document = shareable_preset(read_json_member(archive, _PRESET_MEMBER))
+        output.writestr(_PRESET_MEMBER, json.dumps(document, indent=4))
+        for info in archive.infolist():
+            if info.filename != _PRESET_MEMBER and not info.is_dir():
+                with archive.open(info) as reader, output.open(info.filename, "w") as writer:
+                    shutil.copyfileobj(reader, writer)
+
+
 def _copy_payload(kind: str, source: Path, content: Path) -> str:
     if source.is_symlink() or getattr(source.lstat(), "st_file_attributes", 0) & 0x400:
         raise ValueError("Publication sources cannot be links or junctions")
@@ -102,7 +131,7 @@ def _copy_payload(kind: str, source: Path, content: Path) -> str:
             save_package(entries, target)
         return "content/scene.fescene"
     if kind == "preset":
-        shutil.copyfile(source, content / "preset.zip")
+        _copy_preset(source, content / "preset.zip")
         return "content/preset.zip"
     raise ValueError("Unsupported Workshop content kind")
 

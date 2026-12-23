@@ -17,6 +17,9 @@ Se avete modificato qualcosa di scaricato e arriva una nuova versione, FrontEngi
 Per condividere qualcosa di vostro, compilate *Pubblica / aggiorna* nella stessa finestra: il file, un'immagine di anteprima sotto 1 MB, un titolo.
 All'inizio è privato, così potete prima guardarlo su Steam.
 
+I contenuti condivisi hanno immagini, video, suoni, modelli e impostazioni. FrontEngine rifiuta un contenuto con un programma o un file di
+pagina web; gli indirizzi web vanno bene. I percorsi dei file sul vostro computer vengono tolti quando pubblicate.
+
 Senza Steam, *Importa contenuti Workshop* legge una cartella che avete già.
 
 Pacchetti di mobili

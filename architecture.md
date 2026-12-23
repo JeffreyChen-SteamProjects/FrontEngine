@@ -46,7 +46,7 @@ on Steam (app 2793470) with Workshop import. JEditor embeds its main window as a
 | `tests/` | `tests/unit_test/` runs headless (`tests/conftest.py` forces offscreen); `tests/unit_test/start/` holds the launch scripts CI runs |
 | `docs/source/docs/` | Sphinx docs, one tree per UI language |
 | `exe/` | Packaged entry `start_front_engine.py`; Nuitka build `build_exe.py` |
-| `steam_assets/`, `Update Note.txt` | Steam store-art generator (`generate.py`) and pet home trailer recorder (`trailer.py`), both rendering the real app offscreen; Steam announcement (BBCode) |
+| `steam_assets/`, `Update Note.txt` | Steam store-art generator (`generate.py`; `--screenshots` for the screenshots alone; the capsules and library art are laid out in `capsules.py`) and store trailer recorder (`trailer.py`), both rendering the real main window offscreen on the painted desktop of `scene.py`; Steam announcement (BBCode) |
 | `pyproject.toml`, `stable.toml`, `MANIFEST.in` | Dev (`frontengine_dev`) and stable (`frontengine`) metadata; `release.yml` bumps both, after `tools/release_plan.py` checks the current version's tag: an untagged version (a release that stopped part-way) is finished at its own bump commit instead of bumped again. Package discovery is limited to `frontengine`, and `MANIFEST.in` keeps `tests/` out of the sdist |
 | `.github/workflows/` | `ci.yml` (compile, tests, wheel smoke run; a `commit-messages` job runs `tools/check_commit_attribution.py` on the commits a push or pull request adds), `nightly.yml` (cron only), `release.yml`, and `windows-exe.yml`, which `release.yml` calls after a successful publish to build the Nuitka standalone folder on Windows and attach it to the release as `FrontEngine-<version>-windows-x64.zip` (no `steam_api64.dll`; about 90 minutes; manual re-run via workflow_dispatch) |
 | `.github/requirements/` | `publish.in` and the hash-locked `publish.txt` generated from it: the only packages the `release.yml` job, which holds the PyPI token, installs. The build backend (`setuptools`) is in the lock too and the job builds with `python -m build --no-isolation`, so the build downloads nothing outside it. `tests/test_workflow_actions.py` guards it. Updated by hand with the `uv pip compile` command in `publish.in`; Dependabot is kept out of this folder because its regenerated lock drops `setuptools` |
@@ -187,6 +187,9 @@ background repository persistence retain their existing shutdown contracts.
   `shutdown_finished` and `MainRuntimeInUse` (a `RuntimeError`). The constructor's keywords, those
   names and their side effects are therefore a contract. PyBreeze inherits both entries
   through `EditorMain`.
+- **Import order**: `show/web/local_page.py` registers a URL scheme when it is imported, and Qt only accepts that before
+  the first web view of the process. A host that opens one before it imports `frontengine` still works, but local page
+  files then open without the pictures and scripts beside them.
 - **Release channel**: JEditor depends on the stable `frontengine` package. A change reaches it only
   after a `dev → main` release. `release.yml` copies `stable.toml` over `pyproject.toml` to build it.
 - **PySide6 pin**: it must match JEditor and PyBreeze. FrontEngine pins it in `pyproject.toml`,
@@ -230,6 +233,8 @@ Per-module changes go to `architecture_explore.md`. Refresh the "Last verified" 
 re-check this file.
 
 ## Workshop publication boundaries
+
+`utils/workshop/workshop_safety.py` holds the rules for content shared between users, applied when an item is published, staged from Steam and imported (the offline import included): files are of the types in `DATA_SUFFIXES` (no page files, no programs), a scene's WEB layers use http or https, and `shareable_preset` blanks every path that leads out of the item's own files. A page file is a program somebody else wrote, which is why shared content never brings one. For presets and scenes opened by hand, `other_computers` lists the network computers they name, and the import asks before it goes on.
 
 `utils/workshop/workshop_manifest.py` validates versioned scene/preset/pet-pack declarations and confines resources. `workshop_package.py` creates validated publication snapshots with explicit media only. Native publishing is implemented separately. Legacy empty/known presets remain readable; arbitrary metadata JSON cannot become preset settings. Preset ZIP imports validate archive limits and reject flat-name collisions before extraction.
 

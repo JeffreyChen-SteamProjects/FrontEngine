@@ -15,9 +15,9 @@ build:
 sphinx:
    configuration: docs/source/conf.py
 
-# Optionally build your docs in additional formats such as PDF and ePub
+# No PDF: Read the Docs finds several files in that output and then fails the whole build, web pages
+# included.
 formats:
-  - pdf
   - epub
 
 # Optional but recommended, declare the Python requirements required
