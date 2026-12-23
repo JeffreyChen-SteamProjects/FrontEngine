@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261223-07 | 2026-12-23 | 發版流程的 docutils 升到 0.23.1 | #done #ci #security | [2026-12.md](2026-12.md) |
 | U-20261223-06 | 2026-12-23 | 1.0.105 在 Steam 上線，創意工坊對所有人開放，並發佈更新公告 | #done #steam #workshop | [2026-12.md](2026-12.md) |
 | U-20261223-05 | 2026-12-23 | 確認視窗的按鈕跟著介面語言 | #done #i18n | [2026-12.md](2026-12.md) |
 | U-20261223-04 | 2026-12-23 | 本機網頁檔只讀得到自己的資料夾；修好線上文件的建置設定 | #done #security #docs | [2026-12.md](2026-12.md) |
@@ -516,7 +517,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | File | Period | Entries |
 |---|---|---:|
-| [2026-12.md](2026-12.md) | 2026-12 | 23 |
+| [2026-12.md](2026-12.md) | 2026-12 | 24 |
 | [2026-11-b.md](2026-11-b.md) | 2026-11 | 23 |
 | [2026-11.md](2026-11.md) | 2026-11 | 265 |
 | [2026-10.md](2026-10.md) | 2026-10 | 129 |
