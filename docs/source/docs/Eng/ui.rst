@@ -9,15 +9,15 @@ Each of these is called an overlay. You can have as many as you like, on every m
 Your first overlay
 ==================
 
-1. Open the :doc:`start` page and drop a file on it. Or choose a page on the left, such as *Video*, and pick a file there.
-2. It is on your screen. Change how see-through it is, its size or its volume, and you see the change at once.
+1. The middle of the window shows your screen in miniature. Drop a file on it. Or choose a page on the left, such as *Video*, and pick a file there.
+2. It is on your screen, and in the miniature. Drag it there to move it, and pull a corner to resize it. See :doc:`start`.
 3. Press *Close* on the same page to take it away.
 
 Clicks go through
 =================
 
-An overlay does not get in your way: clicks reach the window below it. To move an overlay, tick *Overlays take the mouse, so they can be dragged*
-on the :doc:`control_center` page first, or press ``Ctrl+Shift+L``. It remembers where you put it.
+An overlay does not get in your way: clicks reach the window below it. Move overlays in the miniature. To drag
+them on the screen itself, tick *Overlays take the mouse, so they can be dragged* on the :doc:`control_center` page first, or press ``Ctrl+Shift+L``.
 
 Clear the screen
 ================
@@ -38,7 +38,8 @@ What every page shares
 The window
 ==========
 
-The pages are on the left. ``Ctrl+B`` folds the list to icons. ``Ctrl+K`` finds any function or setting by a word. The menus on top are:
+The pages are on the left, and next to most of them is the miniature of your screen, so you see what a setting does. In a narrow window the page has the room
+to itself. ``Ctrl+B`` folds the list to icons. ``Ctrl+K`` finds any function or setting by a word. The menus on top are:
 
 * *Features*: every function, grouped by what it is for.
 * *Presets*: keep a setup and bring it back. See :doc:`presets`.

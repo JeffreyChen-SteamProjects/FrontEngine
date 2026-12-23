@@ -13,24 +13,12 @@ from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import QHBoxLayout, QPushButton, QWidget
 
+from frontengine.show.floating_style import BAR_STYLE, CORNER, EDGE, MUTED, SHEET, TEXT
 from frontengine.utils.screen_privacy import capture_affinity
 from frontengine.utils.multi_language.retranslate import retranslator, tr
 
 if TYPE_CHECKING:
     from frontengine.show.presentation.annotation_overlay import AnnotationOverlay
-
-# One look whatever the app theme: it floats over arbitrary screen content. Smoked glass, dark
-# enough for white text over anything.
-TEXT, SMOKE, EDGE, HOVER, PILL, ON_PILL = "#F4F8FA", "#E80E2430", "#66FFFFFF", "#33FFFFFF", "#F4F8FA", "#12303E"
-ACCENT, ON_ACCENT, MUTED = "#FFC691", "#33210F", "#93A9B4"
-STYLE = f"""
-QPushButton {{ color: {TEXT}; background: transparent; border: none; border-radius: 15px;
-    padding: 7px 14px; font-size: 13px; font-weight: 500; }}
-QPushButton:hover {{ background: {HOVER}; }}
-QPushButton:checked {{ color: {ON_PILL}; background: {PILL}; }}
-QPushButton#finishDrawing {{ color: {ON_ACCENT}; background: {ACCENT}; font-weight: 600; }}
-QToolTip {{ color: {ON_PILL}; background: {PILL}; border: none; padding: 4px 8px; }}
-"""
 
 GRIP_WIDTH = 22
 SWATCH = 22
@@ -100,7 +88,7 @@ class AnnotationToolbar(QWidget):
             layout.addWidget(button)
         for button in (*self.tool_buttons.values(), self.undo_button, self.clear_button, self.finish_button):
             button.setFocusPolicy(Qt.FocusPolicy.NoFocus)      # the layer keeps Esc and Ctrl+Z
-        self.setStyleSheet(STYLE)
+        self.setStyleSheet(BAR_STYLE)
         self.refresh()
 
     def refresh(self) -> None:
@@ -145,9 +133,9 @@ class AnnotationToolbar(QWidget):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.setPen(QPen(QColor(EDGE), 1))
-        painter.setBrush(QColor(SMOKE))
+        painter.setBrush(QColor(SHEET))
         box = self.rect().toRectF().adjusted(.5, .5, -.5, -.5)
-        painter.drawRoundedRect(box, box.height() / 2, box.height() / 2)
+        painter.drawRoundedRect(box, CORNER, CORNER)
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QColor(MUTED))
         for row in range(3):

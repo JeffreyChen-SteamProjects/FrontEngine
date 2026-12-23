@@ -1,5 +1,6 @@
 """Explicit monitor profile controls for already registered overlays."""
 from PySide6.QtWidgets import QCheckBox, QDialog, QLabel, QPushButton, QVBoxLayout, QHBoxLayout
+from frontengine.ui.dialog.dialog_kit import roomy
 from frontengine.utils.multi_language.retranslate import tr, translate, retranslator
 
 
@@ -9,7 +10,7 @@ class MonitorProfilesDialog(QDialog):
         self.service = service
         tr(self, 'monitors_title', setter='setWindowTitle')
         self.resize(660, 290)
-        layout = QVBoxLayout(self)
+        layout = roomy(QVBoxLayout(self))
         self.hint = tr(QLabel(), 'monitors_hint')
         self.hint.setWordWrap(True)
         layout.addWidget(self.hint)

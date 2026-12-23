@@ -22,7 +22,7 @@ from shiboken6 import isValid
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QAbstractItemView, QComboBox, QDialog, QDialogButtonBox, QGridLayout, QLabel, QPushButton,
+    QAbstractItemView, QComboBox, QDialog, QGridLayout, QLabel, QPushButton,
     QTableWidget, QTableWidgetItem, QWidget,
     QPlainTextEdit,
 )
@@ -38,7 +38,7 @@ from frontengine.utils.rules.rule_engine import (
 )
 
 from frontengine.utils.actions.action_registry import ACTION_LABELS
-from frontengine.ui.dialog.dialog_kit import button_row, roomy
+from frontengine.ui.dialog.dialog_kit import button_row, ok_cancel, roomy
 
 SETTING_KEY = "overlay_rules"
 
@@ -148,8 +148,7 @@ class RulesDialog(QDialog):
             "they hold.")
         self.hint_label.setWordWrap(True)
 
-        self.button_box = QDialogButtonBox(
-            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        self.button_box = ok_cancel()
         self.button_box.accepted.connect(self.accept)
         self.button_box.rejected.connect(self.reject)
     def _build_diagnostics(self) -> None:

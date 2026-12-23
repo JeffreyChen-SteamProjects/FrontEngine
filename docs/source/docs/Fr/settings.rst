@@ -11,7 +11,7 @@ Apparence et langue
 
 * **Langue** : sept langues. Le changement est immédiat et ne ferme rien.
 * **Thème** : clair, sombre, ou comme votre ordinateur. *Thème jour/nuit programmé* passe de l'un à l'autre tout seul.
-* **Arrière-plan d’après le fond d’écran** montre votre fond d'écran, flouté, derrière la fenêtre de FrontEngine.
+* **Afficher mon fond d'écran dans l'aperçu** met votre fond d'écran sous la miniature de l'écran. Désactivé, le fond est uni.
 
 Démarrage
 =========

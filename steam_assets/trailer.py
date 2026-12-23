@@ -333,21 +333,18 @@ def ease(t: float) -> float:
 # ----- the film ---------------------------------------------------------------------------------
 
 class Stage(QWidget):
-    """The film's window: the page on the backdrop the real main window paints."""
+    """The film's window: the page on the ground the real main window gives it."""
 
     def __init__(self, page: QWidget) -> None:
         super().__init__()
-        from frontengine.ui.style.backdrop import Backdrop
-        self.backdrop = Backdrop()
-        self.backdrop.set_use_wallpaper(False)
         page.setParent(self)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(page)
 
     def paintEvent(self, event) -> None:
-        painter = QPainter(self)
-        self.backdrop.paint(painter, self.rect(), "dark", self.devicePixelRatioF())
+        from frontengine.ui.style.tokens import palette_for
+        QPainter(self).fillRect(self.rect(), QColor(palette_for("dark")["window"]))
 
 
 class Film:

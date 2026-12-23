@@ -17,10 +17,11 @@ from typing import Optional
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (
-    QAbstractItemView, QCheckBox, QDialog, QDialogButtonBox, QGridLayout, QLabel, QLineEdit,
+    QAbstractItemView, QCheckBox, QDialog, QGridLayout, QLabel, QLineEdit,
     QListWidget, QListWidgetItem, QPushButton, QWidget,
 )
 
+from frontengine.ui.dialog.dialog_kit import close_only, roomy
 from frontengine.user_setting.user_setting_file import user_setting_dict, write_user_setting
 from frontengine.utils.clipboard.clipboard_history import ClipboardHistory, preview
 from frontengine.utils.logging.loggin_instance import front_engine_logger
@@ -70,10 +71,10 @@ class ClipboardDialog(QDialog):
             "passwords.")
         self.hint_label.setWordWrap(True)
 
-        self.button_box = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        self.button_box = close_only()
         self.button_box.rejected.connect(self.reject)
 
-        layout = QGridLayout(self)
+        layout = roomy(QGridLayout(self))
         layout.addWidget(self.search_edit, 0, 0, 1, 4)
         layout.addWidget(self.entry_list, 1, 0, 1, 4)
         layout.addWidget(self.copy_button, 2, 0)

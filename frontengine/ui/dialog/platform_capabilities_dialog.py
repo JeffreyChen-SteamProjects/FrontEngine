@@ -1,5 +1,6 @@
 """Read-only platform prerequisites and adapter failures; never enables capture."""
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QPushButton, QTableWidget, QTableWidgetItem
+from frontengine.ui.dialog.dialog_kit import roomy
 from frontengine.utils.platform_info.capabilities import platform_capabilities
 from frontengine.utils.multi_language.retranslate import tr, translate, retranslator
 
@@ -10,7 +11,7 @@ class PlatformCapabilitiesDialog(QDialog):
         self.provider = provider
         tr(self, 'platform_title', setter='setWindowTitle')
         self.resize(860, 420)
-        layout = QVBoxLayout(self)
+        layout = roomy(QVBoxLayout(self))
         hint = tr(QLabel(), 'platform_hint')
         hint.setWordWrap(True)
         layout.addWidget(hint)

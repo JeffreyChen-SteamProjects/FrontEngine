@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QLineE
                               QPushButton, QCheckBox, QListWidget, QListWidgetItem,
                               QAbstractItemView, QPlainTextEdit, QFileDialog, QMessageBox)
 
+from frontengine.ui.dialog.dialog_kit import roomy
 from frontengine.utils.multi_language.retranslate import tr, retranslator, translate
 
 
@@ -22,7 +23,7 @@ class AssetLibraryDialog(QDialog):
         self.last_references = None
         tr(self, 'assets_title', setter='setWindowTitle')
         self.resize(900, 750)
-        layout = QVBoxLayout(self)
+        layout = roomy(QVBoxLayout(self))
         self.search, self.favorites = QLineEdit(), tr(QCheckBox(), 'assets_favorites')
         self.search.setMaxLength(256)
         tr(self.search, 'assets_search', setter='setPlaceholderText')

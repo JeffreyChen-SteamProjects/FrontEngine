@@ -188,6 +188,10 @@ class BaseWidget(QWidget):
         if user_setting_dict.get("low_power") and hasattr(self, "set_low_power"):
             self.set_low_power(True)
 
+    def keep_place(self) -> None:
+        """Whoever opens it says where it goes: the remembered place is left aside."""
+        self._geometry_restored = True
+
     def restore_saved_geometry(self) -> None:
         """若這類覆蓋層有記住的位置就套用（使用者拖曳過才會有）。"""
         if not self.overlay_remembers_geometry:

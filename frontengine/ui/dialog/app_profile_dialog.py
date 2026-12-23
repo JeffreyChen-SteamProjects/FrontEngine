@@ -11,7 +11,7 @@ from __future__ import annotations
 from typing import Dict, Optional
 
 from PySide6.QtWidgets import (
-    QAbstractItemView, QComboBox, QDialog, QDialogButtonBox, QGridLayout, QLabel, QPushButton,
+    QAbstractItemView, QComboBox, QDialog, QGridLayout, QLabel, QPushButton,
     QTableWidget, QTableWidgetItem, QWidget,
 )
 
@@ -22,7 +22,7 @@ from frontengine.utils.logging.loggin_instance import front_engine_logger
 from frontengine.utils.multi_language.language_wrapper import language_wrapper
 from frontengine.utils.multi_language.retranslate import tr
 from frontengine.utils.smart_pause.pause_rules import normalize_app_name
-from frontengine.ui.dialog.dialog_kit import button_row, roomy, save_or_tell
+from frontengine.ui.dialog.dialog_kit import button_row, ok_cancel, roomy, save_or_tell
 
 
 def _t(key: str, fallback: str) -> str:
@@ -60,8 +60,7 @@ class AppProfileDialog(QDialog):
             "there is nothing to apply.")
         self.hint_label.setWordWrap(True)
 
-        self.button_box = QDialogButtonBox(
-            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        self.button_box = ok_cancel()
         self.button_box.accepted.connect(self.accept)
         self.button_box.rejected.connect(self.reject)
 

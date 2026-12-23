@@ -1,10 +1,7 @@
-"""The glass look: panels over a blurred backdrop, and a window that folds away."""
-from functools import reduce
-
-import numpy
+"""Panels, sections that fold, the overlay status and a navigation that folds away."""
 import pytest
-from PySide6.QtCore import QRect, QSize, Qt
-from PySide6.QtGui import QColor, QImage, QPainter, QResizeEvent
+from PySide6.QtCore import QSize, Qt
+from PySide6.QtGui import QColor, QResizeEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QLabel, QLineEdit, QSpinBox, QWidget
 
@@ -13,11 +10,9 @@ from frontengine.ui.nav.shell import (
 )
 from frontengine.ui.nav.sidebar import KIND_PAGE, RAIL_WIDTH, ROLE_KIND, SIDEBAR_WIDTH, NavigationSidebar
 from frontengine.ui.page.layout_kit import FOLDED_KEY, SHORT_PAGE, SettingPage
-from frontengine.ui.style import backdrop as backdrop_module
-from frontengine.ui.style.app_style import apply_app_style, relative_luminance
-from frontengine.ui.style.backdrop import Backdrop, built_in, tinted
-from frontengine.ui.style.glass import colors_of, tone_of
-from frontengine.ui.style.tokens import DARK, LIGHT, palette_for
+from frontengine.ui.style.app_style import apply_app_style
+from frontengine.ui.style.panels import tone_of
+from frontengine.ui.style.tokens import DARK, LIGHT
 from frontengine.user_setting.user_setting_file import user_setting_dict
 
 
@@ -49,86 +44,6 @@ def _page(lifetime_factory, sections=3):
     return page, made
 
 
-def _over(ground, token):
-    color = QColor(token)
-    alpha = color.alphaF()
-    return ground * (1 - alpha) + numpy.array([color.red(), color.green(), color.blue()]) * alpha
-
-
-def _contrast(first, second):
-    names = ["#%02x%02x%02x" % tuple(int(round(float(channel))) for channel in color) for color in (first, second)]
-    lighter, darker = sorted((relative_luminance(name) for name in names), reverse=True)
-    return (lighter + .05) / (darker + .05)
-
-
-LAYERS = {"bare": [], "panel": ["glass"], "pet panel": ["glass_warm"], "nested": ["glass", "glass_nested"],
-          "field": ["glass", "well"]}
-
-
-@pytest.mark.parametrize("tone", ["light", "dark"])
-def test_text_reads_over_any_wallpaper(tone):
-    """The wallpaper is the user's: pure white, black and every saturated corner have to work."""
-    colors = palette_for(tone)
-    corners = numpy.array([[(red, green, blue) for red in (0, 128, 255) for green in (0, 128, 255)
-                            for blue in (0, 128, 255)]], dtype=numpy.float32)
-    own = built_in(tone).reshape(-1, 3)
-    grounds = [*tinted(corners, tone)[0], own[own.sum(1).argmax()], own[own.sum(1).argmin()]]
-    for layer, stack in LAYERS.items():
-        for name, least in (("text", 4.5), ("muted", 4.2 if layer == "nested" else 4.5)):
-            ink = QColor(colors[name])
-            ink = numpy.array([ink.red(), ink.green(), ink.blue()])
-            worst = min(_contrast(reduce(_over, [colors[key] for key in stack], ground), ink) for ground in grounds)
-            assert worst >= least, (tone, layer, name, worst)
-
-
-def test_the_wallpaper_is_blurred_tinted_and_noticed_when_it_changes(tmp_path):
-    picture = tmp_path / "wallpaper.png"
-
-    def write(left, right):
-        image = QImage(320, 180, QImage.Format.Format_RGB32)
-        image.fill(QColor(left))
-        painter = QPainter(image)
-        painter.fillRect(QRect(160, 0, 160, 180), QColor(right))
-        painter.end()
-        assert image.save(str(picture))
-
-    write("#c02020", "#2020c0")
-    backdrop = Backdrop(lambda: picture)
-    assert backdrop.refresh() and backdrop.shows_wallpaper
-    first = backdrop.image("dark")
-    left, middle, right = (first.pixelColor(x, 130) for x in (20, 240, 460))
-    assert left.red() > left.blue() and right.blue() > right.red()
-    assert abs(middle.red() - middle.blue()) < abs(left.red() - left.blue())      # no hard edge survives
-    assert not backdrop.refresh()
-    write("#20c020", "#20c020ff")
-    import os
-    os.utime(picture, (1, 1))
-    assert backdrop.refresh()
-    assert backdrop.image("dark").pixelColor(20, 130).green() > left.green()
-    assert backdrop.set_use_wallpaper(False) and not backdrop.shows_wallpaper
-
-
-@pytest.mark.parametrize("content", [b"", b"not a picture", None])
-def test_an_unusable_wallpaper_falls_back_to_the_built_in_picture(tmp_path, content):
-    path = tmp_path / "wallpaper.jpg"
-    if content is not None:
-        path.write_bytes(content)
-    backdrop = Backdrop(lambda: path)
-    backdrop.refresh()
-    assert not backdrop.shows_wallpaper
-    for tone in ("light", "dark"):
-        assert not backdrop.image(tone).isNull()
-
-
-def test_a_huge_wallpaper_file_is_not_read(tmp_path, monkeypatch):
-    path = tmp_path / "wallpaper.png"
-    QImage(8, 8, QImage.Format.Format_RGB32).save(str(path))
-    monkeypatch.setattr(backdrop_module, "MAX_FILE_BYTES", 10)
-    backdrop = Backdrop(lambda: path)
-    backdrop.refresh()
-    assert not backdrop.shows_wallpaper
-
-
 def test_the_tone_comes_from_the_window_not_from_a_panel_inside_it():
     window = QWidget()
     inner = QWidget(window)
@@ -140,52 +55,7 @@ def test_the_tone_comes_from_the_window_not_from_a_panel_inside_it():
     window.close()
 
 
-def test_pet_pages_wear_a_warm_panel():
-    page, child = QWidget(), QWidget()
-    child.setParent(page)
-    apply_app_style(page, "light")
-    assert colors_of(child)["glass"] == LIGHT["glass"]
-    page.setProperty("inkStyle", True)
-    assert colors_of(child)["glass"] == LIGHT["glass_warm"]
-    page.close()
-
-
-@pytest.mark.parametrize("theme", ["light", "dark"])
-def test_the_backdrop_shows_through_every_page(make_main_window, theme):
-    window = make_main_window({"language": "English", "theme": theme})
-    window.startup_setting()
-    window.showNormal()
-    window.resize(1200, 820)
-    _settle()
-    ground = window.backdrop.image(theme).scaled(window.size())
-    for index in range(window.page_stack.count()):
-        window.sidebar.select_page(index)
-        _settle()
-        image = window.grab().toImage()
-        ratio = image.devicePixelRatio()
-        # beside the centred column, level with the page's title: nothing is there but the backdrop
-        x, y = window.width() - 16, 200
-        seen, expected = image.pixelColor(round(x * ratio), round(y * ratio)), ground.pixelColor(x, y)
-        for channel in ("red", "green", "blue"):
-            assert abs(getattr(seen, channel)() - getattr(expected, channel)()) <= 6, type(
-                window.page_stack.widget(index)).__name__
-
-
-def test_the_wallpaper_choice_is_kept_and_applied(make_main_window, monkeypatch, tmp_path):
-    picture = tmp_path / "desk.png"
-    image = QImage(64, 36, QImage.Format.Format_RGB32)
-    image.fill(QColor("#208040"))
-    image.save(str(picture))
-    monkeypatch.setattr(backdrop_module, "desktop_wallpaper", lambda: picture)
-    window = make_main_window({"language": "English", "theme": "dark"})
-    assert window.backdrop.shows_wallpaper and window.wallpaper_backdrop_action.isChecked()
-    window.wallpaper_backdrop_action.trigger()
-    assert user_setting_dict["wallpaper_backdrop"] is False and not window.backdrop.shows_wallpaper
-    again = make_main_window({"language": "English", "theme": "dark", "wallpaper_backdrop": False})
-    assert not again.backdrop.shows_wallpaper and not again.wallpaper_backdrop_action.isChecked()
-
-
-def test_a_section_is_a_panel_lighter_than_the_dark_backdrop(*, lifetime_factory):
+def test_a_section_is_a_panel_lighter_than_the_dark_window(*, lifetime_factory):
     page, (section, *_rest) = _page(lifetime_factory)
     apply_app_style(page, "dark")
     page.resize(900, 700)
@@ -214,17 +84,20 @@ def test_the_status_bar_counts_what_is_on_screen_and_offers_the_right_action():
     asked, closed = [], []
     bar.toggle_requested.connect(asked.append)
     bar.close_requested.connect(lambda: closed.append(True))
-    assert (bar.visible_count, bar.hidden_count) == (1, 1) and "1" in bar.text.text()
+    assert (bar.visible_count, bar.hidden_count) == (1, 1)
+    assert "1" in bar.text.text()
     bar.toggle_button.click()
     shown.hide()
     bar.refresh()
     hide_text = bar.toggle_button.text()
     bar.toggle_button.click()
     bar.close_button.click()
-    assert asked == [True, False] and closed == [True]
+    assert asked == [True, False]
+    assert closed == [True]
     overlays.clear()
     bar.refresh()
-    assert not bar.toggle_button.isEnabled() and not bar.close_button.isEnabled()
+    assert not bar.toggle_button.isEnabled()
+    assert not bar.close_button.isEnabled()
     assert bar.toggle_button.text() != hide_text
     for widget in (shown, hidden, bar):
         widget.close()
@@ -258,11 +131,13 @@ def test_the_status_bar_acts_on_the_control_center(make_main_window):
         bar.refresh()
         assert bar.visible_count == 1
         bar.toggle_button.click()
-        assert not overlay.isVisible() and bar.hidden_count == 1
+        assert not overlay.isVisible()
+        assert bar.hidden_count == 1
         bar.toggle_button.click()
         assert overlay.isVisible()
         bar.close_button.click()
-        assert window.image_setting_ui.image_widget_list == [] and bar.visible_count == 0
+        assert window.image_setting_ui.image_widget_list == []
+        assert bar.visible_count == 0
     finally:
         overlay.close()
     window.resize(1200, 500)
@@ -279,7 +154,9 @@ def test_every_section_folds_from_its_heading_and_is_remembered(*, lifetime_fact
     tall = first.height()
     QTest.mouseClick(first.title_label, Qt.MouseButton.LeftButton)
     _settle()
-    assert not first.expanded and not first.content.isVisible() and first.height() < tall
+    assert not first.expanded
+    assert not first.content.isVisible()
+    assert first.height() < tall
     assert user_setting_dict[FOLDED_KEY] == {"SettingPage/tab_video_text:0": True}
     page.close()
     again, reopened = _page(lifetime_factory)
@@ -336,7 +213,8 @@ def test_fold_all_leaves_an_always_open_section_alone(*, lifetime_factory):
 def test_a_small_page_has_no_fold_all_and_damaged_settings_are_ignored(*, lifetime_factory):
     user_setting_dict[FOLDED_KEY] = ["not", "a", "mapping"]
     page, sections = _page(lifetime_factory, sections=2)
-    assert page.fold_all_button is None and all(section.expanded for section in sections)
+    assert page.fold_all_button is None
+    assert all(section.expanded for section in sections)
     sections[1].toggle_button.click()
     assert user_setting_dict[FOLDED_KEY] == {"SettingPage/tab_video_text:1": True}
     page.close()
@@ -351,7 +229,8 @@ def test_a_short_page_gives_its_height_to_the_controls(*, lifetime_factory):
     tall = page.banner.height()
     page.resize(800, SHORT_PAGE - 80)
     _settle()
-    assert not page.subtitle_label.isVisible() and page.banner.height() < tall
+    assert not page.subtitle_label.isVisible()
+    assert page.banner.height() < tall
     page.resize(800, SHORT_PAGE + 80)
     _settle()
     assert page.subtitle_label.isVisible()
@@ -377,6 +256,19 @@ def _panel():
     return NavigationPanel(sidebar)
 
 
+def test_a_narrow_header_leaves_the_name_and_the_words_out(make_main_window):
+    window = make_main_window({"language": "English", "theme": "light"})
+    window.resize(1360, 760)
+    window.show()
+    _settle()
+    assert window.brand.name.isVisible()
+    assert window.command_search_button.caption.isVisible()
+    window.resize(820, 600)
+    _settle()
+    assert not window.brand.name.isVisible()
+    assert not window.command_search_button.caption.isVisible()
+
+
 def test_the_sidebar_folds_to_a_rail_of_icons_with_names_as_tool_tips():
     panel = _panel()
     chosen = []
@@ -386,8 +278,9 @@ def test_the_sidebar_folds_to_a_rail_of_icons_with_names_as_tool_tips():
     panel.show()
     panel.fold_button.click()
     _settle()
-    assert panel.compact and panel.sidebar.width() == RAIL_WIDTH and panel.maximumWidth() == RAIL_PANEL_WIDTH
-    assert not panel.brand.name.isVisible() and not panel.search.caption.isVisible()
+    assert panel.compact
+    assert panel.sidebar.width() == RAIL_WIDTH
+    assert panel.maximumWidth() == RAIL_PANEL_WIDTH
     for row in range(panel.sidebar.count()):
         item = panel.sidebar.item(row)
         if item.data(ROLE_KIND) == KIND_PAGE:
@@ -398,7 +291,8 @@ def test_the_sidebar_folds_to_a_rail_of_icons_with_names_as_tool_tips():
     assert requested == [1]
     panel.fold_button.click()
     _settle()
-    assert not panel.compact and panel.sidebar.width() == SIDEBAR_WIDTH and panel.brand.name.isVisible()
+    assert not panel.compact
+    assert panel.sidebar.width() == SIDEBAR_WIDTH
     assert chosen == [True, False]
     panel.close()
 
@@ -416,9 +310,11 @@ def test_the_rail_shows_every_page_and_never_folds_a_group():
     sidebar.set_compact(True)
     assert not page.isHidden()
     sidebar.itemClicked.emit(group)
-    assert not page.isHidden() and changed == []
+    assert not page.isHidden()
+    assert changed == []
     sidebar.set_compact(False)
-    assert page.isHidden() and sidebar.collapsed_groups() == ["nav_group_work"]
+    assert page.isHidden()
+    assert sidebar.collapsed_groups() == ["nav_group_work"]
     sidebar.set_compact(True)
     sidebar.setCurrentItem(page)                     # picked on the rail: not hidden away on opening
     sidebar.set_compact(False)
@@ -437,22 +333,11 @@ def test_a_playing_sound_is_neither_shown_nor_hidden(make_main_window):
     bar.refresh()
     try:
         assert (bar.visible_count, bar.hidden_count) == (0, 0)
-        assert not bar.toggle_button.isEnabled() and bar.close_button.isEnabled()
+        assert not bar.toggle_button.isEnabled()
+        assert bar.close_button.isEnabled()
     finally:
         sound.close()
         window.sound_player_setting_ui.sound_widget_list.clear()
-
-
-def test_a_wallpaper_on_the_network_is_never_touched(monkeypatch, tmp_path):
-    from pathlib import Path
-    monkeypatch.setenv("APPDATA", str(tmp_path))
-    remote = Path(r"\\server\share\wall.jpg")
-    assert backdrop_module.is_remote(remote) and not backdrop_module.is_remote(tmp_path / "wall.png")
-    copy = backdrop_module.local_wallpaper(remote)
-    assert copy.name == "TranscodedWallpaper" and tmp_path in copy.parents
-    assert backdrop_module.local_wallpaper(tmp_path / "wall.png") == tmp_path / "wall.png"
-    monkeypatch.delenv("APPDATA")
-    assert backdrop_module.local_wallpaper(remote) is None and backdrop_module.local_wallpaper(None) is None
 
 
 def test_a_narrow_window_folds_the_sidebar_by_itself_and_gives_it_back():
@@ -470,7 +355,8 @@ def test_a_narrow_window_folds_the_sidebar_by_itself_and_gives_it_back():
     panel.set_window_width(NARROW_WINDOW - 1)
     assert panel.compact
     panel.set_window_width(NARROW_WINDOW + 100)
-    assert not panel.compact and chosen == []        # none of it is the stored choice
+    assert not panel.compact        # none of it is the stored choice
+    assert chosen == []
     panel.close()
 
 
@@ -491,12 +377,14 @@ def test_the_window_remembers_the_fold_and_shrinks_past_the_open_sidebar(make_ma
     _settle()
     assert not window.navigation.compact
     window.navigation.fold_button.click()
-    assert window.navigation.compact and user_setting_dict["sidebar_compact"] is True
+    assert window.navigation.compact
+    assert user_setting_dict["sidebar_compact"] is True
     window.navigation.fold_button.click()
     assert user_setting_dict["sidebar_compact"] is False
     window.resize(536, 500)
     _settle()
-    assert window.width() == 536 and window.navigation.compact
+    assert window.width() == 536
+    assert window.navigation.compact
     assert user_setting_dict["sidebar_compact"] is False
     window.resize(1200, 700)
     _settle()
@@ -511,7 +399,7 @@ def test_a_stored_fold_is_applied_at_startup(make_main_window):
     assert window.navigation.compact
 
 
-def test_the_selected_page_is_a_solid_pill():
+def test_the_selected_page_is_a_solid_block():
     panel = _panel()
     apply_app_style(panel, "light")
     panel.resize(PANEL_WIDTH, 500)
@@ -524,7 +412,7 @@ def test_the_selected_page_is_a_solid_pill():
     image = sidebar.viewport().grab().toImage()
     ratio = image.devicePixelRatio()
     pixel = image.pixelColor(round((rect.right() - 20) * ratio), round(rect.center().y() * ratio))
-    assert pixel.name() == QColor(LIGHT["pill"]).name()
+    assert pixel.name() == QColor(LIGHT["selected"]).name()
     panel.close()
 
 

@@ -1,5 +1,6 @@
 """Workshop management with lazy Steam initialization and background file work."""
 from __future__ import annotations
+from frontengine.ui.dialog.dialog_kit import roomy
 from frontengine.ui.runtime_lifetime import captured_lifetime
 
 from pathlib import Path
@@ -60,7 +61,7 @@ class WorkshopDialog(QDialog):
         service.availability_changed.connect(self._availability)
         self.resize(850, 750)
         retranslator.bind(self, "workshop_manage", setter="setWindowTitle")
-        layout = QVBoxLayout(self)
+        layout = roomy(QVBoxLayout(self))
         self.page = SettingPage("workshop_manage", "workshop_manage_hint", lifetime=self.lifetime)
         layout.addWidget(self.page)
         self._build_session()

@@ -73,9 +73,9 @@ def _never_read_the_real_workshop_folder(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _never_read_the_real_wallpaper(monkeypatch):
-    """The window's backdrop would take the developer's own wallpaper; tests use the built-in one."""
-    from frontengine.ui.style import backdrop
-    monkeypatch.setattr(backdrop, "desktop_wallpaper", lambda: None)
+    """The stage would show the developer's own wallpaper; tests have a plain one."""
+    from frontengine.ui.stage import wallpaper
+    monkeypatch.setattr(wallpaper, "desktop_wallpaper", lambda: None)
 
 
 @pytest.fixture(scope="session", autouse=True)

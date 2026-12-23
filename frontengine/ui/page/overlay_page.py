@@ -9,6 +9,8 @@ from __future__ import annotations
 from contextlib import contextmanager
 from typing import Callable, Optional
 
+from PySide6.QtCore import QPoint
+from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import QCheckBox, QLabel, QPushButton, QWidget
 
 from frontengine.ui.page.layout_kit import Section, SettingPage
@@ -20,6 +22,7 @@ from frontengine.ui.page.utils import (
 )
 from frontengine.ui.page.value_slider import ValueSlider
 from frontengine.ui.runtime_lifetime import OwnedWidgetList, owned_action
+from frontengine.ui.stage.layer import place_at
 from frontengine.utils.multi_language.retranslate import retranslator, tr
 
 Text = tuple[str, str]                      # a language key and its English
@@ -37,6 +40,7 @@ class OverlayPage(SettingPage):
         self.show_on_bottom_checkbox: Optional[QCheckBox] = None
         self._latest: list[QWidget] = []        # what the last start put up, one per screen
         self._restoring = False
+        self._at: Optional[QPoint] = None       # where on the desktop, instead of what the page says
 
     # ----- building ------------------------------------------------------------------------
 
@@ -91,6 +95,12 @@ class OverlayPage(SettingPage):
     def present(self, create: Callable[[object], QWidget]) -> list[QWidget]:
         """Create one overlay per chosen screen and show it there; settings now follow these."""
         shown: list[QWidget] = []
+        if self._at is not None:
+            screen = QGuiApplication.screenAt(self._at) or QGuiApplication.primaryScreen()
+            shown.append(create(screen))
+            place_at(shown[0], self._at, screen)
+            self.show_latest(shown)
+            return shown
 
         def factory(monitor):
             widget = create(monitor)
@@ -105,6 +115,15 @@ class OverlayPage(SettingPage):
         if shown:
             self.show_latest(shown)
         return shown
+
+    @contextmanager
+    def placed_at(self, point: QPoint):
+        """What is started meanwhile goes to this place on the desktop, as one window."""
+        self._at = point
+        try:
+            yield
+        finally:
+            self._at = None
 
     def show_latest(self, widgets: list[QWidget]) -> None:
         """From here on the settings change these."""

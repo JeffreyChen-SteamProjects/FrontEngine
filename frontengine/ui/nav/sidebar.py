@@ -8,7 +8,7 @@
 清單項目不是 QWidget，沒辦法交給 retranslator 的 bind() 用弱參考持有，所以改用
 bind_call() 這個逃生口——換語言時整份重寫一次。
 
-The left-hand navigation: the pages as a grouped list on a glass panel.
+The left-hand navigation: the pages as a grouped list.
 
 Sixteen tabs in one row grew scroll arrows as soon as the window narrowed, and
 sixteen words side by side gave no clue which belonged together. As a sidebar it
@@ -19,7 +19,8 @@ List items are not QWidgets, so the retranslator cannot hold them weakly through
 bind(); this uses the bind_call() escape hatch and rewrites the lot on a
 language change.
 
-Rows are painted by their own delegate: the selected page is a solid pill.
+Rows are painted by their own delegate: a page that puts something on the desktop
+carries the colour of its kind, the same one its overlays have on the stage.
 ``set_compact`` folds the list to a rail of icons. Page rows share the list's
 height, so every page is in sight without scrolling in all but a short window.
 """
@@ -28,17 +29,18 @@ from __future__ import annotations
 from typing import List, Optional, Tuple
 
 from PySide6.QtCore import QEvent, QRect, QRectF, QSize, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPen
+from PySide6.QtGui import QColor, QFont, QPainter, QPen
 from PySide6.QtWidgets import QListWidget, QListWidgetItem, QStyle, QStyledItemDelegate
 
-from frontengine.ui.style.glass import tone_of
 from frontengine.ui.style.nav_icons import ICON_SIZE, icon
-from frontengine.ui.style.tokens import palette_for
+from frontengine.ui.style.panels import paint_mark, tone_of
+from frontengine.ui.style.tokens import RADIUS, palette_for
 from frontengine.utils.multi_language.retranslate import retranslator, translate
 
-SIDEBAR_WIDTH = 196
-RAIL_WIDTH = 46                        # folded: icons only
-ROW_HEIGHT, GROUP_HEIGHT, DIVIDER_HEIGHT = 36, 24, 14
+SIDEBAR_WIDTH = 192
+RAIL_WIDTH = 44                        # folded: icons only
+ROW_HEIGHT, GROUP_HEIGHT, DIVIDER_HEIGHT = 36, 32, 14
+MARK = 26                              # the picture of a page, smaller in a low row
 ROW_HEIGHT_MIN = 26                    # a page row in a short window; below this the list scrolls
 
 # 群組標題與分頁列用 UserRole 區分，樣式與點擊行為都看這個值。
@@ -57,7 +59,7 @@ KIND_PAGE = "page"
 
 
 class NavigationDelegate(QStyledItemDelegate):
-    """Draws the list: quiet group captions, pages with the selected one on a pill, and the rail."""
+    """Draws the list: quiet group captions, pages with their marks, and the rail."""
 
     def paint(self, painter: QPainter, option, index) -> None:
         sidebar = self.parent()
@@ -81,45 +83,44 @@ class NavigationDelegate(QStyledItemDelegate):
     @staticmethod
     def _paint_divider(painter, option, colors, compact: bool) -> None:
         middle, half = QRectF(option.rect).center(), 9 if compact else option.rect.width() // 2 - 14
-        painter.setPen(QPen(QColor(colors["well_edge"]), 1.5))
+        painter.setPen(QPen(QColor(colors["line"]), 1))
         painter.drawLine(int(middle.x()) - half, int(middle.y()), int(middle.x()) + half, int(middle.y()))
 
     def _paint_group(self, painter, option, index, colors) -> None:
         font = QFont(option.font)
-        font.setPixelSize(11)
+        font.setPixelSize(12)
         painter.setFont(font)
         hovered = bool(option.state & QStyle.StateFlag.State_MouseOver)
         painter.setPen(QColor(colors["text" if hovered else "muted"]))
-        self._text(painter, QRect(option.rect).adjusted(14, 6, -30, 0), index.data(Qt.ItemDataRole.DisplayRole))
+        self._text(painter, QRect(option.rect).adjusted(8, 8, -30, 0), index.data(Qt.ItemDataRole.DisplayRole))
         chevron = index.data(Qt.ItemDataRole.DecorationRole)
         if chevron is not None:
-            chevron.paint(painter, QRect(option.rect.right() - 28, option.rect.center().y() - 4, 14, 14))
+            chevron.paint(painter, QRect(option.rect.right() - 28, option.rect.center().y() - 3, 14, 14))
 
     def _paint_page(self, painter, option, index, colors, compact: bool) -> None:
         selected = bool(option.state & QStyle.StateFlag.State_Selected)
         hovered = bool(option.state & QStyle.StateFlag.State_MouseOver)
-        pill = QRectF(option.rect).adjusted(1, 2, -1, -2)
+        row = QRectF(option.rect).adjusted(0, 1, 0, -1)
         if selected or hovered:
             painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(QColor(colors["pill" if selected else "glass_hover"]))
-            painter.drawRoundedRect(pill, pill.height() / 2, pill.height() / 2)
+            painter.setBrush(QColor(colors["selected" if selected else "hover"]))
+            painter.drawRoundedRect(row, RADIUS, RADIUS)
         if option.state & QStyle.StateFlag.State_HasFocus and not selected:
             painter.setPen(QPen(QColor(colors["accent_line"]), 1.5))
             painter.setBrush(Qt.BrushStyle.NoBrush)
-            painter.drawRoundedRect(pill.adjusted(1, 1, -1, -1), pill.height() / 2, pill.height() / 2)
-        size = ICON_SIZE.width()
-        left = option.rect.center().x() - size // 2 + 1 if compact else option.rect.left() + 14
-        mark = index.data(Qt.ItemDataRole.DecorationRole)
-        if mark is not None:
-            mark.paint(painter, QRect(left, option.rect.center().y() - size // 2 + 1, size, size),
-                       Qt.AlignmentFlag.AlignCenter, QIcon.Mode.Selected if selected else QIcon.Mode.Normal)
+            painter.drawRoundedRect(row.adjusted(1, 1, -1, -1), RADIUS, RADIUS)
+        ink = colors["on_selected" if selected else "text"]
+        size = min(MARK, option.rect.height() - 6)
+        left = row.center().x() - size / 2 if compact else row.left() + 8
+        paint_mark(painter, QRectF(left, row.center().y() - size / 2, size, size),
+                   index.data(ROLE_ICON) or "extension", colors, ink=ink)
         if compact:
             return
         font = QFont(option.font)
         font.setWeight(QFont.Weight.DemiBold if selected else QFont.Weight.Normal)
         painter.setFont(font)
-        painter.setPen(QColor(colors["on_pill" if selected else "text"]))
-        self._text(painter, QRect(option.rect).adjusted(14 + size + 11, 0, -12, 0),
+        painter.setPen(QColor(ink))
+        self._text(painter, QRect(option.rect).adjusted(8 + MARK + 10, 0, -8, 0),
                    index.data(Qt.ItemDataRole.DisplayRole))
 
 
@@ -156,7 +157,7 @@ class NavigationSidebar(QListWidget):
     def add_group(self, title_key: str, fallback: str = "") -> QListWidgetItem:
         """加一列群組標題。標題不能被選取；點它會收合或展開該組。
         A group heading: never selected; clicking it folds or unfolds the group."""
-        item = QListWidgetItem(translate(title_key, fallback).upper())
+        item = QListWidgetItem(translate(title_key, fallback))
         item.setData(ROLE_KIND, KIND_GROUP)
         item.setData(ROLE_GROUP, title_key)
         item.setFlags(Qt.ItemFlag.ItemIsEnabled)
@@ -266,9 +267,9 @@ class NavigationSidebar(QListWidget):
     # ----- folding groups ---------------------------------------------------------------
 
     def _icon_colors(self) -> tuple[str, str]:
-        """Text colour for rows, the pill's own text colour for the selected one, in the current theme."""
+        """For rows and for the selected one, in the current theme."""
         colors = palette_for(tone_of(self))
-        return colors["text"], colors["on_pill"]
+        return colors["text"], colors["on_selected"]
 
     def _set_arrow(self, item: QListWidgetItem, collapsed: bool) -> None:
         """A small chevron in the theme's muted ink (the platform arrows vanish on a dark sidebar)."""
@@ -352,8 +353,7 @@ class NavigationSidebar(QListWidget):
         """換語言時把每一列的文字重寫一次。"""
         for item, key, fallback in self._labels:
             try:
-                text = translate(key, fallback)
-                item.setText(text.upper() if item.data(ROLE_KIND) == KIND_GROUP else text)
+                item.setText(translate(key, fallback))
                 item.setToolTip(item.text())
             except RuntimeError:  # pragma: no cover - 底層物件已消失
                 continue

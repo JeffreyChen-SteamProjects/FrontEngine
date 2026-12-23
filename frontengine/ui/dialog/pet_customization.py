@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
     QPushButton, QSpinBox, QVBoxLayout, QWidget,
 )
 
+from frontengine.ui.dialog.dialog_kit import roomy
 from frontengine.show.pet.pet_profile_session import PetProfileSession
 from frontengine.user_setting.pet_profile_schema import (
     CHATTER_LEVELS, MOTION_LEVELS, checked_profile, presentation_defaults as default_presentation,
@@ -47,7 +48,7 @@ class PetCustomizationDialog(QDialog):
         self.supported = getattr(owner, 'customization_fields', None)
         checked_profile({**record, 'preferences': {**self.expected, 'presentation': self.defaults}})
         self.controls: dict[str, QWidget] = {}
-        layout = QVBoxLayout(self)
+        layout = roomy(QVBoxLayout(self))
         form = QFormLayout()
         layout.addLayout(form)
         self._care_controls(form)
@@ -66,6 +67,8 @@ class PetCustomizationDialog(QDialog):
             ('cancel', 'Cancel', self.reject),
         ):
             button = tr(QPushButton(), 'pet_custom_' + key, fallback)
+            if key == 'apply':
+                button.setObjectName('primaryAction')
             button.clicked.connect(callback)
             buttons.addWidget(button)
         layout.addLayout(buttons)

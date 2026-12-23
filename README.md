@@ -57,9 +57,10 @@ With `pip` you need Python 3.11 or later. Python 3.14.0 to 3.14.4 do not work, b
 
 ## Your first five minutes
 
-1. **Drop a file on the *Start* page.** A picture, a video, a GIF or a sound is on the screen at once.
-2. **Adjust it.** Open its page from the list on the left. Opacity, volume and speed change what is on the screen while
-   you drag the slider.
+1. **Drop a file on the miniature of your screen**, in the middle of the window. A picture, a video or a GIF is on the
+   real screen at once, where you let go.
+2. **Arrange it.** In the miniature, drag it to move it and pull a corner to resize it. Opacity, volume and speed are on
+   the right. The real screen follows while you do it.
 3. **Clear the screen.** *Close all* is at the top right of the window. `Ctrl+Shift+F12` does the same from
    anywhere.
 

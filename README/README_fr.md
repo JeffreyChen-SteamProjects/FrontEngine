@@ -58,9 +58,10 @@ Avec `pip`, il vous faut Python 3.11 ou plus récent. Python 3.14.0 à 3.14.4 ne
 
 ## Vos cinq premières minutes
 
-1. **Déposez un fichier sur la page *Accueil*.** Une image, une vidéo, un GIF ou un son apparaît aussitôt.
-2. **Réglez-le.** Ouvrez sa page dans la liste de gauche. L'opacité, le volume et la vitesse changent à l'écran pendant que
-   vous déplacez le curseur.
+1. **Déposez un fichier sur la miniature de votre écran**, au milieu de la fenêtre. Une image, une vidéo ou un GIF apparaît
+   aussitôt sur le vrai écran, là où vous relâchez.
+2. **Placez-le.** Dans la miniature, faites-le glisser pour le déplacer et tirez un coin pour changer sa taille. L'opacité,
+   le volume et la vitesse sont à droite. Le vrai écran suit en même temps.
 3. **Videz l'écran.** *Fermer tout* se trouve en haut à droite de la fenêtre. `Ctrl+Maj+F12` fait la même chose de
    n'importe où.
 

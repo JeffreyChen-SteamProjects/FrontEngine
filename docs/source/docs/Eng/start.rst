@@ -1,25 +1,35 @@
-Start
------
+Desktop
+-------
 
 .. image:: ../image/main/FrontEngine.png
 
-The page FrontEngine opens with. It puts something on the screen, or takes you back to what you had.
+Your screen in miniature, with everything you have put on it. Here you arrange things without hunting for them on the real screen.
 
-What would you like to do?
-==========================
+Put something on it
+===================
 
-* **Drop a file anywhere on the page.** A picture, a video, a GIF, a sound or a ``.puppet`` file goes on the screen at
-  once, with the settings of its own page.
-* **Or pick what you want to do.** Each button opens the page for it.
+* **Drop a file on the miniature.** A picture, a video or a GIF starts at the spot where you let go. A sound or a ``.puppet`` file
+  starts too.
+* **Or choose on the right**: a file, one you showed lately, or one of your :doc:`presets`.
+* Everything else has its own page in the list on the left.
 
-On screen now
-=============
+With more than one screen, each has a tab above the miniature.
 
-Everything you have put up, each with its own opacity, mute, hide and close. See :doc:`control_center`.
-
-Show again
+Arrange it
 ==========
 
-The files you showed last. One click shows a file again. A file that has been moved or deleted is left out.
+Click something in the miniature. What you change happens on the real screen at once.
 
-Below them are your :doc:`presets` and what is going on in the :doc:`pet home <pet_home>`.
+* **Drag it** to move it, or press the arrow keys.
+* **Pull a corner** to resize it. Hold ``Shift`` to change its shape as well.
+* **On the right** are its opacity, volume and speed, nine places to put it, and buttons to fill the screen or go back to its own size.
+  *Behind other windows* puts it behind your windows.
+* **Double-click it** to open its page. *Done* or ``Esc`` lets go of it.
+
+To have things start in a certain place every time, choose it under *Where* on their page.
+
+What is on the screen
+=====================
+
+The list below the miniature holds everything on your screen, the topmost first, sounds too. The buttons in each row mute it, hide it, open its page or
+close it. To reach all of them at once, see :doc:`control_center`.

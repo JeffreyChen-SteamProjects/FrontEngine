@@ -7,7 +7,7 @@ Kleine Dinge, die auf dem Desktop bleiben. Hier schalten Sie sie ein; schließen
 :doc:`control_center`.
 
 * **Notizzettel**: *Neue Notiz* legt eine Notiz auf den Desktop. Schreiben Sie hinein und ziehen Sie sie an ihren
-  Platz. Mit *Meine Notizen beim Start von FrontEngine wieder öffnen* sind Ihre Notizen beim nächsten Mal wieder da.
+  Platz. Mit *Meine Notizen beim Start wieder öffnen* sind Ihre Notizen beim nächsten Mal wieder da.
 * **Aufgaben und Kalender**: eine Liste mit Aufgaben, auf Wunsch mit Uhrzeit. *Lokale .ics importieren* übernimmt Termine aus einer Kalenderdatei.
   *Heute-Widget anzeigen* zeigt auf dem Desktop, was heute fällig und was überfällig ist.
 * **Systemmonitor**: Prozessor, Speicher, Festplatte, Akku und Netzwerk. Haken Sie an, was Sie sehen möchten.

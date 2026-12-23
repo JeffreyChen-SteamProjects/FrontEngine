@@ -18,6 +18,8 @@ _STROKE = ('fill="none" stroke="{c}" stroke-width="1.8" stroke-linecap="round" s
 # name -> SVG body (paths, circles, rects) using {c} for the colour.
 SHAPES = {
     "start": '<rect x="3.5" y="3.5" width="17" height="17" rx="4" S/><path d="m10 8.5 5.5 3.5-5.5 3.5z" S/>',
+    "stage": '<rect x="2.8" y="4" width="18.4" height="13" rx="1.8" S/><rect x="11" y="8.5" width="6.5" height="5" S/>'
+             '<path d="M8.5 20.5h7" S/>',
     "add": '<circle cx="12" cy="12" r="9" S/><path d="M12 8v8M8 12h8" S/>',
     "home": '<path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6h-6v6H4.5a1 1 0 0 1-1-1z" S/>',
     "video": '<rect x="3" y="6" width="13" height="12" rx="2" S/><path d="m16 10.5 5-3v9l-5-3" S/>',

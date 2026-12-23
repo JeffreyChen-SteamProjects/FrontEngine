@@ -39,6 +39,7 @@ class HomeTabs(QTabWidget):
         super().__init__(parent)
         self.setObjectName("homeTabs")
         self.setDocumentMode(True)
+        self.tabBar().setDrawBase(False)                  # no frame around the row of tabs
         self.setMinimumHeight(TABS_HEIGHT)
         self._keys: list[tuple[str, str]] = []
         retranslator.bind_call(self.retranslate)

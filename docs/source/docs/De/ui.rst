@@ -9,16 +9,17 @@ kleines Haustier. Jedes davon heißt Overlay. Sie können beliebig viele haben, 
 Ihr erstes Overlay
 ==================
 
-1. Öffnen Sie die Seite :doc:`start` und legen Sie eine Datei darauf ab. Oder wählen Sie links eine Seite, etwa *Video*, und dort eine
-   Datei.
-2. Sie ist auf dem Bildschirm. Ändern Sie Durchsichtigkeit, Größe oder Lautstärke, und Sie sehen es sofort.
+1. In der Mitte des Fensters sehen Sie Ihren Bildschirm im Kleinen. Ziehen Sie eine Datei darauf. Oder wählen Sie links eine Seite, etwa
+   *Video*, und dort eine Datei.
+2. Sie ist auf dem Bildschirm und auch auf dem kleinen. Dort verschieben Sie sie durch Ziehen und ändern an einer Ecke ihre Größe. Siehe :doc:`start`.
 3. Mit *Schließen* auf derselben Seite verschwindet sie wieder.
 
 Klicks gehen hindurch
 =====================
 
-Ein Overlay steht nicht im Weg: Klicks erreichen das Fenster darunter. Um ein Overlay zu verschieben, haken Sie zuerst
-*Overlays nehmen die Maus an und lassen sich ziehen* auf der Seite :doc:`control_center` an oder drücken Sie ``Strg+Umschalt+L``. Es merkt sich seinen Platz.
+Ein Overlay steht nicht im Weg: Klicks erreichen das Fenster darunter. Verschieben Sie Overlays auf dem kleinen
+Bildschirm. Um sie direkt auf dem echten zu ziehen, haken Sie zuerst *Overlays nehmen die Maus an und lassen sich ziehen* auf der Seite :doc:`control_center` an oder
+drücken Sie ``Strg+Umschalt+L``.
 
 Den Bildschirm frei machen
 ==========================
@@ -39,7 +40,8 @@ Was alle Seiten gemeinsam haben
 Das Fenster
 ===========
 
-Links stehen die Seiten. ``Strg+B`` klappt die Liste auf Symbole zusammen. ``Strg+K`` findet jede Funktion und Einstellung über ein Wort. Die
+Links stehen die Seiten, und neben den meisten davon Ihr Bildschirm im Kleinen: So sehen Sie, was eine Einstellung bewirkt. In einem schmalen Fenster hat
+die Seite den Platz für sich. ``Strg+B`` klappt die Liste auf Symbole zusammen. ``Strg+K`` findet jede Funktion und Einstellung über ein Wort. Die
 Menüs oben:
 
 * *Funktionen*: jede Funktion, nach Zweck geordnet.

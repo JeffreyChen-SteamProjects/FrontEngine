@@ -7,8 +7,8 @@ from PySide6.QtCore import QEvent, QRectF, QSize, Qt
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import QCheckBox, QComboBox, QHBoxLayout, QLabel, QToolButton, QVBoxLayout, QWidget
 
-from frontengine.ui.style.glass import colors_of, set_hand
 from frontengine.ui.style.nav_icons import icon
+from frontengine.ui.style.panels import colors_of, set_hand
 from frontengine.ui.style.tokens import RADIUS_SMALL
 from frontengine.utils.multi_language.retranslate import translate
 
@@ -125,9 +125,9 @@ class SettingRow(QWidget):
         painter, colors, area = QPainter(self), colors_of(self), QRectF(self.rect())
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         if not self._first:
-            painter.setPen(QPen(QColor(colors["well_edge"]), 1))
+            painter.setPen(QPen(QColor(colors["line"]), 1))
             painter.drawLine(int(area.left()) + SIDE, 0, int(area.right()) - SIDE, 0)
         if self._hovered and self.choice is None and self.control.isEnabled():
             painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(QColor(colors["glass_hover"]))
+            painter.setBrush(QColor(colors["hover"]))
             painter.drawRoundedRect(area.adjusted(0, 2, 0, -1), RADIUS_SMALL, RADIUS_SMALL)

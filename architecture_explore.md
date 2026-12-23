@@ -137,7 +137,8 @@ FrontEngine 是一個 PySide6 桌面**覆蓋層（overlay）框架**：把影片
 | `canvas/whiteboard_widget.py` | 248 | 無限畫布白板：拖曳平移、滾輪縮放、筆畫以畫布座標保存、可存成圖片。設 \software_only\（全螢幕半透明壓暗，不走 GPU 合成器）。 |
 | `capture/region_capture.py` | 222 | 區域截圖框選層。`prompt_key` 決定開始拖曳前顯示的提示（截圖／錄影／讀字／OCR 浮窗／虛擬攝影機各一），Esc 取消。含 `safe_capture_path()` 擋路徑穿越。擷取函式可注入。 |
 | `measure/measure_widget.py` | 285 | 量測層：取色器 / 像素尺 / 量角器三合一，共用同一層全螢幕覆蓋。整層填 `CATCH_MOUSE_COLOR` 才收得到點擊、設 `software_only`、排除在擷取之外（取色才不會讀到自己）；`finish_requested`（Esc）由工具頁收掉。像素尺以實際螢幕像素計算。 |
-| `overlay_hint.py` | 50 | 全螢幕工具等待滑鼠時顯示的一行操作提示（量測與框選共用）。 |
+| `overlay_hint.py` | 45 | 全螢幕工具等待滑鼠時顯示的一行操作提示（量測與框選共用）。 |
+| `floating_style.py` | 50 | 浮在畫面上的控制項共用的一種外觀（繪圖工具列、白板列、家園長條的按鈕、操作提示）：深色底、淺色字，不跟主題走。顏色與 `ui/style/tokens.py` 的暗色相同，由 `test_design_system.py` 對照。 |
 | `pinned/pinned_image.py` | 103 | 把截下來的畫面釘在螢幕上，可拖曳縮放。 |
 | `replica/replica_widget.py` | 113 | 視窗複本：顯示另一個視窗的即時畫面（底層是 DWM 縮圖）。 |
 | `freeze/freeze_widget.py` | 93 | 凍結畫面：把某螢幕當下的樣子拍下來鋪滿蓋上（簡報時定格）。 |
@@ -162,7 +163,7 @@ FrontEngine 是一個 PySide6 桌面**覆蓋層（overlay）框架**：把影片
 | 檔案 | 行數 | 功用 |
 | --- | ---: | --- |
 | `presentation/annotation_overlay.py` | 275 | 螢幕塗鴉：筆／螢光筆／橡皮擦、復原、全部清除。設 `software_only` 與 `stays_while_paused`。每個像素都帶 alpha 1 的 `CATCH_MOUSE_COLOR`（定義在 `window_helpers.py`；橡皮擦也是畫回這個色而不是清成全透明）——Windows 會把半透明視窗裡 alpha 0 的點擊交給底下的視窗，全透明的塗鴉層就收不到筆。畫完的筆畫存成一張圖，只重畫正在畫的那一筆與它的範圍。Esc／工具列發 `finish_requested`，由簡報頁收掉。 |
-| `presentation/annotation_toolbar.py` | 160 | 塗鴉層上的工具列（子元件）：工具、顏色、復原、清除、結束，可拖開。固定一種外觀，不跟主題走（`show/` 不依賴 `ui/`）。 |
+| `presentation/annotation_toolbar.py` | 160 | 塗鴉層上的工具列（子元件）：工具、顏色、復原、清除、結束，可拖開。外觀來自 `floating_style.py`。 |
 | `presentation/cursor_effects.py` | 173 | 游標亮環、點擊漣漪、聚光燈。設 \software_only\（全螢幕半透明層）。 |
 | `presentation/keystroke_display.py` | 287 | 把剛按下的按鍵與滑鼠點擊顯示在角落（教學影片用），數秒後淡出。設 \software_only\（全螢幕半透明層）。位置（四個角落／置中）、字級、要不要顯示滑鼠都可調；`panel_origin()` 是純算術，排版不必開視窗就驗得了。 |
 | `presentation/magnifier.py` | 139 | 區域放大鏡：抓游標周圍畫面放大顯示。 |
@@ -175,22 +176,36 @@ FrontEngine 是一個 PySide6 桌面**覆蓋層（overlay）框架**：把影片
 
 | 檔案 | 行數 | 功用 |
 | --- | ---: | --- |
-| `main_ui.py` | 1,770 | `FrontEngineMainUI(QMainWindow)`。組裝帶功能搜尋入口的側欄、分頁、選單與系統匣，持有背景服務並分派全域快速鍵／手機遙控／MIDI 動作，負責關閉時完整收尾；設定 `last_page` 記住使用者最後選的頁面，下次開在那一頁。另有 `start_front_engine()` 與 CLI `main()`。 |
-| `nav/sidebar.py` | 360 | `NavigationSidebar(QListWidget)`：分組的分頁清單（開始、家園與寵物／On screen／Work／Extensions／控制中心與設定；沒有名稱的群組用 `add_divided_group()`，只畫一條線、不能收合），頁面列在 `ROW_HEIGHT_MIN` 到 `ROW_HEIGHT` 之間平分高度（`_fit_rows()`），選取時送 `page_requested`，完整名稱以工具提示顯示。由 `NavigationDelegate` 自繪（群組小字、選取頁是實心膠囊）；`set_compact()` 收成只有圖示的 `RAIL_WIDTH`。每列頁面帶 `nav_icons` 線條圖示，群組標題一律大寫；調色盤改變時重繪圖示。 |
-| `nav/shell.py` | 360 | 外框元件：`BrandMark`、`CommandSearchButton`、`FoldButton`、`NavigationPanel`（浮在底圖上的玻璃面板）與 `OverlayStatusBar`（選單列右端的 corner widget：畫面上有幾個覆蓋層、全部隱藏／顯示、全部關閉；顯示時才每秒重新問控制中心一次；寬度變了送 `relabelled`，主視窗的 `_fit_menu_corner()` 重排選單列；低於 `NARROW_STATUS` 只留圖示；選單由系統顯示時改放頁面下方，見 `_place_overlay_status()`）。`NavigationPanel` 收合有兩種來源：使用者（按鈕／Ctrl+B，`compact_changed` → 設定 `sidebar_compact`）與窄視窗（`set_window_width()`，低於 `NARROW_WINDOW` 自動收、變寬還原、期間手動展開優先，不寫設定）。最小寬度固定為 `RAIL_PANEL_WIDTH`，否則展開的側欄會撐住視窗、永遠縮不到會自動收合的寬度。 |
-| `style/tokens.py` | 165 | 自有設計系統的色票與尺寸刻度：亮／暗兩組。外觀是疊放的玻璃：`glass*`（面板）、`well*`（輸入與清單，凹進面板）、`pill`（選取頁）、一個暖色 `accent`；帶透明度的色票寫成 `#AARRGGBB`，`window`／`surface`／`input` 維持不透明，給對話框、選單與自繪元件。`backdrop`／`glow_*`／`BACKDROP_MIX` 決定底圖。寵物頁用 `glass_warm` 與圓體字 `INK_FONT`（jf open 粉圓，簡體中文不用它，因為缺字）。`resolve_theme()` / `normalise_theme()` 把 system / light / dark 與舊版 qt-material 主題名稱對應成亮或暗。 |
-| `style/glass.py` | 105 | 繪製玻璃面板：半透明填色、上亮下暗的邊、只畫在面板外的陰影（形狀快取，避免捲動變慢）。`tone_of()` 由視窗上的 `feTheme` 屬性（`apply_app_style` 設）判斷亮暗——不能看元件自己的 palette，樣式表的背景會改寫它；`colors_of()` 在 `inkStyle` 底下換成暖色面板。 |
-| `style/backdrop.py` | 190 | 視窗最底下的圖：本機桌布縮到 64x36、模糊、拉向主題色並限制亮度（任何桌布上文字都讀得清楚，`test_glass_interface.py` 驗極端值），讀不到、太大或關掉時用內建底圖。視窗本身不透明，由 `FrontEngineMainUI.paintEvent` 畫——透明視窗在部分 GPU 會變黑。桌布只在記憶體裡，`refresh()` 在視窗取得焦點時看有沒有換。測試由 conftest 換掉 `desktop_wallpaper`。 |
-| `style/nav_icons.py` | 90 | 單一風格的 24×24 線條圖示（側欄各頁、搜尋、chevron），以 SVG 路徑保存並在執行期用 token 顏色算成圖，主題切換不需要另一套圖檔。 |
-| `style/app_style.py` | 520 | 由 tokens 產生整份樣式表（所有標準控制項、外框、分區卡片、主要／危險按鈕、選單、提示、捲軸）與 QPalette；`apply_app_style(window, theme)` 取代整份樣式表並設定調色盤，只影響該視窗與其子元件（覆蓋層不受影響）。容器一律透明，讓底圖透出來；寵物頁（`mark_ink()` 標記的家園頁、寵物頁與其對話框）只多字重規則；`load_brand_fonts()` 第一次套用時載入 `style/fonts/` 的字型（SIL OFL 1.1，授權檔同目錄）；字型不寫在樣式表裡，而是由 `mark_ink()` 設成該頁的字型，並登記一個換語言時的回呼（`_InkFont.refresh`），簡體中文時改回原本的字型——重套整份樣式表會讓視窗變寬。`layout_kit.set_footer` 的狀態文字會換行，不會把窄視窗撐寬。`contrast_ratio()` 依 WCAG 計算；勾選框畫成開關（`switch-*.svg`，每主題一組），箭頭等圖示同在 `style/icons/*.svg`（套件資料）。`use_brand_font(widget)` 換成圓體字，由 `mark_ink()` 使用。 |
+| `main_ui.py` | 1,828 | `FrontEngineMainUI(QMainWindow)`。組裝標題列（品牌、選單、功能搜尋、覆蓋層狀態）、側欄、`Workspace`（頁面與舞台）與系統匣，持有背景服務並分派全域快速鍵／手機遙控／MIDI 動作，負責關閉時完整收尾；`FULL_PAGES` 列出不帶舞台的頁面；`_drop_on_stage()` 把拖到舞台上的檔案交給 `media_routes`；設定 `last_page` 記住使用者最後選的頁面，下次開在那一頁。另有 `start_front_engine()` 與 CLI `main()`。 |
+| `nav/sidebar.py` | 359 | `NavigationSidebar(QListWidget)`：分組的分頁清單（桌面、寵物家園／放上桌面／整個螢幕／Extensions／控制中心與設定；沒有名稱的群組用 `add_divided_group()`，只畫一條線、不能收合），頁面列在 `ROW_HEIGHT_MIN` 到 `ROW_HEIGHT` 之間平分高度（`_fit_rows()`），選取時送 `page_requested`，完整名稱以工具提示顯示。由 `NavigationDelegate` 自繪：放得上桌面的頁面前面是它那一種覆蓋層的色塊（`panels.paint_mark`），其餘是線條圖示；選取頁是實心列；`set_compact()` 收成只有圖示的 `RAIL_WIDTH`。調色盤改變時重繪圖示。 |
+| `nav/shell.py` | 380 | 外框元件：標題列兩端 `HeaderStart`（收合鈕與 `BrandMark`）與 `HeaderEnd`（`CommandSearchButton` 與 `OverlayStatusBar`），選單列夾在中間；放著側欄的 `NavigationPanel`。`OverlayStatusBar` 顯示畫面上有幾個覆蓋層、全部隱藏／顯示、全部關閉；顯示時才每秒重新問控制中心一次；寬度變了送 `relabelled`，主視窗的 `_fit_menu_corner()` 重排選單列；低於 `NARROW_STATUS` 只留圖示，低於 `NARROW_SEARCH` 搜尋收成按鈕；選單由系統顯示時狀態改放頁面下方，見 `_place_overlay_status()`。`NavigationPanel` 收合有兩種來源：使用者（按鈕／Ctrl+B，`compact_changed` → 設定 `sidebar_compact`）與窄視窗（`set_window_width()`，低於 `NARROW_WINDOW` 自動收、變寬還原、期間手動展開優先，不寫設定）。最小寬度固定為 `RAIL_PANEL_WIDTH`，否則展開的側欄會撐住視窗、永遠縮不到會自動收合的寬度。 |
+| `nav/workspace.py` | 71 | `Workspace`：頁面與舞台在視窗裡怎麼排。`BESIDE`（頁面是左邊的面板、舞台在右）、`STAGE`（桌面頁：舞台在左、選取項目的設定在右）、`FULL`（頁面使用整個區域）；放不下 `STAGE_LEAST` 時頁面獨佔，桌面頁則改成上下排。`minimumSizeHint()` 只回報頁面需要的大小，否則面板的固定寬度會讓視窗縮不小。 |
+| `style/tokens.py` | 172 | 自有設計系統的色票與尺寸刻度：亮／暗兩組。外框是不偏色的中性灰，讓舞台上的東西帶顏色；外框唯一的顏色用來分辨覆蓋層種類（`KINDS` 八色，亮暗共用；`kind_of()` 由圖示名稱找到種類），出現在側欄色塊、清單列與該頁的主要按鈕。面板是不透明的平面，靠明度分層。寵物頁用圓體字 `INK_FONT`（jf open 粉圓，簡體中文不用它，因為缺字）。`resolve_theme()` / `normalise_theme()` 把 system / light / dark 與舊版 qt-material 主題名稱對應成亮或暗。 |
+| `style/panels.py` | 81 | 繪製面板與種類色塊：`paint_panel()`、`paint_mark()`。`tone_of()` 由視窗上的 `feTheme` 屬性（`apply_app_style` 設）判斷亮暗——不能看元件自己的 palette，樣式表的背景會改寫它；`colors_of()` 給元件該主題的色票。 |
+| `style/nav_icons.py` | 96 | 單一風格的 24×24 線條圖示（側欄各頁、搜尋、chevron），以 SVG 路徑保存並在執行期用 token 顏色算成圖，主題切換不需要另一套圖檔。 |
+| `style/app_style.py` | 509 | 由 tokens 產生整份樣式表（所有標準控制項、外框、舞台、分區、每一種覆蓋層顏色的主要按鈕、危險按鈕、選單、提示、捲軸）與 QPalette；`apply_app_style(window, theme)` 取代整份樣式表並設定調色盤，只影響該視窗與其子元件（覆蓋層不受影響）。寵物頁（`mark_ink()` 標記的家園頁、寵物頁與其對話框）只多字重規則；`load_brand_fonts()` 第一次套用時載入 `style/fonts/` 的字型（SIL OFL 1.1，授權檔同目錄）；字型不寫在樣式表裡，而是由 `mark_ink()` 設成該頁的字型，並登記一個換語言時的回呼（`_InkFont.refresh`），簡體中文時改回原本的字型——重套整份樣式表會讓視窗變寬。`layout_kit.set_footer` 的狀態文字會換行，不會把窄視窗撐寬。`contrast_ratio()` 依 WCAG 計算；勾選框畫成開關（`switch-*.svg`，每主題一組），箭頭等圖示同在 `style/icons/*.svg`（套件資料）。`use_brand_font(widget)` 換成圓體字，由 `mark_ink()` 使用。 |
 | `color/global_color.py` | 4 | 兩個常數：log 面板的一般與錯誤顏色。 |
 | `frontengine/system_tray/extend_system_tray.py`（在 `ui/` 之外，自成一個套件） | 111 | `ExtendSystemTray`：系統匣選單（顯示／隱藏主視窗、全部關閉、退出），文字接 `retranslator`。 |
+
+#### 舞台（`stage/`）
+
+縮小版的螢幕，整個視窗只有一個，跟著頁面換位置（`nav/workspace.py`）。舞台不自己保存覆蓋層：
+每次都向控制中心的 `overlay_entries()` 問，所以新的覆蓋層只要登錄過就會出現。
+
+| 檔案 | 行數 | 功用 |
+| --- | ---: | --- |
+| `stage/stage_view.py` | 249 | `StageView`：每個螢幕一個分頁、`StageCanvas`、下面的 `OverlayList`。擁有目前的選取與上下順序；`_fit()` 讓縮圖盡量大，剩下的高度給清單，矮於 `SHORT` 只留縮圖。 |
+| `stage/canvas.py` | 449 | `StageCanvas`：畫桌布、工作列與每個覆蓋層，處理選取、拖曳、拉角落、方向鍵與拖入檔案。每個 tick 只重畫一個覆蓋層的縮圖，輪流更新，數量多也不會變慢；間隔跟著省電模式。覆蓋層對螢幕擷取隱藏時，縮圖也不畫內容。螢幕以名稱與左上角記住，不保存 `QScreen` 物件——`widget.screen()` 的包裝物件會跟著那個元件一起失效。 |
+| `stage/layer.py` | 225 | `Layer`：一個覆蓋層的位置與能做的事（移動、縮放、九個位置、填滿、原始大小、放到其他視窗後面、接收滑鼠），由覆蓋層的屬性決定（`overlay_draggable`、`overlay_resizable`、`overlay_lockable`、`overlay_show_on_bottom`）。座標全部是 Qt 的邏輯座標，不碰 Win32。`Stack` 記住上下順序。 |
+| `stage/picture.py` | 81 | 覆蓋層目前的樣子：直接畫進小圖，不先拍整個螢幕再縮小；影片與網頁拿最後一格。 |
+| `stage/inspector.py` | 270 | `LayerInspector`：選取項目的不透明度、音量、速度、位置與動作，直接作用在覆蓋層上，不改頁面的設定。 |
+| `stage/wallpaper.py` | 113 | 舞台上的桌布：只讀本機檔案、解碼不超過舞台需要的大小、只放在記憶體；網路磁碟或雲端尚未下載的檔案不碰，改用素色底。設定 `wallpaper_backdrop` 關閉時也是素色底。測試由 conftest 換掉 `desktop_wallpaper`。 |
 
 #### 分頁共用元件
 
 | 檔案 | 行數 | 功用 |
 | --- | ---: | --- |
-| `page/layout_kit.py` | 619 | **分頁的版面語彙**：`SettingPage`（頁首、捲動內容與固定底部動作列）與卡片式 `Section`。`ContentSection` 透過 `add_content_section()` 垂直排列家園場景等全寬內容，避免混用雙欄表單的高度分配；兩種分區共用標題、收合與卡片外觀。`QFormLayout.WrapLongRows` 在窄視窗將標籤移到欄位上方；`_SectionForm` 讓每一列以實際寬度量高度（Qt 會沿用建議寬度算出的列高，多列同時改變時會互相蓋住）；`add_inline` 自動換行，`add_actions` 只顯示常用按鈕，次要操作收進選單。進階設定可收合，獨立編輯器可用 compact 頁面；無法縮小的內容仍可橫向捲動。一般分頁的寬控制項維持 260–460px；家園分頁放寬下限，讓窄面板中的下拉選單與滑桿可縮小。頁首、內容與底部列放在同一條置中欄（`CONTENT_MAX_WIDTH` 960px，`_column()` 以兩側伸縮包住，不在 resizeEvent 裡改邊距——那樣會在重繪中遞迴崩潰）；`wide=True`（家園、場景）與 compact 使用全寬。`add_header_action()` 把頁面層級動作放在標題右側。 頁面透明，分區是 `glass.paint_panel()` 畫的面板（compact 頁用 nested 版，無陰影）；`QScrollArea` 會替內容與 viewport 填底色，這裡關掉。每個分區都能由標題收合（`fold_changed`），使用者的選擇存在 `folded_sections`（`類別:序號`）；`set_foldable(False)` 是永遠展開的分區；三個以上分區的頁面有「全部收合」。矮於 `SHORT_PAGE` 的頁面收起副標題，切換延後到版面處理完，而且用事件的尺寸——頁面可能把 `height` 拿去當欄位名。`add_note()` 是分區說明。 |
+| `page/layout_kit.py` | 704 | **分頁的版面語彙**：`SettingPage`（頁首、捲動內容與固定底部動作列）與卡片式 `Section`。`ContentSection` 透過 `add_content_section()` 垂直排列家園場景等全寬內容，避免混用雙欄表單的高度分配；兩種分區共用標題、收合與卡片外觀。`QFormLayout.WrapLongRows` 在窄視窗將標籤移到欄位上方；`_SectionForm` 讓每一列以實際寬度量高度（Qt 會沿用建議寬度算出的列高，多列同時改變時會互相蓋住）；`add_inline` 自動換行，`add_actions` 只顯示常用按鈕，次要操作收進選單。進階設定可收合，獨立編輯器可用 compact 頁面；無法縮小的內容仍可橫向捲動。一般分頁的寬控制項維持 260–460px；家園分頁放寬下限，讓窄面板中的下拉選單與滑桿可縮小。頁首、內容與底部列放在同一條置中欄（`CONTENT_MAX_WIDTH` 960px，`_column()` 以兩側伸縮包住，不在 resizeEvent 裡改邊距——那樣會在重繪中遞迴崩潰）；`wide=True`（家園、場景）與 compact 使用全寬。`add_header_action()` 把頁面層級動作放在標題右側。 同一頁有兩種樣子，由 `Workspace` 呼叫 `set_docked()` 決定：在舞台旁是一整塊面板，分區之間只有一條線、標籤在欄位上方；獨佔區域時分區是 `panels.paint_panel()` 畫的卡片。`QScrollArea` 會替內容與 viewport 填底色，這裡關掉。每個分區都能由標題收合（`fold_changed`），使用者的選擇存在 `folded_sections`（`類別:序號`）；`set_foldable(False)` 是永遠展開的分區；三個以上分區的頁面有「全部收合」。矮於 `SHORT_PAGE` 的頁面收起副標題，切換延後到版面處理完，而且用事件的尺寸——頁面可能把 `height` 拿去當欄位名。`add_note()` 是分區說明。 |
 | `page/flow_layout.py` | 115 | `FlowLayout`：依可用寬度排列按鈕與勾選框，保留鍵盤順序，排除已隱藏控制項，並回報換行後的高度與最小尺寸；支援依寬度決定高度的控制項，讓長按鈕文字也能換行。 `centred=True` 讓同一列高度不同的控制項置中；會換行的標籤以單行寬度排，放得下就不提前折行。 `last_at_end=True` 把最後一個控制項推到列尾（分區標題的收合箭頭）。 |
 | `page/wrapping_buttons.py` | 64 | `WrappingCheckBox` 與 `WrappingPushButton`：依可用寬度繪製完整換行文字，保留原生狀態、樣式、鍵盤與可及性文字；整個可見按鈕區皆可點擊。家園面板使用這些控制項。 |
 | `page/action_menu.py` | 49 | `ActionMenu`：以 QAction 代理既有 QPushButton 的操作，原按鈕由選單持有並隱藏。開啟選單與換語言時同步文字、圖示、勾選及可用狀態；執行仍走原按鈕的 callback。 |
@@ -221,10 +236,11 @@ FrontEngine 是一個 PySide6 桌面**覆蓋層（overlay）框架**：把影片
 | `page/screen_care/screen_care_setting_ui.py` | 364 | 護眼：色彩濾鏡、閱讀尺、20-20-20 休息提醒、色覺模擬。 |
 | `page/presentation/presentation_setting_ui.py` | 477 | 簡報：塗鴉、游標效果、按鍵顯示、放大鏡、白板、凍結畫面。 |
 | `page/tools/tools_setting_ui.py` | 710 | 工具：量測取色、區域截圖與釘選、畫面文字辨識（Claude）、錄影成 GIF、虛擬攝影機、攝影機覆蓋層、視窗釘選／複本／版面。 |
-| `page/overlay_list.py` | 252 | `OverlayList`：目前在畫面上的東西，一項一列（`OverlayRow`：不透明度、靜音、隱藏／顯示、開啟來源頁、關閉）。顯示時每秒重問一次，仍在的列不重建，所以拖到一半的滑桿不會被換掉。 |
+| `page/overlay_list.py` | 301 | `OverlayList`：目前在畫面上的東西，一項一列（`OverlayRow`：種類顏色、不透明度、靜音、隱藏／顯示、開啟來源頁、關閉）。顯示時每秒重問一次，仍在的列不重建，所以拖到一半的滑桿不會被換掉。`selectable=True` 時可選一列，給舞台用。 |
+| `page/kind_mark.py` | 25 | `KindMark`：頁首與選取項目前面的種類色塊。 |
 | `page/tiles.py` | 116 | `Tile`（圖示、標題、一行細節的按鈕）與 `TileGrid`：依可用寬度分成等寬欄，窄視窗自動變成一欄。開始頁的「想做什麼」「再放一次」「預設集」都用它。 |
 | `page/drop_zone.py` | 70 | `DropZone`：虛線框、說明與「選擇檔案」。`area` 給整頁時，檔案拖到頁面任何地方都算數，拖著檔案經過時框會亮起（`held_changed` 讓來源卡片跟著亮）。拖放判斷沿用 `page/utils.enable_file_drop`。 |
-| `page/start/start_page.py` | 217 | **開始頁**：拖放檔案、八個常用動作、目前在畫面上（同一個 `OverlayList`）、最近放過的檔案、預設集、家園摘要。只透過 `StartSources` 的函式讀寫，不認識主視窗。 |
+| `page/start/start_page.py` | 209 | **桌面頁**（頁面 ID 仍是 `tab_start_text`）：舞台右側的那一欄。沒有選取時是起始畫面（選檔案、最近放過的檔案、預設集、家園摘要），舞台上選了東西就整欄換成 `stage/inspector.py`。只透過 `StartSources` 的函式讀寫，不認識主視窗。 |
 | `page/settings/settings_page.py`、`setting_row.py` | 62、133 | **設定頁**：把 `menu/settings_entries.GROUPS` 逐組畫成一列一項（名稱、說明、狀態、開關／下拉／開啟）。按下去觸發的就是選單上的那個 QAction，兩邊不會各記一份。 |
 | `page/control_center/overlay_entries.py` | 146 | 即時清單的內容：`OverlayKind`（名稱鍵、圖示、來源頁、該頁自己的 `stop`）與 `OverlayEntry`。有 `stop` 的來源整份清單算一項、經由該頁關閉，按鈕狀態才會對；沒有的一個覆蓋層一項。不 import 任何分頁。 |
 | `page/control_center/control_center_ui.py` | 814 | **控制中心**：最上面是 `overlay_entries()` 的即時清單，其後是開關與整批操作：全部隱藏／顯示／關閉／靜音／接收滑鼠（鎖定）／綠幕／重設位置／畫質檔位／不透明度加減，以及 log 面板。其他分頁用 `register_overlay_source(provider, kind)` 把自己的覆蓋層清單與名稱交過來（主視窗的 `_extra_overlay_lists()` 是那張表），用 `register_cleanup(cb)` 交出批次關閉後要收的資源。；擷取隱藏分開記手動（`set_hide_from_capture`）與會議偵測（`set_auto_hide_from_capture`），任一開啟就排除；`capture_report_message` 依結果選提示 |
@@ -241,13 +257,13 @@ FrontEngine 是一個 PySide6 桌面**覆蓋層（overlay）框架**：把影片
 | `menu/language_menu.py` | 76 | 七種語言切換，**即時重寫畫面文字**，不必重啟；是設定選單的第一項，目前語言打勾。 |
 | `menu/help_menu.py` | 111 | 說明選單 + 使用說明對話框 + 線上文件 + 「如何強制退出」。 |
 | `menu/features_menu.py` | 167 | **Features** menu, first in the menu bar. `CATEGORIES` groups every page (by stable page ID), ActionRegistry command and existing menu (Presets/Settings/Language/Help, the same QMenu objects) by purpose; plugin pages appear under Extensions. Rebuilt on open and on language change, with Search (opens the palette), Pinned and Recent from `CommandHistory`; menu use is recorded as recent like palette use. `test_features_menu.py` fails if a sidebar page or menu action is not reachable from it. |
-| `media_routes.py` | 63 | 哪一頁顯示哪一種檔案（`ROUTES`：副檔名、最近使用的分類、頁面）。開始頁用它把任意檔案交給對應頁面的 `show_file(path)`，並把跨頁面的最近檔案（`recent_media`）濾掉已不存在的。 |
+| `media_routes.py` | 71 | 哪一頁顯示哪一種檔案（`ROUTES`：副檔名、最近使用的分類、頁面）。桌面頁與舞台用它把任意檔案交給對應頁面的 `show_file(path)`；`at` 是舞台上放開的位置，頁面以 `placed_at()` 讓新的覆蓋層開在那裡，並把跨頁面的最近檔案（`recent_media`）濾掉已不存在的。 |
 
 #### 對話框（`ui/dialog/`）
 
 | 檔案 | 行數 | 功用 |
 | --- | ---: | --- |
-| `dialog_kit.py` | 35 | 對話框共用版面：`button_row()` 讓按鈕維持自身寬度並靠左（不再塞進格子被拉滿），`roomy()` 給頂層版面與分頁一致的邊距與間距。對話框底部 `QDialogButtonBox` 的預設按鈕由樣式表套用強調色。規則、App 設定檔、提醒、遙控、視窗釘選／複本、文字辨識、快捷鍵與衣櫃都已改用。 |
+| `dialog_kit.py` | 70 | 對話框共用外框，每個對話框都用它：`roomy()` 給頂層版面一致的邊距與間距；`ok_cancel()`、`close_only()` 建立底部按鈕並用介面語言的字（Qt 自己的字永遠是英文）；`button_row()` 讓按鈕維持自身寬度並靠左；`save_or_tell()` 儲存設定，失敗時還原並說明。底部的預設按鈕由樣式表套用強調色。 |
 | `choose_file_dialog.py` | 123 | 所有選檔的單一出處，含副檔名驗證（gif/image/wav/audio/pet/video）。 |
 | `how_to_use_dialog.py` | 118 | 程式內的使用說明。 |
 | `hotkey_settings_dialog.py` | 134 | 以 pynput 語法重新綁定全域快速鍵，存檔前驗證。 |
@@ -500,7 +516,8 @@ Qt 訊號 + `QueuedConnection`** 回到 UI 執行緒。另外：
 - 新語言 → `language_wrapper.register()`
 - 新設定 → `ui/menu/settings_entries.py` 加一個 `SettingsEntry`（與七種語言的名稱、`settings_note_<name>`），
   選單、設定頁與指令搜尋會一起出現；動作寫在 `settings_actions.py`
-- 新媒體類型 → `ui/media_routes.py` 加一個 `MediaRoute`，該頁提供 `show_file(path)`
+- 新媒體類型 → `ui/media_routes.py` 加一個 `MediaRoute`，該頁提供 `show_file(path)`；要能放在舞台上的指定位置，再提供 `placed_at(point)`
+- 覆蓋層在舞台上能做什麼 → 覆蓋層類別的 `overlay_draggable`、`overlay_resizable`、`overlay_lockable`（`stage/layer.py`）
 - 新快速鍵動作 → `user_setting_file.default_hotkeys` + `main_ui._handle_hotkey()`
   （順便會出現在速查表與手機遙控白名單裡）
 

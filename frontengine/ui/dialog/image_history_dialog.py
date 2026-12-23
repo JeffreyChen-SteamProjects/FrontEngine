@@ -6,6 +6,7 @@ from PySide6.QtCore import QSize, Qt, QTimer
 from PySide6.QtGui import QGuiApplication, QIcon, QPixmap
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QLabel, QCheckBox, QSpinBox, QPushButton, QListWidget, QListWidgetItem, QAbstractItemView, QLineEdit
 
+from frontengine.ui.dialog.dialog_kit import roomy
 from frontengine.utils.multi_language.retranslate import tr, retranslator
 
 
@@ -20,7 +21,7 @@ class ImageHistoryDialog(QDialog):
         self.image_busy = False
         tr(self, 'capture_history_title' if capture_mode else 'image_history_title', setter='setWindowTitle')
         self.resize(800, 600)
-        layout = QVBoxLayout(self)
+        layout = roomy(QVBoxLayout(self))
         self._build_settings(layout)
         self._build_search(layout)
         self.entries = QListWidget()

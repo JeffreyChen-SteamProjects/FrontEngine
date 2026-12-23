@@ -11,7 +11,7 @@ Aussehen und Sprache
 
 * **Sprache**: sieben Sprachen. Der Wechsel gilt sofort und schließt nichts.
 * **Design**: hell, dunkel oder wie Ihr Computer. *Tag-/Nacht-Design nach Zeitplan* wechselt von selbst zwischen beiden.
-* **Hintergrund vom Desktopbild** zeigt Ihr Hintergrundbild unscharf hinter dem FrontEngine-Fenster.
+* **Mein Hintergrundbild auf der Bühne zeigen** legt Ihr Hintergrundbild unter den verkleinerten Bildschirm. Ausgeschaltet ist der Grund einfarbig.
 
 Start
 =====

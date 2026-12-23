@@ -16,6 +16,9 @@ class VideoWidget(QVideoWidget):
     VideoWidget: A custom widget for playing video files
     """
 
+    overlay_draggable = True             # from the stage; the desktop hands its clicks through
+    overlay_resizable = True
+
     def __init__(self, video_path: str):
         front_engine_logger.info(f"[VideoWidget] Init | video_path={video_path}")
         super().__init__()

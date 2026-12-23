@@ -9,11 +9,12 @@ from __future__ import annotations
 
 from typing import Any, Callable, Dict
 
-from PySide6.QtWidgets import QHBoxLayout, QLayout, QMessageBox, QWidget
+from PySide6.QtWidgets import QDialogButtonBox, QHBoxLayout, QLayout, QMessageBox, QWidget
 
 from frontengine.user_setting.user_setting_file import user_setting_dict
+from frontengine.utils.multi_language.retranslate import tr
 
-DIALOG_MARGINS = (18, 16, 18, 14)
+DIALOG_MARGINS = (20, 18, 20, 16)
 DIALOG_SPACING = 10
 
 
@@ -35,6 +36,20 @@ def roomy(layout: QLayout) -> QLayout:
     layout.setContentsMargins(*DIALOG_MARGINS)
     layout.setSpacing(DIALOG_SPACING)
     return layout
+
+
+def ok_cancel() -> QDialogButtonBox:
+    """OK and Cancel in the interface's language; Qt's own words stay English."""
+    box = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+    tr(box.button(QDialogButtonBox.StandardButton.Ok), "dialog_ok", "OK")
+    tr(box.button(QDialogButtonBox.StandardButton.Cancel), "dialog_cancel", "Cancel")
+    return box
+
+
+def close_only() -> QDialogButtonBox:
+    box = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+    tr(box.button(QDialogButtonBox.StandardButton.Close), "overlay_row_close", "Close")
+    return box
 
 
 def save_or_tell(dialog: QWidget, values: Dict[str, Any], write: Callable[[], Any]) -> bool:

@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
     QDialog, QDialogButtonBox, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget,
 )
 
+from frontengine.ui.dialog.dialog_kit import close_only, roomy
 from frontengine.utils.browser.browser import open_browser
 from frontengine.utils.logging.loggin_instance import front_engine_logger
 from frontengine.utils.multi_language.retranslate import retranslator, tr, translate
@@ -107,14 +108,14 @@ class HowToUseDialog(QDialog):
         self.scroll_area.setWidgetResizable(True)
         self.scroll_area.setWidget(self.content)
 
-        self.button_box = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        self.button_box = close_only()
         self.doc_button = QPushButton()
         tr(self.doc_button, "how_to_use_open_doc", "Full documentation")
         self.doc_button.clicked.connect(lambda: open_browser(DOC_URL))
         self.button_box.addButton(self.doc_button, QDialogButtonBox.ButtonRole.ActionRole)
         self.button_box.rejected.connect(self.reject)
 
-        layout = QVBoxLayout(self)
+        layout = roomy(QVBoxLayout(self))
         layout.addWidget(self.scroll_area)
         layout.addWidget(self.button_box)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)

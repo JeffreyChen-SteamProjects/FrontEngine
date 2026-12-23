@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt
 
+from frontengine.ui.dialog.dialog_kit import roomy
 from frontengine.user_setting.preset_history import compare_states
 from frontengine.user_setting.preset_repository import PresetRepository
 from frontengine.utils.multi_language.retranslate import retranslator, tr, translate
@@ -25,7 +26,7 @@ class PresetVersionsDialog(QDialog):
         self._baseline = None
         self.resize(760, 550)
         retranslator.bind(self, "preset_versions_title", setter="setWindowTitle")
-        layout = QVBoxLayout(self)
+        layout = roomy(QVBoxLayout(self))
         self.presets = QComboBox()
         self.versions = QListWidget()
         self.diff = QPlainTextEdit()

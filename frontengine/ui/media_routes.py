@@ -5,9 +5,12 @@ dropped on that page does.
 """
 from __future__ import annotations
 
+from contextlib import nullcontext
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Optional
+
+from PySide6.QtCore import QPoint
 
 from frontengine.user_setting.user_setting_file import get_recent_media
 
@@ -43,11 +46,16 @@ def route_of(path: str, category: Optional[str] = None) -> Optional[MediaRoute]:
     return next((route for route in ROUTES if suffix in route.suffixes), None)
 
 
-def show_file(ui: "FrontEngineMainUI", path: str, category: Optional[str] = None) -> bool:
+def show_file(ui: "FrontEngineMainUI", path: str, category: Optional[str] = None,
+              at: Optional[QPoint] = None) -> bool:
+    """``at`` is a place on the desktop, for a file dropped on the stage."""
     route = route_of(path, category)
     if route is None or not Path(path).is_file():
         return False
-    getattr(ui, route.page).show_file(path)
+    page = getattr(ui, route.page)
+    placed = page.placed_at(at) if at is not None and hasattr(page, "placed_at") else nullcontext()
+    with placed:
+        page.show_file(path)
     return True
 
 

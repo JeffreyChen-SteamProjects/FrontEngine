@@ -16,10 +16,10 @@ from __future__ import annotations
 from typing import Any, Dict, Optional
 
 from PySide6.QtWidgets import (
-    QCheckBox, QDialog, QDialogButtonBox, QGridLayout, QLabel, QLineEdit, QWidget,
+    QCheckBox, QDialog, QGridLayout, QLabel, QLineEdit, QWidget,
 )
 
-from frontengine.ui.dialog.dialog_kit import save_or_tell
+from frontengine.ui.dialog.dialog_kit import ok_cancel, roomy, save_or_tell
 from frontengine.user_setting.user_setting_file import user_setting_dict, write_user_setting
 from frontengine.utils.logging.loggin_instance import front_engine_logger
 from frontengine.utils.multi_language.language_wrapper import language_wrapper
@@ -76,12 +76,11 @@ class ScreenPrivacyDialog(QDialog):
         retranslator.bind(self.hint_label, hint_key, hint_fallback)
         self.hint_label.setWordWrap(True)
 
-        self.button_box = QDialogButtonBox(
-            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        self.button_box = ok_cancel()
         self.button_box.accepted.connect(self.accept)
         self.button_box.rejected.connect(self.reject)
 
-        layout = QGridLayout(self)
+        layout = roomy(QGridLayout(self))
         layout.addWidget(self.enable_checkbox, 0, 0, 1, 2)
         layout.addWidget(self.apps_label, 1, 0, 1, 2)
         layout.addWidget(self.apps_edit, 2, 0, 1, 2)

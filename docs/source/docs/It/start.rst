@@ -1,26 +1,35 @@
-Inizio
-------
+Desktop
+-------
 
 .. image:: ../image/main/FrontEngine.png
 
-La pagina con cui si apre FrontEngine. Mette qualcosa sullo schermo, o vi riporta a ciò che avevate.
+Il vostro schermo in miniatura, con tutto ciò che ci avete messo. Qui si sistemano le cose senza cercarle sullo schermo vero.
 
-Che cosa vuoi fare?
-===================
-
-* **Trascinate un file in un punto qualsiasi della pagina.** Un'immagine, un video, una GIF, un suono o un file ``.puppet``
-  appare subito, con le impostazioni della sua pagina.
-* **Oppure scegliete che cosa volete fare.** Ogni pulsante apre la pagina giusta.
-
-Ora sullo schermo
+Metterci qualcosa
 =================
 
-Tutto ciò che avete messo sullo schermo. Ogni elemento ha la propria opacità e si può silenziare, nascondere o chiudere da
-solo. Vedere :doc:`control_center`.
+* **Trascinate un file sulla miniatura.** Un'immagine, un video o una GIF parte nel punto in cui rilasciate. Parte anche un suono o un file
+  ``.puppet``.
+* **Oppure scegliete a destra**: un file, uno degli ultimi mostrati o una delle vostre :doc:`preimpostazioni <presets>`.
+* Tutto il resto ha la propria pagina nell'elenco a sinistra.
 
-Mostra di nuovo
-===============
+Con più schermi, ognuno ha una scheda sopra la miniatura.
 
-Gli ultimi file mostrati. Un clic ne mostra di nuovo uno. I file spostati o eliminati non compaiono.
+Sistemarlo
+==========
 
-Più in basso ci sono i vostri :doc:`preset <presets>` e le novità della :doc:`casa degli animali <pet_home>`.
+Fate clic su qualcosa nella miniatura. Ciò che cambiate succede subito sullo schermo vero.
+
+* **Trascinatelo** per spostarlo, oppure usate i tasti freccia.
+* **Tirate un angolo** per ridimensionarlo. Con ``Maiusc`` cambiano anche le proporzioni.
+* **A destra** ci sono opacità, volume e velocità, nove posizioni pronte e i pulsanti per riempire lo schermo o tornare alla dimensione originale.
+  *Dietro le altre finestre* lo mette dietro le vostre finestre.
+* **Un doppio clic** apre la sua pagina. *Fine* o ``Esc`` annulla la selezione.
+
+Per far partire qualcosa sempre nello stesso posto, sceglietelo sotto *Dove* nella sua pagina.
+
+Che cosa c'è sullo schermo
+==========================
+
+L'elenco sotto la miniatura contiene tutto ciò che è sullo schermo, prima quello più in alto, suoni compresi. I pulsanti di ogni riga lo silenziano, lo nascondono, aprono la
+sua pagina o lo chiudono. Per agire su tutto insieme, vedere :doc:`control_center`.

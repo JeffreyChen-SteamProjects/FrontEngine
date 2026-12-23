@@ -11,7 +11,7 @@ Aspetto e lingua
 
 * **Lingua**: sette lingue. Il cambio è immediato e non chiude nulla.
 * **Tema**: chiaro, scuro, o come il computer. *Tema giorno/notte programmato* passa dall'uno all'altro da solo.
-* **Sfondo dal desktop** mostra il vostro sfondo, sfocato, dietro la finestra di FrontEngine.
+* **Mostra il mio sfondo nell'anteprima** mette il vostro sfondo sotto la miniatura dello schermo. Se disattivo, il fondo è in tinta unita.
 
 Avvio
 =====

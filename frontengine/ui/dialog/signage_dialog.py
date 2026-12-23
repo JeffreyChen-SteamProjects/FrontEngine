@@ -9,9 +9,10 @@ from __future__ import annotations
 from typing import Any, Dict, Optional
 
 from PySide6.QtWidgets import (
-    QCheckBox, QDialog, QDialogButtonBox, QGridLayout, QLabel, QPlainTextEdit, QSpinBox, QWidget,
+    QCheckBox, QDialog, QGridLayout, QLabel, QPlainTextEdit, QSpinBox, QWidget,
 )
 
+from frontengine.ui.dialog.dialog_kit import ok_cancel, roomy
 from frontengine.user_setting.user_setting_file import (
     replace_setting, user_setting_dict, write_user_setting,
 )
@@ -75,12 +76,11 @@ class SignageDialog(QDialog):
         self.status = QLabel()
         self.status.setWordWrap(True)
 
-        self.button_box = QDialogButtonBox(
-            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        self.button_box = ok_cancel()
         self.button_box.accepted.connect(self.accept)
         self.button_box.rejected.connect(self.reject)
 
-        layout = QGridLayout(self)
+        layout = roomy(QGridLayout(self))
         layout.addWidget(self.enable_checkbox, 0, 0, 1, 2)
         layout.addWidget(self.presets_label, 1, 0, 1, 2)
         layout.addWidget(self.presets_edit, 2, 0, 1, 2)
