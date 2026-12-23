@@ -1,7 +1,8 @@
 """
 The capsules and library art: the painted desktop, overlays lying on it, and the pets on its taskbar.
 
-Steam allows a capsule the name and artwork only, so there is no tagline. The pets are drawn by the
+Steam allows a capsule the name and artwork only, so there is no tagline, and wants the logo to fill
+at least a third of it. The pets are drawn by the
 application itself (``pet_portraits``); the overlays are the sample files of ``scene.py``.
 """
 from __future__ import annotations
@@ -119,25 +120,28 @@ def _wide(painter: QPainter, w: int, h: int, icon, pets) -> None:
     """Header and main capsule: the name on the left, the overlays on the right."""
     bar = h * 0.075
     _ground(painter, w, h, bar)
-    _card(painter, scene.poster(), QRectF(w * 0.565, h * 0.10, h * 0.315, h * 0.42))
-    video = QRectF(w * 0.655, h * 0.17, w * 0.30, w * 0.30 * 9 / 16)
+    _card(painter, scene.poster(), QRectF(w * 0.675, h * 0.09, h * 0.255, h * 0.34))
+    video = QRectF(w * 0.73, h * 0.16, w * 0.235, w * 0.235 * 9 / 16)
     _card(painter, scene.harbour(1.0), video, selected=True)
-    side = h * 0.19
-    _icon(painter, icon, QRectF(w * 0.055, h * 0.09, side, side))
-    _name(painter, QRectF(w * 0.055, h * 0.31, w * 0.47, h * 0.20))
-    _pets(painter, pets, (w * 0.14, w * 0.37, w * 0.61, w * 0.85), h - bar * 0.8, h * 0.36)
+    side = h * 0.33
+    _icon(painter, icon, QRectF(w * 0.04, h * 0.04, side, side))
+    _name(painter, QRectF(w * 0.04, h * 0.385, w * 0.615, h * 0.25))
+    _pets(painter, pets, (w * 0.14, w * 0.37, w * 0.61, w * 0.85), h - bar * 0.8, h * 0.27)
 
 
 def _tall(painter: QPainter, w: int, h: int, icon, pets) -> None:
     """Vertical and library capsule: icon, name, one overlay and two pets, from top to bottom."""
     bar = h * 0.045
     _ground(painter, w, h, bar)
-    side = w * 0.21
-    _icon(painter, icon, QRectF((w - side) / 2, h * 0.055, side, side))
-    _name(painter, QRectF(w * 0.08, h * 0.235, w * 0.84, h * 0.13))
-    _card(painter, scene.poster(), QRectF(w * 0.10, h * 0.415, w * 0.27, w * 0.36))
-    _card(painter, scene.harbour(1.0), QRectF(w * 0.27, h * 0.455, w * 0.62, w * 0.62 * 9 / 16), selected=True)
-    _pets(painter, pets[1:3], (w * 0.27, w * 0.73), h - bar * 0.8, min(w * 0.42, h * 0.27))
+    side = h * 0.24
+    _icon(painter, icon, QRectF((w - side) / 2, h * 0.03, side, side))
+    name = _name(painter, QRectF(w * 0.045, h * 0.28, w * 0.91, h * 0.16))
+    wide = min(w * 0.60, h * 0.40)
+    left, top = (w - wide * 1.27) / 2, name.bottom() + h * 0.035
+    _card(painter, scene.poster(), QRectF(left, top, wide * 0.435, wide * 0.58))
+    _card(painter, scene.harbour(1.0), QRectF(left + wide * 0.27, top + wide * 0.06, wide, wide * 9 / 16),
+          selected=True)
+    _pets(painter, pets[1:3], (w * 0.27, w * 0.73), h - bar * 0.8, min(w * 0.42, h * 0.25))
 
 
 def _small(painter: QPainter, w: int, h: int, icon, pets) -> None:
