@@ -18,6 +18,8 @@ from frontengine.utils.workshop.workshop_safety import (
     DATA_SUFFIXES, PACKAGE_SUFFIXES, check_file_names, check_scene_addresses, shareable_preset,
 )
 
+_PRESET_MEMBER = "preset.json"
+
 
 def validate_content(root: Path) -> dict:
     """Validate all files and the actual packaged payload before it is used."""
@@ -29,7 +31,7 @@ def validate_content(root: Path) -> dict:
     elif manifest["kind"] == "preset":
         with zipfile.ZipFile(entry) as archive:
             _check_archive_names(archive)
-            read_json_member(archive, "preset.json")
+            read_json_member(archive, _PRESET_MEMBER)
         with tempfile.TemporaryDirectory(prefix="frontengine-preset-check-") as directory:
             PresetRepository(Path(directory)).import_package(entry)
     elif manifest["kind"] in ("home_furniture", "home_theme"):
@@ -101,10 +103,10 @@ def _copy_preset(source: Path, target: Path) -> None:
     """Copy the package without the paths on the author's computer, which would name their folders."""
     with zipfile.ZipFile(source) as archive, zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as output:
         _check_archive_names(archive)
-        document = shareable_preset(read_json_member(archive, "preset.json"))
-        output.writestr("preset.json", json.dumps(document, indent=4))
+        document = shareable_preset(read_json_member(archive, _PRESET_MEMBER))
+        output.writestr(_PRESET_MEMBER, json.dumps(document, indent=4))
         for info in archive.infolist():
-            if info.filename != "preset.json" and not info.is_dir():
+            if info.filename != _PRESET_MEMBER and not info.is_dir():
                 with archive.open(info) as reader, output.open(info.filename, "w") as writer:
                     shutil.copyfileobj(reader, writer)
 

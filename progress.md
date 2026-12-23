@@ -171,10 +171,6 @@
 
 - [ ] #149 Read the Docs 從 2026-09 起每次建置都失敗，README 連過去的 `pet_home.html`、`add_ons.html` 等頁是 404。原因是 PDF 產出多個檔案（建置通知 `build:user:output:has-multiple-files`），`.readthedocs.yaml` 已拿掉 pdf（U-20261223-04）。連續失敗 25 次後 Read the Docs 自動停用了這個專案的建置，所以 2026-10-12 之後沒有再觸發。剩下：合併到 `main` 後到 Read the Docs 專案設定取消勾選 *Disable builds for this project*，重新建置 `latest` 與 `stable`，並確認頁面打得開；GitHub 上的兩個 webhook 回 404 與 406，恢復後要看新的推送有沒有自動觸發。
 
-## 確認視窗的按鈕
-
-- [ ] #150 用 `QMessageBox.question` 的確認視窗（覆寫與刪除預設集、外掛權限、螢幕文字的同意等），「是／否」按鈕在任何語言都顯示英文 Yes／No。做法比照 `choose_file_dialog.confirm_other_computers`：自己加按鈕並用語言字典的文字，集中到 `dialog_kit.py`。
-
 ## 桌面寵物生活經營遊戲開發計畫
 
 已完成的記錄在 `docs/updates/`（U-20261101-01 起）。實機驗收一律放在上方的「實機驗收待辦」。

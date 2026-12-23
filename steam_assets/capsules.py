@@ -44,7 +44,7 @@ def _used(image: QImage) -> QRect:
     """The part of a transparent picture that has anything in it."""
     import numpy as np
     pixels = np.frombuffer(image.constBits(), np.uint8).reshape((image.height(), image.bytesPerLine() // 4, 4))
-    rows, columns = np.where(pixels[:, :image.width(), 3] > 8)
+    rows, columns = np.nonzero(pixels[:, :image.width(), 3] > 8)
     if not rows.size:
         return image.rect()
     left, top = int(columns.min()), int(rows.min())

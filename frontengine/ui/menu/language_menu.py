@@ -8,6 +8,7 @@ from PySide6.QtWidgets import QMenu
 from frontengine.user_setting.user_setting_file import user_setting_dict
 from frontengine.utils.logging.loggin_instance import front_engine_logger
 from frontengine.utils.multi_language.language_wrapper import language_wrapper
+from frontengine.utils.multi_language.qt_texts import qt_texts
 from frontengine.utils.multi_language.retranslate import retranslator, translate
 
 if TYPE_CHECKING:
@@ -68,6 +69,7 @@ def set_language(language: str, ui_we_want_to_set: FrontEngineMainUI) -> bool:
     front_engine_logger.info(f"[LanguageMenu] set_language | language={language}")
     if not language_wrapper.reset_language(language):
         return False
+    qt_texts.apply()
     user_setting_dict.update({"language": language})
     action = getattr(ui_we_want_to_set, "language_actions", {}).get(language)
     if action is not None:

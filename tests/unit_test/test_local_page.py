@@ -97,7 +97,8 @@ def test_a_folder_answers_for_its_own_files(pages) -> None:
 def test_anything_else_is_not_found(pages, path) -> None:
     _handler, _folder, ask = pages
     job = ask(path)
-    assert job.failed == QWebEngineUrlRequestJob.Error.UrlNotFound and job.data is None
+    assert job.failed == QWebEngineUrlRequestJob.Error.UrlNotFound
+    assert job.data is None
 
 
 def test_an_unknown_folder_or_another_method_is_refused(pages) -> None:
@@ -107,7 +108,8 @@ def test_an_unknown_folder_or_another_method_is_refused(pages) -> None:
     url.setHost("0" * 32)
     job = _Job(url)
     handler.requestStarted(job)
-    assert job.data is None and job.failed is not None
+    assert job.data is None
+    assert job.failed is not None
 
 
 def test_a_link_out_of_the_folder_is_not_followed(tmp_path) -> None:
@@ -125,8 +127,10 @@ def test_a_folder_keeps_its_address_and_shares_it_with_no_other(tmp_path) -> Non
     handler = LocalPages()
     first, again, other = (handler.address(path) for path in (tmp_path / "a" / "x.html", tmp_path / "a" / "y z#.html",
                                                                tmp_path / "b" / "x.html"))
-    assert first.host() == again.host() != other.host() and len(first.host()) == 32
-    assert again.path() == "/y z#.html" and not again.hasFragment()
+    assert first.host() == again.host() != other.host()
+    assert len(first.host()) == 32
+    assert again.path() == "/y z#.html"
+    assert not again.hasFragment()
 
 
 class _View:
@@ -159,14 +163,17 @@ def test_only_page_files_get_the_other_address(tmp_path) -> None:
     assert scheme_known()
     web = _View()
     load_page(web, QUrl("https://example.com/a?b#c"))
-    assert web.loaded.toString() == "https://example.com/a?b#c" and web.switched == []
+    assert web.loaded.toString() == "https://example.com/a?b#c"
+    assert web.switched == []
     page = QUrl.fromLocalFile(str(tmp_path / "x.html"))
     page.setQuery("big=1")
     page.setFragment("top")
     local = _View()
     load_page(local, page)
-    assert local.loaded.scheme() == "frontengine-page" and local.loaded.path() == "/x.html"
-    assert (local.loaded.query(), local.loaded.fragment()) == ("big=1", "top") and len(local.switched) == 1
+    assert local.loaded.scheme() == "frontengine-page"
+    assert local.loaded.path() == "/x.html"
+    assert (local.loaded.query(), local.loaded.fragment()) == ("big=1", "top")
+    assert len(local.switched) == 1
 
 
 def test_without_the_scheme_a_page_loses_its_files_rather_than_seeing_all(tmp_path, monkeypatch) -> None:

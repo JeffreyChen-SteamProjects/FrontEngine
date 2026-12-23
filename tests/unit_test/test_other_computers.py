@@ -61,18 +61,22 @@ def test_an_import_waits_for_a_yes(kind, action, answers, tmp_path) -> None:
     repository = PresetRepository(tmp_path / "presets")
     answers["source"] = str(_source(tmp_path, kind, r"\\nas\film\a.mp4"))
     action(None)()
-    assert "nas" in answers["asked"][0] and repository.list_presets() == [] and answers["told"] == []
+    assert "nas" in answers["asked"][0]
+    assert repository.list_presets() == []
+    assert answers["told"] == []
     assert not (tmp_path / "presets" / "media").exists()
     answers["answer"] = True
     action(None)()
-    assert repository.load("Given")["video"]["video_path"] == r"\\nas\film\a.mp4" and len(answers["told"]) == 1
+    assert repository.load("Given")["video"]["video_path"] == r"\\nas\film\a.mp4"
+    assert len(answers["told"]) == 1
 
 
 @pytest.mark.parametrize("kind, action", [("json", preset_menu._import_action), ("zip", preset_menu._import_package_action)])
 def test_a_preset_of_this_computer_is_not_asked_about(kind, action, answers, tmp_path) -> None:
     answers["source"] = str(_source(tmp_path, kind, r"C:\film\a.mp4"))
     action(None)()
-    assert answers["asked"] == [] and PresetRepository(tmp_path / "presets").list_presets() == ["Given"]
+    assert answers["asked"] == []
+    assert PresetRepository(tmp_path / "presets").list_presets() == ["Given"]
 
 
 class _Actions:

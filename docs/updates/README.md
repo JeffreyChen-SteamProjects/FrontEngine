@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261223-05 | 2026-12-23 | 確認視窗的按鈕跟著介面語言 | #done #i18n | [2026-12.md](2026-12.md) |
 | U-20261223-04 | 2026-12-23 | 本機網頁檔只讀得到自己的資料夾；修好線上文件的建置設定 | #done #security #docs | [2026-12.md](2026-12.md) |
 | U-20261223-03 | 2026-12-23 | 創意工坊的內容只收資料檔，路徑不能指到物品外面 | #done #workshop #security | [2026-12.md](2026-12.md) |
 | U-20261223-02 | 2026-12-23 | Steam 商店說明重寫，並發佈桌面舞台的更新公告 | #done #steam #docs | [2026-12.md](2026-12.md) |
